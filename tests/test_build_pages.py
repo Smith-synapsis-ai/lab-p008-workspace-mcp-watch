@@ -142,6 +142,12 @@ def test_scan_page_is_linked_and_in_the_sitemap_only_when_it_exists(site):
     assert "scan/" in site.build().paths and site.html().count('<a href="scan/">Scan your code</a>') == 2
 
 
+def test_scan_page_has_json_ld_for_its_own_address(built):
+    blocks = ld_blocks(built.html("scan"))
+    assert [b["@type"] for b in blocks] == ["WebPage", "BreadcrumbList"]
+    assert blocks[0]["url"] == blocks[1]["itemListElement"][-1]["item"] == bp.BASE + "scan/"
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
