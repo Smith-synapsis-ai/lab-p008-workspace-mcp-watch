@@ -51,6 +51,14 @@
       "only": ["libs/agno/agno/tools/google"],
       "exclude": ["tests"],
       "not_in_map": ["BigQuery API", "Google Maps APIs"]
+    },
+    {
+      "slug": "row-bot",
+      "name": "Row-Bot",
+      "repo": "siddsachar/row-bot",
+      "kind": "app",
+      "about": "a personal AI assistant",
+      "exclude": ["tests", "examples", "scripts"]
     }
   ]
 }
