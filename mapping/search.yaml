@@ -1,0 +1,5 @@
+# Google Workspace universal search (Developer Preview), workspacemcp.googleapis.com.
+# There is no matching API among the 12 Discovery documents, so this file only explains the live tool.
+
+_unmapped_tools:
+  search_corpus: "One search across Drive, Gmail, Calendar and Chat at once. It takes only a query, and returns snippets, IDs and links; `pageSize` and `pageToken` are in the schema but ignored, so there is no second page. No single REST method in the 12 APIs does this: with REST you would search each product separately. Listed on both v1 and v1self."

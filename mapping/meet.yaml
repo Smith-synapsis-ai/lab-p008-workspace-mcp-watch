@@ -1,0 +1,150 @@
+# Google Meet API v2. The Meet MCP v1 endpoint answers but lists 0 tools, and v1self is HTTP 404 (22 Dec 2026), so every method is missing.
+
+meet.conferenceRecords.get:
+  status: missing
+  tools: []
+  group: conference-records
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.list:
+  status: missing
+  tools: []
+  group: conference-records
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.participants.get:
+  status: missing
+  tools: []
+  group: attendance
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.participants.list:
+  status: missing
+  tools: []
+  group: attendance
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.participants.participantSessions.get:
+  status: missing
+  tools: []
+  group: attendance
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.participants.participantSessions.list:
+  status: missing
+  tools: []
+  group: attendance
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.recordings.get:
+  status: missing
+  tools: []
+  group: recordings
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.recordings.list:
+  status: missing
+  tools: []
+  group: recordings
+  note: "No Meet tool. The recording is saved to Drive as an MP4 (REST `driveDestination.file`); finding it from the meeting is what is missing."
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.smartNotes.get:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.smartNotes.list:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  note: "No Meet tool. The smart notes are saved as a Google Doc (REST `docsDestination`), so an agent that already has the document ID may read it through the Docs or Drive tools."
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.transcripts.entries.get:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.transcripts.entries.list:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  note: "No tool returns the structured entries (speaker, start and end time)."
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.transcripts.get:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.conferenceRecords.transcripts.list:
+  status: missing
+  tools: []
+  group: transcripts-and-notes
+  note: "No Meet tool, so an agent cannot find which transcript belongs to a meeting. The transcript itself is saved as a Google Doc (REST `docsDestination.document`), so an agent that already has the document ID may read it through the Docs or Drive tools."
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.create:
+  status: missing
+  tools: []
+  group: spaces
+  note: "No Meet tool. The Calendar tool `create_event` can add a new Meet link to an event (`addGoogleMeetUrl`), but it cannot create a standalone meeting space or set its access settings."
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.endActiveConference:
+  status: missing
+  tools: []
+  group: spaces
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.get:
+  status: missing
+  tools: []
+  group: spaces
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.batchUpdate:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.create:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.delete:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.get:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.list:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.members.patch:
+  status: missing
+  tools: []
+  group: space-members
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"
+
+meet.spaces.patch:
+  status: missing
+  tools: []
+  group: spaces
+  source: "live tools/list 2026-12-22: meetmcp.googleapis.com /mcp/v1 returns an empty tool list; /mcp/v1self returns HTTP 404"

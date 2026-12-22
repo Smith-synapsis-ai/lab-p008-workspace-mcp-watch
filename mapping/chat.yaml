@@ -1,0 +1,424 @@
+# Google Chat API v1 -> Chat MCP (chatmcp.googleapis.com), judged from the live tools/list of 22 Dec 2026.
+# covered = the everyday use of the method works the same; the note lists options that are left out.
+# partial = no direct lookup, a kind of object REST supports is excluded, or commonly used data is lost.
+
+chat.customEmojis.create:
+  status: missing
+  tools: []
+  group: custom-emoji
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.customEmojis.delete:
+  status: missing
+  tools: []
+  group: custom-emoji
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.customEmojis.get:
+  status: missing
+  tools: []
+  group: custom-emoji
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.customEmojis.list:
+  status: missing
+  tools: []
+  group: custom-emoji
+  note: "No tool lists custom emoji. `send_message` can use one in the text if you already know its ID or name (`chat-emoji` tag)."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.media.download:
+  status: missing
+  tools: []
+  note: "No Chat tool returns the content of an attachment. The read tools only give its ID, name and type. If the file lives in Drive they also return `driveFileId`, for use with the Drive tools."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.media.upload:
+  status: missing
+  tools: []
+  note: "`send_message` has no attachment input, so an agent cannot post a file to Chat."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.completeImport:
+  status: missing
+  tools: []
+  group: import
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.create:
+  status: covered
+  tools:
+    - {tool: create_conversation, endpoints: [v1]}
+  note: "Creates a named space with `displayName`, `description`, `externalUserAllowed`, `historyOn` and first members. Guidelines, avatar, who can find or join the space, permission settings and import mode are not inputs. There is no request ID, so a retry creates a second space."
+  source: "live tools/list 2026-12-22: create_conversation input_properties (description, displayName, externalUserAllowed, historyOn, members); description: \"Creating a named space is not idempotent\""
+
+chat.spaces.delete:
+  status: missing
+  tools: []
+  note: "No tool deletes a space. An agent can only leave it (`remove_membership` with `users/me`, v1 only)."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.findDirectMessage:
+  status: covered
+  tools:
+    - {tool: search_conversations, endpoints: [v1, v1self]}
+  note: "Pass one email address in `participants` to get the 1:1 direct message with that person. Email only: a user ID or a Chat app cannot be given."
+  source: "live tools/list 2026-12-22: search_conversations `participants`: \"a single participant returns the 1:1 DM with that person\""
+
+chat.spaces.findGroupChats:
+  status: partial
+  tools:
+    - {tool: search_conversations, endpoints: [v1, v1self]}
+  note: "Several email addresses in `participants` return group chats that contain all of them, but not only the exact group as REST does, so extra matches must be filtered out (`list_memberships`)."
+  source: "live tools/list 2026-12-22: search_conversations `participants`: \"multiple participants return group chats containing all of them\"; REST: memberships \"contain exactly\" the given users"
+
+chat.spaces.get:
+  status: partial
+  tools:
+    - {tool: search_conversations, endpoints: [v1, v1self]}
+  note: "No lookup by space ID: an agent has to search by name or participants and pick the match. Only ID, name, type and last active time come back; description, guidelines, settings, history state and member count do not."
+  source: "live tools/list 2026-12-22: search_conversations has no conversation ID input; output `conversations[]` has only conversationId, conversationType, displayName, lastActiveTimestamp"
+
+chat.spaces.list:
+  status: partial
+  tools:
+    - {tool: search_conversations, endpoints: [v1, v1self]}
+  note: "With no filter it lists only the named spaces the user is in. Direct messages and group chats are left out and can only be found by participant email. That list has no next page: at most 1,000 spaces."
+  source: "live tools/list 2026-12-22: search_conversations description: \"this tool lists named spaces the calling user is a member of (DMs and group chats are not included)\"; output nextPageToken \"Only populated if the request is filtered by `participants`, or if `discoverable_spaces` or `pending_invites` is set\"; pageSize max 1000"
+
+chat.spaces.members.create:
+  status: covered
+  tools:
+    - {tool: add_membership, endpoints: [v1]}
+  note: "Adds a person (`memberEmail`) or a Google Group (`groupEmail`, always asks the user to confirm). Adding a Chat app (`appId`) is marked as in development. No administrator access."
+  source: "live tools/list 2026-12-22: add_membership input_properties (appId, conversationId, groupEmail, memberEmail)"
+
+chat.spaces.members.delete:
+  status: partial
+  tools:
+    - {tool: remove_membership, endpoints: [v1]}
+  note: "Removes a person or a Chat app, or leaves the space (`users/me`). It cannot remove a Google Group, although `add_membership` can add one. No administrator access."
+  source: "live tools/list 2026-12-22: remove_membership `memberId`: \"`users/app` and `groups/{group}` are not supported\""
+
+chat.spaces.members.get:
+  status: partial
+  tools:
+    - {tool: list_memberships, endpoints: [v1, v1self]}
+  note: "No lookup of one member: an agent has to page through the member list (50 at a time) and find the person. Join date and affiliation are not returned."
+  source: "live tools/list 2026-12-22: list_memberships input_properties (conversationId, includeGroups, membershipFilter, pageSize, pageToken): no member input; output has member, role, state"
+
+chat.spaces.members.list:
+  status: partial
+  tools:
+    - {tool: list_memberships, endpoints: [v1, v1self]}
+  note: "Lists people and Chat apps with their role, 50 per page. Google Groups are not returned unless `includeGroups` is set, which Google marks as in development (\"Do not use unless explicitly instructed\"). No filter by role or type, and no join date."
+  source: "live tools/list 2026-12-22: list_memberships `includeGroups`, `membershipFilter` (JOINED_ONLY, JOINED_AND_INVITED), `pageSize` max 50"
+
+chat.spaces.members.patch:
+  status: covered
+  tools:
+    - {tool: update_membership, endpoints: [v1]}
+  note: "Changes a member's role, which is the only field REST can update. The person is given by email (`memberEmail`). No administrator access."
+  source: "live tools/list 2026-12-22: update_membership input_properties (conversationId, memberEmail, role); REST updateMask supports only `role`"
+
+chat.spaces.messagePins.create:
+  status: missing
+  tools: []
+  group: pins
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messagePins.delete:
+  status: missing
+  tools: []
+  group: pins
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messagePins.list:
+  status: missing
+  tools: []
+  group: pins
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messages.attachments.get:
+  status: partial
+  tools:
+    - {tool: list_messages, endpoints: [v1, v1self]}
+    - {tool: search_messages, endpoints: [v1, v1self]}
+  note: "No lookup of one attachment, but messages come back with each attachment's ID, file name, type and source (plus `driveFileId` for Drive files). The download reference and thumbnail are not returned."
+  source: "live tools/list 2026-12-22: list_messages/search_messages output `attachments[]` (attachmentId, driveFileId, filename, mimeType, source): no attachmentDataRef, downloadUri or thumbnailUri"
+
+chat.spaces.messages.create:
+  status: partial
+  tools:
+    - {tool: send_message, endpoints: [v1]}
+  note: "Sends text (Markdown), cards and citations to a space or thread. It cannot attach a file. Private messages, custom message IDs, button widgets (`accessoryWidgets`), silent sending and a request ID against double posting are not inputs. Mentioning everyone is not allowed."
+  source: "live tools/list 2026-12-22: send_message input_properties (cards, conversationId, footerCitedSources, inlineCitations, messageText, threadId): no attachment input"
+
+chat.spaces.messages.delete:
+  status: missing
+  tools: []
+  note: "No tool deletes a message, not even one the agent has just sent."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messages.get:
+  status: partial
+  tools:
+    - {tool: list_messages, endpoints: [v1, v1self]}
+  note: "No lookup by message ID: an agent has to list the conversation (by thread or time range) and find the message. Card content and edit time are not returned."
+  source: "live tools/list 2026-12-22: list_messages input_properties (conversationId, endTime, pageSize, pageToken, startTime, threadId): no message ID input"
+
+chat.spaces.messages.list:
+  status: partial
+  tools:
+    - {tool: list_messages, endpoints: [v1, v1self]}
+  note: "Reads a conversation with the same time and thread filters, newest first, at most 50 per page (REST: 1,000). Card content, edit time and deleted messages are not returned, and private messages are left out, so it is not enough for an exact copy or sync."
+  source: "live tools/list 2026-12-22: list_messages input_properties and output `messages[]` (attachments, createTime, messageId, plaintextBody, quotedMessageMetadata, reactionSummaries, sender, threadId, threadedReply): no cards, lastUpdateTime or deleteTime"
+
+chat.spaces.messages.patch:
+  status: missing
+  tools: []
+  note: "No tool edits a sent message."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messages.reactions.create:
+  status: partial
+  tools:
+    - {tool: add_reaction, endpoints: [v1]}
+  note: "Adds a standard emoji (`emoji` as a Unicode string). Custom emoji are not supported."
+  source: "live tools/list 2026-12-22: add_reaction `emoji`: \"The unicode string of the emoji to add\"; REST Emoji has unicode or customEmoji"
+
+chat.spaces.messages.reactions.delete:
+  status: missing
+  tools: []
+  note: "`add_reaction` has no counterpart: no tool removes a reaction."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messages.reactions.list:
+  status: partial
+  tools:
+    - {tool: list_messages, endpoints: [v1, v1self]}
+    - {tool: search_messages, endpoints: [v1, v1self]}
+  note: "Messages come back with a count per emoji. Who reacted is not returned."
+  source: "live tools/list 2026-12-22: list_messages/search_messages output `reactionSummaries[]` (count, emoji)"
+
+chat.spaces.messages.replaceCards:
+  status: missing
+  tools: []
+  note: "No tool changes the cards of a sent message."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.messages.search:
+  status: covered
+  tools:
+    - {tool: search_messages, endpoints: [v1, v1self]}
+  note: "Keywords plus filters for conversation, space name and type, sender, time, links, attachments, unread and mentions of the user. Narrower than REST: one sender and one conversation per search, mentions of the user only (not of other people), and no choice of sort order."
+  source: "live tools/list 2026-12-22: search_messages `searchParameters` (conversationId, conversationTypes, endTime, hasAttachment, hasLink, isUnread, keywords, mentionsMe, sender, spaceDisplayNames, startTime), compared with REST SearchMessagesRequest.filter"
+
+chat.spaces.messages.update:
+  status: missing
+  tools: []
+  note: "No tool edits a sent message."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.patch:
+  status: missing
+  tools: []
+  note: "No tool renames a space or changes its description, history or access settings. The description of `create_conversation` mentions an `update_conversation` tool, but it is not on either endpoint (22 Dec 2026)."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.search:
+  status: partial
+  tools:
+    - {tool: search_conversations, endpoints: [v1, v1self]}
+  note: "Finds named spaces the user is in by part of their name. No administrator search of the whole organization, and no filter by external access, history or creation time. Finding spaces the user has not joined (`discoverableSpaces`) is marked as in development."
+  source: "live tools/list 2026-12-22: search_conversations `spaceNameQuery`, `discoverableSpaces` (\"Field in development\"); no useAdminAccess, no orderBy"
+
+chat.spaces.setup:
+  status: partial
+  tools:
+    - {tool: create_conversation, endpoints: [v1]}
+  note: "Creates a space with members, a group chat or a direct message in one call, as REST does, but with at most 20 members (REST: 49), given by email. Google Groups cannot be first members; add them afterwards with `add_membership`."
+  source: "live tools/list 2026-12-22: create_conversation `members`: \"List of email addresses\", \"The maximum number of members allowed is 20\"; REST memberships \"allows up to 49\" and accepts groups"
+
+chat.spaces.spaceEvents.get:
+  status: missing
+  tools: []
+  group: history
+  note: "No tool reads the event log of a space (new, edited and deleted messages, member changes), so an agent has to read the messages again to see what changed."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.spaceEvents.list:
+  status: missing
+  tools: []
+  group: history
+  note: "No tool reads the event log of a space (new, edited and deleted messages, member changes), so an agent has to read the messages again to see what changed."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.streamMessages.appendStreamMessageContent:
+  status: missing
+  tools: []
+  group: streaming
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.streamMessages.commit:
+  status: missing
+  tools: []
+  group: streaming
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.streamMessages.create:
+  status: missing
+  tools: []
+  group: streaming
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.streamMessages.delete:
+  status: missing
+  tools: []
+  group: streaming
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.streamMessages.patch:
+  status: missing
+  tools: []
+  group: streaming
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.threads.get:
+  status: missing
+  tools: []
+  group: app-sessions
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.threads.list:
+  status: missing
+  tools: []
+  group: app-sessions
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.spaces.threads.patch:
+  status: missing
+  tools: []
+  group: app-sessions
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.availability.get:
+  status: missing
+  tools: []
+  group: availability
+  note: "No tool reads a person's availability in Chat."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.availability.markAsActive:
+  status: missing
+  tools: []
+  group: availability
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.availability.markAsAway:
+  status: missing
+  tools: []
+  group: availability
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.availability.markAsDoNotDisturb:
+  status: missing
+  tools: []
+  group: availability
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.availability.patch:
+  status: missing
+  tools: []
+  group: availability
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.create:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.delete:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.items.list:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.items.move:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.list:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.patch:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.sections.position:
+  status: missing
+  tools: []
+  group: sections
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.spaces.getSpaceReadState:
+  status: missing
+  tools: []
+  group: read-state
+  note: "No tool returns the last read time. `search_messages` with `isUnread` and a `conversationId` can show which messages are unread."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.spaces.spaceNotificationSetting.get:
+  status: covered
+  tools:
+    - {tool: get_notification_settings, endpoints: [v1, v1self]}
+  group: settings
+  note: "Returns the notification level and mute state. It can also return whether the user follows a thread, which this REST resource does not have."
+  source: "live tools/list 2026-12-22: get_notification_settings output (followState, muteSetting, notificationSetting, threadId); REST SpaceNotificationSetting (muteSetting, notificationSetting)"
+
+chat.users.spaces.spaceNotificationSetting.patch:
+  status: covered
+  tools:
+    - {tool: update_notification_settings, endpoints: [v1, v1self]}
+  group: settings
+  note: "Sets the notification level and mutes or unmutes a conversation. It can also follow or unfollow a thread, which this REST resource does not have."
+  source: "live tools/list 2026-12-22: update_notification_settings input_properties (conversationId, followState, muteSetting, notificationSetting, threadId)"
+
+chat.users.spaces.threads.getThreadReadState:
+  status: missing
+  tools: []
+  group: read-state
+  note: "No tool returns the last read time of a thread. `search_messages` with `isUnread` can show unread messages, with their thread ID."
+  source: "live tools/list 2026-12-22: none of the 14 Chat tools on v1 or the 8 on v1self does this"
+
+chat.users.spaces.threads.updateThreadReadState:
+  status: covered
+  tools:
+    - {tool: mark_as_read, endpoints: [v1, v1self]}
+    - {tool: mark_as_unread, endpoints: [v1, v1self]}
+  group: read-state
+  note: "`mark_as_read` takes up to 10 thread IDs; `mark_as_unread` moves the read point of one thread back to a given time. Moving it forward to a point before the latest message is not possible."
+  source: "live tools/list 2026-12-22: mark_as_read `threadIds`; mark_as_unread `threadId`, `lastReadTime`"
+
+chat.users.spaces.updateSpaceReadState:
+  status: covered
+  tools:
+    - {tool: mark_as_read, endpoints: [v1, v1self]}
+    - {tool: mark_as_unread, endpoints: [v1, v1self]}
+  group: read-state
+  note: "`mark_as_read` marks everything up to the latest message as read (up to 10 conversations per call); `mark_as_unread` moves the read point back to a given time. Moving it forward to a point before the latest message is not possible."
+  source: "live tools/list 2026-12-22: mark_as_read `conversationIds`; mark_as_unread `conversationId`, `lastReadTime` (\"at or after the current read state, the request is a no-op\")"

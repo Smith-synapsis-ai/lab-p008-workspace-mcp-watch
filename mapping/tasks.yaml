@@ -1,0 +1,105 @@
+# Google Tasks API v1 -> Tasks MCP (tasksmcp.googleapis.com), judged from the live tools/list of 22 Dec 2026.
+# Task and task list IDs of the MCP server are not interchangeable with those of the REST API (Google's own schema text).
+
+tasks.tasklists.delete:
+  status: missing
+  tools: []
+  note: "No tool deletes a task list. `delete_task` only deletes tasks."
+  source: "live tools/list 2026-12-22: none of the 12 Tasks tools on v1 or the 11 on v1self does this"
+
+tasks.tasklists.get:
+  status: partial
+  tools:
+    - {tool: list_task_lists, endpoints: [v1, v1self]}
+  note: "No lookup of one list by ID: an agent has to list the task lists and pick the match. Title and last change time come back. IDs from the Google Tasks REST API do not work here: look the list up again."
+  source: "live tools/list 2026-12-22: list_task_lists has only `pageSize` as input; output `id`: \"Task list IDs are not interchangeable with those of the Google Tasks REST API\""
+
+tasks.tasklists.insert:
+  status: covered
+  tools:
+    - {tool: create_task_list, endpoints: [v1, v1self]}
+  note: "Creates a list with a title, the only field REST lets you set."
+  source: "live tools/list 2026-12-22: create_task_list input_properties (title); the only writable REST TaskList content field is `title`"
+
+tasks.tasklists.list:
+  status: covered
+  tools:
+    - {tool: list_task_lists, endpoints: [v1, v1self]}
+  note: "Returns the lists with title and last change time, 100 by default. There is no next page: `hasMoreItems` only says that some lists were left out, so ask for a larger `pageSize`. IDs from the Google Tasks REST API do not work here: look the lists up again."
+  source: "live tools/list 2026-12-22: list_task_lists input_properties (pageSize), output (hasMoreItems, taskLists); output `id`: \"Task list IDs are not interchangeable with those of the Google Tasks REST API\""
+
+tasks.tasklists.patch:
+  status: covered
+  tools:
+    - {tool: update_task_list, endpoints: [v1, v1self]}
+  note: "Renames a list; the title is the only field REST lets you change."
+  source: "live tools/list 2026-12-22: update_task_list input_properties (taskListId, title)"
+
+tasks.tasklists.update:
+  status: covered
+  tools:
+    - {tool: update_task_list, endpoints: [v1, v1self]}
+  note: "Renames a list; the title is the only field REST lets you change."
+  source: "live tools/list 2026-12-22: update_task_list input_properties (taskListId, title)"
+
+tasks.tasks.clear:
+  status: missing
+  tools: []
+  note: "No tool clears (hides) the completed tasks of a list in one step. `delete_task` deletes tasks one by one, which is not the same thing."
+  source: "live tools/list 2026-12-22: none of the 12 Tasks tools on v1 or the 11 on v1self does this"
+
+tasks.tasks.delete:
+  status: covered
+  tools:
+    - {tool: delete_task, endpoints: [v1]}
+  note: "Deletes one task; `deleteSeries` deletes a whole recurring series, for good. Not listed on v1self, although `undelete_task` is. IDs from the Google Tasks REST API do not work here: look the task up again."
+  source: "live tools/list 2026-12-22: delete_task input_properties (deleteSeries, taskId), listed on v1 only; output `id`: \"Task IDs are not interchangeable with those of the Google Tasks REST API\""
+
+tasks.tasks.get:
+  status: partial
+  tools:
+    - {tool: get_task, endpoints: [v1, v1self]}
+  note: "Returns the task's title, description, dates and whether it is completed, but not when it was completed, and not its parent task or position (only `list_tasks` and `move_task` return those). IDs from the Google Tasks REST API do not work here: look the task up again."
+  source: "live tools/list 2026-12-22: get_task output: `completed` is a boolean, no completion date; `parentTaskId`: \"Only returned by `list_tasks` and `move_task`\"; output `id`: \"Task IDs are not interchangeable with those of the Google Tasks REST API\""
+
+tasks.tasks.insert:
+  status: partial
+  tools:
+    - {tool: create_task, endpoints: [v1, v1self]}
+  note: "Creates a task with title, description, scheduled date, deadline and position. It cannot create a subtask: there is no parent input. It can set things REST cannot: a time of day, a star, recurrence, and Drive or Gmail attachments."
+  source: "live tools/list 2026-12-22: create_task input_properties (attachments, deadlineDate, description, precedingTaskId, recurrenceRule, scheduledDate, scheduledTime, starred, taskListId, timeZone, title): no parent; `precedingTaskId`: \"Must be an uncompleted top-level task\"; REST has the `parent` parameter"
+
+tasks.tasks.list:
+  status: partial
+  tools:
+    - {tool: list_tasks, endpoints: [v1, v1self]}
+  note: "Lists tasks from one list or all lists, filtered by state, star, scheduled date or completion date (whole days). There is no filter by last change (REST `updatedMin`), so no incremental sync, and the date a task was completed is not returned. Shows only open tasks unless `state` is set. IDs from the Google Tasks REST API do not work here: look the tasks up again."
+  source: "live tools/list 2026-12-22: list_tasks `filter` (includeDeleted, starred, state, taskListId, timeFilter); timeFilter.property is SCHEDULED_TIME or COMPLETED_TIME only; output `id`: \"Task IDs are not interchangeable with those of the Google Tasks REST API\""
+
+tasks.tasks.move:
+  status: partial
+  tools:
+    - {tool: move_task, endpoints: [v1, v1self]}
+  note: "Reorders a task or moves it to another list. It cannot turn a task into a subtask, or a subtask into a top-level task within the same list: there is no parent input. A subtask moved to another list becomes a top-level task."
+  source: "live tools/list 2026-12-22: move_task input_properties (destinationTaskListId, precedingTaskId, taskId): no parent; REST has the `parent` parameter"
+
+tasks.tasks.patch:
+  status: covered
+  tools:
+    - {tool: update_task, endpoints: [v1, v1self]}
+    - {tool: complete_task, endpoints: [v1, v1self]}
+    - {tool: uncomplete_task, endpoints: [v1, v1self]}
+  note: "`update_task` changes title, description, scheduled date and deadline; what you do not send stays as it is. Completing and reopening are separate tools. The completion date cannot be set. A normal task cannot be made recurring."
+  source: "live tools/list 2026-12-22: update_task input_properties (description, deadlineDate, scheduledDate, title, …; \"Omit to retain current value\"); complete_task and uncomplete_task input_properties (taskId)"
+
+tasks.tasks.update:
+  status: covered
+  tools:
+    - {tool: update_task, endpoints: [v1, v1self]}
+    - {tool: complete_task, endpoints: [v1, v1self]}
+    - {tool: uncomplete_task, endpoints: [v1, v1self]}
+  note: "Changes the same fields, but does not replace the whole task as a REST PUT does: fields you leave out keep their value, and an empty string clears them. Completing and reopening are separate tools. The completion date cannot be set."
+  source: "live tools/list 2026-12-22: update_task: \"Omit to retain current value, set to empty string to clear\"; complete_task and uncomplete_task input_properties (taskId)"
+
+_unmapped_tools:
+  undelete_task: "Restores a deleted task, unless it is shared or its whole recurring series or task list was deleted. The Tasks REST API has no restore method (its Task has a `deleted` field, but Google does not describe setting it back as a way to restore). Listed on both v1 and v1self."

@@ -1,0 +1,154 @@
+# Google People API v1 -> People MCP (people.googleapis.com/mcp/v1), judged from the live tools/list of 22 Dec 2026.
+# People has no v1self endpoint (HTTP 404; Google's docs say v1 only), so every method is missing there.
+
+people.contactGroups.batchGet:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.create:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.delete:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.get:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.list:
+  status: missing
+  tools: []
+  group: contact-groups
+  note: "No tool reads contact groups (labels)."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.members.modify:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.contactGroups.update:
+  status: missing
+  tools: []
+  group: contact-groups
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.otherContacts.copyOtherContactToMyContactsGroup:
+  status: missing
+  tools: []
+  group: other-contacts
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.otherContacts.list:
+  status: missing
+  tools: []
+  group: other-contacts
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.otherContacts.search:
+  status: missing
+  tools: []
+  group: other-contacts
+  note: "The description of `search_contacts` does not say whether it includes \"Other contacts\" (people saved automatically after an email), so do not count on it."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.batchCreateContacts:
+  status: missing
+  tools: []
+  group: contact-changes
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.batchDeleteContacts:
+  status: missing
+  tools: []
+  group: contact-changes
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.batchUpdateContacts:
+  status: missing
+  tools: []
+  group: contact-changes
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.connections.list:
+  status: missing
+  tools: []
+  note: "No tool lists all contacts. `search_contacts` returns at most 30 matches for a query, with name and email only, and has no next page, so an agent cannot export or sync an address book."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.createContact:
+  status: missing
+  tools: []
+  group: contact-changes
+  note: "No tool adds, changes or deletes a contact: all three People tools only read."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.deleteContact:
+  status: missing
+  tools: []
+  group: contact-changes
+  note: "No tool adds, changes or deletes a contact: all three People tools only read."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.deleteContactPhoto:
+  status: missing
+  tools: []
+  group: contact-changes
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.get:
+  status: partial
+  tools:
+    - {tool: get_user_profile, endpoints: [v1]}
+  note: "Only for the user themselves (`people/me`), and only their name and email address. No other person can be looked up by ID, and no other field is returned."
+  source: "live tools/list 2026-12-22: get_user_profile has no inputs; output (emailAddress, name)"
+
+people.people.getBatchGet:
+  status: missing
+  tools: []
+  note: "No tool looks people up by ID."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.listDirectoryPeople:
+  status: missing
+  tools: []
+  note: "No tool is described as listing the whole directory. `search_directory_people` searches it by a query."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.searchContacts:
+  status: partial
+  tools:
+    - {tool: search_contacts, endpoints: [v1]}
+  note: "Searches the user's contacts, up to 30 matches as in REST, but returns only name and email address. No phone number, organization, address or contact ID."
+  source: "live tools/list 2026-12-22: search_contacts input_properties (maxResults, query); output `results[]` (email, name)"
+
+people.people.searchDirectoryPeople:
+  status: partial
+  tools:
+    - {tool: search_directory_people, endpoints: [v1]}
+  note: "Searches the organization's directory with paging and a choice of source, but returns only name and email address. No phone number, job title, photo or person ID."
+  source: "live tools/list 2026-12-22: search_directory_people input_properties (pageSize, pageToken, query, sources); output `results[]` (email, name)"
+
+people.people.updateContact:
+  status: missing
+  tools: []
+  group: contact-changes
+  note: "No tool adds, changes or deletes a contact: all three People tools only read."
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"
+
+people.people.updateContactPhoto:
+  status: missing
+  tools: []
+  group: contact-changes
+  source: "live tools/list 2026-12-22: none of the 3 People tools (get_user_profile, search_contacts, search_directory_people) does this"

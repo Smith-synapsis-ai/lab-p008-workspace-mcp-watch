@@ -1,0 +1,41 @@
+# Google Keep API v1. The Keep MCP endpoint answers but lists 0 tools (22 Dec 2026), so every method is missing.
+
+keep.media.download:
+  status: missing
+  tools: []
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.create:
+  status: missing
+  tools: []
+  note: "The Keep endpoint answers but lists 0 tools (22 Dec 2026): no MCP tool can create a note."
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.delete:
+  status: missing
+  tools: []
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.get:
+  status: missing
+  tools: []
+  note: "The Keep endpoint answers but lists 0 tools (22 Dec 2026): no MCP tool can read a note."
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.list:
+  status: missing
+  tools: []
+  note: "The Keep endpoint answers but lists 0 tools (22 Dec 2026): no MCP tool can read or list notes."
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.permissions.batchCreate:
+  status: missing
+  tools: []
+  group: sharing
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
+
+keep.notes.permissions.batchDelete:
+  status: missing
+  tools: []
+  group: sharing
+  source: "live tools/list 2026-12-22: keepmcp.googleapis.com /mcp/v1 and /mcp/v1self both return an empty tool list"
