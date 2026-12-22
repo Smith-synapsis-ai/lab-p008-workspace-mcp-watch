@@ -15,9 +15,13 @@
   var ELICIT = "https://developers.google.com/workspace/guides/mcp-elicitation";
   var TRASH = "Google: \"Moving items to the trash always requires per-call confirmation\", so an app that cannot show the approval form cannot complete it.";
 
+  var REPORT = "https://github.com/craft-ai-agents/craft-agents-oss/issues/1192";
+
   // The questions, with the public threads where people asked them.
   // A part is judged from the coverage map ("method") or from the live tool list
   // ("tool", optionally "input": a named input that must exist on that tool).
+  // "reported" marks calls that a user, in a public issue, says were refused
+  // without the approval form (one person's report; we have not tested it).
   // "say" is a fixed remark; "approval" marks calls Google says always need a per-call approval.
   var QUESTIONS = [
     { id: "send-mail", q: "Can an agent send, reply to or forward email?", product: "gmail", parts: [
@@ -28,7 +32,8 @@
       { t: "Write a draft for a person to send", method: "gmail.users.drafts.create" }],
       asked: [["google_workspace_mcp#1434", "https://github.com/taylorwilsdon/google_workspace_mcp/issues/1434"]] },
     { id: "clean-mail", q: "Can it archive, trash or delete email?", product: "gmail", parts: [
-      { t: "Archive or mark as read (remove the INBOX or UNREAD label)", tool: "unlabel_thread" },
+      { t: "Archive (remove the INBOX label)", tool: "unlabel_thread", reported: true },
+      { t: "Add a label", tool: "label_thread" },
       { t: "Move to trash", method: "gmail.users.messages.trash", approval: true },
       { t: "Delete permanently", method: "gmail.users.messages.delete" }],
       asked: [["craft-agents-oss#1192", "https://github.com/craft-ai-agents/craft-agents-oss/issues/1192"]] },
@@ -54,12 +59,12 @@
       { t: "Read file metadata (for md5Checksum, see the note)", method: "drive.files.get", say: "On 22 Dec 2026 no Drive tool mentioned a checksum in its description, inputs or outputs." }],
       asked: [["agents#2072", "https://github.com/fazer-ai/agents/issues/2072"], ["agent-content-studio#37", "https://github.com/nathanvale/agent-content-studio/issues/37"]] },
     { id: "calendar", q: "Can it manage events and calendars?", product: "calendar", parts: [
-      { t: "Create an event", method: "calendar.events.insert" },
-      { t: "Change an event", method: "calendar.events.patch" },
+      { t: "Create an event", method: "calendar.events.insert", reported: true },
+      { t: "Change an event", method: "calendar.events.patch", reported: true },
       { t: "Delete an event", method: "calendar.events.delete" },
       { t: "Create a new calendar", method: "calendar.calendars.insert" },
       { t: "Share a calendar", method: "calendar.acl.insert" }],
-      asked: [["agents#2071", "https://github.com/fazer-ai/agents/issues/2071"]] },
+      asked: [["agents#2071", "https://github.com/fazer-ai/agents/issues/2071"], ["craft-agents-oss#1192", REPORT]] },
     { id: "sync", q: "Can it watch for changes or sync only what is new?", product: null, parts: [
       { t: "Gmail push notifications", method: "gmail.users.watch" },
       { t: "Gmail history (what changed since last time)", method: "gmail.users.history.list" },
@@ -192,7 +197,7 @@
     });
     put("summary", el("div", { "class": "scroll" }, [el("table", { "class": "summary" }, [
       el("caption", { "class": "vh", text: "Tools and REST method coverage by product" }),
-      el("thead", null, [el("tr", null, ["Product", "Tools on v1", "Tools on v1self", "REST methods", "Doable on v1", "Doable on v1self"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
+      el("thead", null, [el("tr", null, ["Product", "Tools on v1", "Tools on v1self", "REST methods", "Coverage on v1", "Coverage on v1self"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
       el("tbody", null, body)])]));
   }
 
@@ -214,6 +219,7 @@
   }
   function methodVerdict(m, endpoint) {
     if (!m) return { v: "unknown", why: "not mapped yet" };
+    if (/^Not reviewed yet/.test(m.note || "")) return { v: "unknown", why: "not reviewed yet" };
     var e = ep(m.product, endpoint);
     if (e && e.status === "error") return { v: "unknown", why: "could not be read today" };
     var s = m["status_" + endpoint];
@@ -222,6 +228,8 @@
   function verdictCell(r, part, endpoint) {
     if (part.approval && endpoint === "v1self" && (r.v === "yes" || r.v === "partly"))
       return el("td", { "data-label": endpoint }, [chip("partial", "listed, but blocked without approval")]);
+    if (part.reported && endpoint === "v1self" && (r.v === "yes" || r.v === "partly"))
+      return el("td", { "data-label": endpoint }, [chip("partial", "listed, but reported blocked without approval")]);
     return el("td", { "data-label": endpoint }, [chip(r.v, r.why || r.v)]);
   }
   function renderQuestions() {
@@ -242,6 +250,8 @@
             v1.v === "no" ? el("span", null, [code(part.tool), " has no input named ", code(part.input), ". "]) : null);
         }
         if (part.approval && (v1.v !== "no" || vs.v !== "no")) note.push(TRASH + " ", link(ELICIT, "Source"), ", checked 22 Dec 2026. ");
+        if (part.reported && (vs.v === "yes" || vs.v === "partly")) note.push(el("span", null, ["An app without the approval form got error -32021 (\"requires user confirmation\") here, ",
+          link(REPORT, "one user reports"), "; we have not tested it. "]));
         if (part.say) note.push(part.say + " ");
         if (m) note.push(link(anchor(part.method), part.method));
         return el("tr", null, [
@@ -391,7 +401,7 @@
       showAll = true;
       // the reset handler re-renders on the next tick with showAll off; run after it
       setTimeout(function () { showAll = true; renderMethods(); land(isProduct ? "methods" : id, !!m); }, 0);
-    } else land(id, false);
+    } else land($(id) ? id : NAMES[id.split(".")[0]] ? "overview" : id, false);
   }
   function land(id, mark) {
     var n = $(id);
