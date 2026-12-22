@@ -43,3 +43,16 @@ test("a short path counts in a file that puts the API's path in front of it", ()
   assert.deepEqual(found(`class Forum {\n${calls}}`), []);
   assert.deepEqual(found(`class Gmail {\n${request}open() { return this.request("GET", "boards"); }\n}`), []);
 });
+
+test("a short path counts, with low confidence, in a file that imports the client that adds the API's path", () => {
+  const client = "export class Gmail { async request(method, path) { return fetch(new URL(`${this.base()}/gmail/v1/users/me/${path}`), { method }); } }\n";
+  const use = (from) => `import { Gmail } from "${from}";\nexport const check = (c) => c.request("GET", "profile");\nexport const photo = (g) => g.request("GET", "photo/$value");\n`;
+  const at = (...files) => scanFiles(files.map(([name, text]) => ({ name, text })), coverage).findings.map((f) => `${f.file}:${f.line} ${f.method_id} ${f.confidence}`);
+  const hit = (file) => [`${file}:2 gmail.users.getProfile low`];
+  assert.deepEqual(at(["p/src/gmail.ts", client], ["p/src/hub.ts", use("./gmail")]), hit("p/src/hub.ts"));
+  assert.deepEqual(at(["p/src/gmail.ts", client], ["p/src/jobs/hub.ts", use("../gmail.js")]), hit("p/src/jobs/hub.ts"));
+  assert.deepEqual(at(["p/src/gmail.ts", client], ["p/src/hub.ts", use("./graph")]), []);          // another client
+  assert.deepEqual(at(["p/src/gmail.ts", client], ["p/other/hub.ts", use("./gmail")]), []);        // another file with that name
+  const drive = client.replace("gmail/v1/users/me", "drive/v3");
+  assert.deepEqual(at(["p/gmail.ts", client], ["p/drive.ts", drive], ["p/hub.ts", use("./gmail") + 'import { Drive } from "./drive";\n']), []); // which of the two?
+});

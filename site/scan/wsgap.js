@@ -569,20 +569,37 @@ const API_PATH = /^\/?(?:(gmail)\/v1|(drive)\/v[23]|(calendar)\/v3|(tasks)\/v1|v
 const V1_PATH = /^\/?v1\/(documents|presentations|people|contactGroups|otherContacts|forms|spaces|notes)(?=[/:?\u0001]|$)/;
 const V1_PRODUCT = { documents: "docs", presentations: "slides", people: "people", contactGroups: "people", otherContacts: "people", forms: "forms", spaces: "chat", notes: "keep" };
 
+// What the file puts in front of a short path, or null.
+const SHORT_BASE = /\/(gmail\/v1\/users\/(?:me|\$\{[^}`]*\})|drive\/v3|calendar\/v3|tasks\/v1|v4\/spreadsheets)\/?\$?\{[^}`"']*\}["'`]/;
+const shortBase = (text) => (SHORT_BASE.exec(text) || [])[1] || null;
+
+// client.request("GET", "profile") in a file that imports the client from "./gmail", where the other file adds the API's path.
+function importedBase(file, bases) {
+  const dir = file.name.split("/").slice(0, -1), found = new Set();
+  for (const m of file.text.matchAll(/\b(?:from|require\()\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g)) {
+    const to = [...dir];
+    for (const part of m[2].split("/")) if (part === "..") to.pop(); else if (part !== ".") to.push(part);
+    const base = bases.get(to.join("/").replace(SCRIPT_END, ""));
+    if (base) found.add(base);
+  }
+  return found.size === 1 ? [...found][0] : null; // two APIs: the path does not say which one
+}
+const SCRIPT_END = /\.[cm]?[jt]sx?$/;
+
 function verbAndPath(lx, ctx, report) {
   const { text, code, strings } = lx, starts = new Set(strings.map(([a]) => a));
-  const base = /\/(gmail\/v1\/users\/(?:me|\$\{[^}`]*\})|drive\/v3|calendar\/v3|tasks\/v1|v4\/spreadsheets)\/?\$?\{[^}`"']*\}["'`]/.exec(text);
+  const own = shortBase(text), base = own || ctx.importedBase;
   for (const m of text.matchAll(/(["'`])(GET|POST|PUT|PATCH|DELETE)\1\s*,\s*(?:[A-Za-z_$][\w$.]*)?(["'`])/g)) {
     const at = m.index + m[0].length;
     if (!starts.has(m.index + 1) || !starts.has(at) || code[ctx.around(m.index)] !== "(") continue; // the arguments of a call
     const { url } = readUrl(lx, at);
     if (/^[a-z]+:/i.test(url)) continue;
-    const own = API_PATH.exec(url), v1 = V1_PATH.exec(url);
-    if (own) report(at, m[2], url, asProduct(own.slice(1).find(Boolean)) || "sheets", "medium", true);
+    const full = API_PATH.exec(url), v1 = V1_PATH.exec(url);
+    if (full) report(at, m[2], url, asProduct(full.slice(1).find(Boolean)) || "sheets", "medium", true);
     else if (v1) { // many servers have a /v1/documents of their own
       const product = V1_PRODUCT[v1[1]], here = ctx.hints.has(product) || ctx.pathProduct === product;
       if (here || ctx.projectHints.has(product)) report(at, m[2], url, product, here ? "medium" : "low", false);
-    } else if (base) report(at, m[2], base[1].replace(/\$?\{.*/, HOLE) + "/" + url.replace(/^\//, ""), asProduct(base[1].split("/")[0]) || "sheets", "medium", false);
+    } else if (base) report(at, m[2], base.replace(/\$?\{.*/, HOLE) + "/" + url.replace(/^\//, ""), asProduct(base.split("/")[0]) || "sheets", own ? "medium" : "low", false);
   }
 }
 
@@ -730,12 +747,13 @@ function requestTypes(lx, ctx, calls) {
 
 /**
  * Scan one file. `index` comes from buildIndex(coverage). Options: `projectHints`, a Set of
- * products that other files of the same project use (see productHints).
+ * products that other files of the same project use (see productHints), and `importedBase`,
+ * the API path that a client imported from another file adds (see importedBase).
  */
 export function scanSource(source, name, index, options = {}) {
   const src = String(source).replace(/\r\n?/g, "\n"), file = name || "pasted code", lx = lex(src, languageOf(name, src));
   const ctx = { index, close: matchParens(lx.code), around: brackets(lx.code), hints: productHints(lx.text), google: usesGoogleClient(lx.text),
-    projectHints: options.projectHints || new Set(), pathProduct: productFromName(name || ""), bindings: collectBindings(lx) };
+    projectHints: options.projectHints || new Set(), importedBase: options.importedBase || null, pathProduct: productFromName(name || ""), bindings: collectBindings(lx) };
   const urls = urlCalls(lx, ctx), all = [...clientCalls(lx, ctx), ...urls.found];
   const requests = requestTypes(lx, ctx, all);
   all.push(...requests.found);
@@ -767,8 +785,9 @@ function toFinding(f, file, line) {
 export function scanFiles(files, coverage) {
   const index = coverage.byId ? coverage : buildIndex(coverage), projectHints = new Set(), findings = [], unmatched = [], not_requests = [];
   for (const f of files) for (const p of productHints(f.text)) projectHints.add(p);
+  const bases = new Map(files.filter((f) => SCRIPT_END.test(f.name)).map((f) => [f.name.replace(SCRIPT_END, ""), shortBase(f.text)]).filter(([, base]) => base));
   for (const f of files) {
-    const r = scanSource(f.text, f.name, index, { projectHints });
+    const r = scanSource(f.text, f.name, index, { projectHints, importedBase: bases.size ? importedBase(f, bases) : null });
     findings.push(...r.findings); unmatched.push(...r.unmatched); not_requests.push(...r.not_requests);
   }
   return { checked: index.checked, files: files.length, summary: summarize(findings), findings, unmatched, not_requests };
