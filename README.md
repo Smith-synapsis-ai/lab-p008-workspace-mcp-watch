@@ -37,6 +37,24 @@ The page and [`data/live/index.json`](data/live/index.json) have today's numbers
 
 Nobody has called the tools for this map: that needs a Google account and user data. If you have, and a tool behaved differently from its description, please tell us.
 
+## Pages
+
+Besides the [main page](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/), each product and each common question has its own page. They work without JavaScript, for example:
+
+- [Can the Gmail MCP server send email?](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/gmail-mcp-server-send-email/)
+- [Google MCP error -32021, "requires user confirmation, which this client does not support"](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/google-mcp-error-32021-requires-user-confirmation/)
+- [`/mcp/v1` or `/mcp/v1self`?](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/google-workspace-mcp-v1-vs-v1self/)
+- [The full list of tools](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/google-workspace-mcp-server-tools-list/)
+- [Every Gmail tool and Gmail API method](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/products/gmail/)
+
+[`tools/build_pages.py`](tools/build_pages.py) writes them, and the sitemap, at every deploy. The answers are computed from the data, so a "yes" becomes a "no" on the day Google removes a tool. To see them locally:
+
+```
+mkdir _site && cp -R site/. _site/ && cp -R data _site/data
+python3 tools/build_pages.py --data data --out _site
+python3 -m http.server -d _site
+```
+
 ## Use the data
 
 ```

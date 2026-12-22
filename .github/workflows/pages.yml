@@ -7,7 +7,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "data/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "data/**", "tools/build_pages.py", "tests/test_build_pages.py", ".github/workflows/pages.yml"]
   workflow_run:
     workflows: [watch]
     types: [completed]
@@ -39,13 +39,21 @@ jobs:
           # For workflow_run, github.sha can predate the data commit; take main's tip.
           ref: main
           persist-credentials: false
+      # Only when someone changed the site: a daily data update must never wait for a test.
+      - name: Test the page builder
+        if: github.event_name == 'push'
+        run: |
+          python3 -m pip install --quiet --break-system-packages -r requirements.txt
+          python3 -m pytest -q tests/test_build_pages.py
       - name: Assemble the site
         run: |
           mkdir -p _site
           cp -R site/. _site/
           if [ -d data ]; then cp -R data _site/data; fi
           cp LICENSE-DATA _site/data/LICENSE
-          find _site -type f | sort | head -100
+          # Product pages, question pages, structured data and sitemap.xml, from today's data.
+          python3 tools/build_pages.py --data data --out _site
+          find _site -type f | sort | head -150
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

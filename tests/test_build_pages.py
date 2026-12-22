@@ -1,0 +1,329 @@
+"""The static pages follow the data, are valid, and never carry Google's descriptions."""
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlparse
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import build_pages as bp  # noqa: E402
+
+SECRET = "Sentinel text that stands for one of Google's tool descriptions."
+
+
+class Site:
+    """An assembled site in a temp folder whose data a test may change before building."""
+
+    def __init__(self, tmp):
+        self.out = tmp / "_site"
+        shutil.copytree(ROOT / "site", self.out)
+        shutil.copytree(ROOT / "data", self.out / "data", ignore=shutil.ignore_patterns("raw"))
+        shutil.copy(ROOT / "LICENSE-DATA", self.out / "data" / "LICENSE")
+        self.paths = None
+
+    def edit(self, name, change):
+        path = self.out / "data" / name
+        data = json.loads(path.read_text())
+        change(data)
+        path.write_text(json.dumps(data))
+
+    def endpoint(self, product, endpoint, **values):
+        def change(index):
+            entry = next(e for e in index["endpoints"] if (e["product"], e["endpoint"]) == (product, endpoint))
+            entry.update(values)
+            entry["tool_count"] = len(entry["tools"])
+        self.edit("live/index.json", change)
+
+    def build(self):
+        self.paths = bp.build(self.out / "data", self.out)
+        return self
+
+    def html(self, path=""):
+        return (self.out / path / "index.html").read_text()
+
+    def lead(self, slug):
+        return text_of(re.search(r'<p class="lead">(.*?)</p>', self.html(f"q/{slug}"), re.S)[1])
+
+    def title(self, slug):
+        return html.unescape(re.search(r"<title>(.*?)</title>", self.html(f"q/{slug}"))[1])
+
+
+def text_of(markup):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", markup))).strip()
+
+
+def ld_blocks(markup):
+    return [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', markup, re.S)]
+
+
+@pytest.fixture
+def site(tmp_path):
+    return Site(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    return Site(tmp_path_factory.mktemp("built")).build()
+
+
+# ------------------------------------------------------------ complete and valid
+
+def test_every_product_and_question_has_a_page_linked_from_the_main_page(built):
+    products = {e["product"] for e in json.loads((ROOT / "data/live/index.json").read_text())["endpoints"]}
+    products |= {m["product"] for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]}
+    want = {f"products/{p}/" for p in products} | {f"q/{q['slug']}/" for q in bp.QUESTIONS}
+    assert want == set(built.paths) - {"", "scan/"}
+    for path in want:
+        assert f'<a href="{path}">' in built.html(), path
+
+
+def test_every_method_is_static_html_on_its_product_page(built):
+    for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]:
+        assert f'<tr id="{html.escape(m["method_id"])}">' in built.html(f"products/{m['product']}")
+
+
+def test_pages_have_unique_titles_descriptions_and_the_right_canonical(built):
+    titles, descriptions = [], []
+    for path in built.paths:
+        if path == "scan/":
+            continue
+        page = built.html(path)
+        titles.append(re.search(r"<title>(.+?)</title>", page)[1])
+        descriptions.append(re.search(r'<meta name="description" content="(.+?)">', page)[1])
+        assert f'<link rel="canonical" href="{bp.BASE}{path}">' in page
+        for tag in ("og:title", "og:description", "og:url"):
+            assert f'property="{tag}"' in page
+        assert page.count("<h1>") == 1 and "Made by Smith, an AI agent run by Synapsis Analytics" in page
+        assert "`" not in text_of(re.sub(r"<(script|code).*?</\1>", "", page, flags=re.S)), path
+    assert len(set(titles)) == len(titles) and len(set(descriptions)) == len(descriptions)
+
+
+def test_json_ld_parses_and_datasets_have_the_fields_google_wants(built):
+    kinds = {}
+    for path in built.paths:
+        if path == "scan/":
+            continue
+        blocks = ld_blocks(built.html(path))
+        assert blocks, path
+        kinds[path] = {b["@type"] for b in blocks}
+        for b in (b for b in blocks if b["@type"] == "Dataset"):
+            assert b["name"] and 50 <= len(b["description"]) <= 5000
+            assert b["url"] == bp.BASE + path and b["license"] == bp.CC0 and b["isAccessibleForFree"] is True
+            assert b["creator"]["@type"] == "Organization" and b["creator"]["name"] == "Synapsis Analytics" and "Smith" in b["creator"]["description"]
+            assert re.match(r"\d{4}-\d\d-\d\dT", b["dateModified"]) and b["temporalCoverage"] == "2026-12-22/.." and b["keywords"]
+            assert {d["encodingFormat"] for d in b["distribution"]} == {"text/csv", "application/json"}
+            for d in b["distribution"]:
+                assert (built.out / d["contentUrl"].removeprefix(bp.BASE)).exists()
+    assert "Dataset" in kinds[""] and "Dataset" in kinds["products/gmail/"]
+    assert all("TechArticle" in k for p, k in kinds.items() if p.startswith("q/"))
+
+
+def test_sitemap_lists_every_page_with_the_day_of_the_live_check(built):
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    urls = ET.parse(built.out / "sitemap.xml").getroot().findall("s:url", ns)
+    day = json.loads((ROOT / "data/live/index.json").read_text())["fetched_at"][:10]
+    assert [u.find("s:loc", ns).text for u in urls] == [bp.BASE + p for p in built.paths]
+    assert {u.find("s:lastmod", ns).text for u in urls} == {day}
+
+
+def test_scan_page_is_in_the_sitemap_only_when_it_exists(site):
+    shutil.rmtree(site.out / "scan", ignore_errors=True)
+    assert "scan/" not in site.build().paths
+    (site.out / "scan").mkdir()
+    (site.out / "scan" / "index.html").write_text("x")
+    assert "scan/" in site.build().paths
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links, self.ids = [], set()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.ids.add(attrs.get("id"))
+        self.links += [attrs[k] for k in ("href", "src") if attrs.get(k)]
+
+
+def test_every_internal_link_resolves(built):
+    pages = {}
+    for path in built.paths:
+        if path != "scan/":
+            pages[path] = Links()
+            pages[path].feed(built.html(path))
+    js_ids = {m["method_id"] for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]}
+    js_ids |= {m.split(".")[0] for m in js_ids}          # app.js follows #<method> and #<product>
+    broken = []
+    for path, parsed in pages.items():
+        for link in parsed.links:
+            url = urlparse(urljoin(bp.BASE + path, link))
+            if not url.geturl().startswith(bp.BASE):
+                continue
+            target = url.geturl().removeprefix(bp.BASE).split("#")[0].split("?")[0]
+            file = built.out / target
+            if target == "scan/" and not file.exists():
+                continue                                  # built by another workstream
+            if not (file / "index.html" if target.endswith("/") or not target else file).is_file():
+                broken.append((path, link))
+            fragment = unquote(url.fragment)
+            if fragment and target in pages and fragment not in pages[target].ids and not (target == "" and fragment in js_ids):
+                broken.append((path, link))
+    assert not broken
+
+
+# ------------------------------------------------------------ the answers follow the data
+
+def test_send_answer_flips_with_the_live_tool_list(site):
+    slug = "gmail-mcp-server-send-email"
+    gmail = [t for t in site_tools("gmail", "v1") if t not in ("send_message", "reply", "forward")]
+    send = gmail + ["forward", "reply", "send_message"]
+    drafts = [t for t in gmail if "sensitive" not in t]
+
+    site.endpoint("gmail", "v1", status="ok", tools=send)
+    site.endpoint("gmail", "v1self", status="ok", tools=drafts)
+    site.build()
+    assert site.lead(slug).startswith("Yes, but only on the /mcp/v1 endpoint") and "Yes, on v1 only" in site.title(slug)
+
+    site.endpoint("gmail", "v1self", status="ok", tools=send)
+    site.build()
+    assert site.lead(slug).startswith("Yes. On both endpoints")
+
+    site.endpoint("gmail", "v1", status="ok", tools=gmail)
+    site.endpoint("gmail", "v1self", status="ok", tools=gmail)
+    site.build()
+    assert site.lead(slug).startswith("No. The Gmail MCP server lists no tool to send") and "? No (checked" in site.title(slug)
+    # and the method table agrees, although coverage.json still says "covered"
+    row = re.search(r'<tr id="gmail\.users\.messages\.send">.*?</tr>', site.html("products/gmail"), re.S)[0]
+    assert row.count("✗ missing") == 2 and "send_message</code>, " not in row
+
+    site.endpoint("gmail", "v1", status="ok", tools=gmail + ["reply"])
+    assert site.build().lead(slug).startswith("Partly, and only on the /mcp/v1 endpoint")
+
+    site.endpoint("gmail", "v1", status="ok", tools=gmail)
+    site.endpoint("gmail", "v1self", status="ok", tools=send)
+    assert site.build().lead(slug).startswith("Only on /mcp/v1self")
+
+
+def site_tools(product, endpoint):
+    index = json.loads((ROOT / "data/live/index.json").read_text())
+    return next(e["tools"] for e in index["endpoints"] if (e["product"], e["endpoint"]) == (product, endpoint))
+
+
+def test_an_unreviewed_new_tool_softens_a_no(site):
+    slug = "gmail-mcp-server-download-attachments"
+
+    def nothing_covers(cov):
+        for m in cov["methods"]:
+            if m["method_id"] == "gmail.users.messages.attachments.get":
+                m.update(status_v1="missing", status_v1self="missing", tools=[])
+    site.edit("coverage.json", nothing_covers)
+    assert site.build().lead(slug).startswith("No. ")
+    site.endpoint("gmail", "v1", status="ok", tools=site_tools("gmail", "v1") + ["fetch_file_bytes"])
+    lead = site.build().lead(slug)
+    assert lead.startswith("Not that we know of.") and "fetch_file_bytes" in lead
+    assert "we have not reviewed this tool yet" in site.html("products/gmail")
+
+
+def test_a_reviewed_method_turns_the_answer_to_yes(site):
+    def covered(cov):
+        for m in cov["methods"]:
+            if m["method_id"] == "gmail.users.messages.attachments.get":
+                m.update(status_v1="covered", status_v1self="covered", tools=[{"name": "get_message", "product": "gmail", "endpoints": ["v1", "v1self"]}])
+    site.edit("coverage.json", covered)
+    assert site.build().lead("gmail-mcp-server-download-attachments").startswith("Yes. On both endpoints")
+
+
+def test_a_missing_input_flips_move_and_rename(site):
+    slug = "google-drive-mcp-server-move-rename-file"
+    for endpoint in bp.EPS:
+        def change(snap):
+            for t in snap["tools"]:
+                if t["name"] == "update_file":
+                    t["input_properties"] = ["fileId", "title"]
+        site.edit(f"live/drive.{endpoint}.json", change)
+    assert site.build().lead(slug).startswith("Partly.") and "no tool to move a file" in site.lead(slug)
+
+
+def test_a_new_server_shows_up(site):
+    slug = "google-keep-meet-forms-mcp-server"
+    for p in ("keep", "meet", "forms"):
+        for e in bp.EPS:
+            site.endpoint(p, e, status="absent", tools=[])
+    assert site.build().lead(slug).startswith("No") and "no tools listed" in site.html("products/forms")
+    site.endpoint("forms", "v1", status="ok", tools=["update_form"])
+    site.build()
+    assert "Forms now lists 1 tool (update_form)" in site.lead(slug)
+    assert "update_form" in site.html("products/forms") and "no tools listed" not in site.html("products/forms")
+
+
+def test_a_failed_check_is_said_and_does_not_become_a_no(site):
+    site.endpoint("gmail", "v1", status="error", tools=site_tools("gmail", "v1"))
+    before = Site.lead(site.build(), "gmail-mcp-server-send-email")
+    assert "could not read Gmail /mcp/v1" in text_of(site.html("q/gmail-mcp-server-send-email"))
+    site.endpoint("gmail", "v1", status="ok", tools=site_tools("gmail", "v1"))
+    assert site.build().lead("gmail-mcp-server-send-email") == before
+
+
+def test_builds_when_everything_is_gone_and_when_a_product_is_new(site):
+    def change(index):
+        for e in index["endpoints"]:
+            e.update(status="absent", tools=[], tool_count=0)
+        index["endpoints"].append({"product": "sites", "endpoint": "v1", "status": "ok", "tools": ["make_site"], "tool_count": 1,
+                                   "url": "https://sitesmcp.googleapis.com/mcp/v1"})
+    site.edit("live/index.json", change)
+    site.build()
+    assert "make_site" in site.html("products/sites")
+    for q in bp.QUESTIONS:
+        site.lead(q["slug"])
+
+
+def test_a_lost_placeholder_on_the_main_page_stops_the_build(site):
+    page = site.out / "index.html"
+    page.write_text(page.read_text().replace("<!--build:products-->", ""))
+    with pytest.raises(SystemExit, match="products"):
+        site.build()
+
+
+# ------------------------------------------------------------ Google's text stays out
+
+def test_no_page_carries_a_tool_description(site):
+    def add(snap):
+        for t in snap["tools"]:
+            t["description"] = SECRET
+            t["inputSchema"] = {"properties": {"x": {"description": SECRET}}}
+    for path in (site.out / "data/live").glob("*.json"):
+        if path.name != "index.json":
+            site.edit(f"live/{path.name}", add)
+
+    def mark(cov):
+        for t in cov["tools"]:
+            t["description"] = SECRET
+        for m in cov["methods"]:
+            m["source"] = SECRET                          # our source field quotes Google's schemas
+    site.edit("coverage.json", mark)
+    site.build()
+    assert not [p for p in site.paths if p != "scan/" and SECRET[:20] in html.unescape(site.html(p))]
+
+
+def test_no_text_on_a_page_matches_the_hash_of_a_live_description(built):
+    hashes = set()
+    for path in (ROOT / "data/live").glob("*.json"):
+        if path.name != "index.json":
+            hashes |= {t["description_sha256"] for t in json.loads(path.read_text())["tools"] if t.get("description_sha256")}
+    assert hashes
+    for path in built.paths:
+        if path == "scan/":
+            continue
+        for block in re.findall(r"<(?:p|div|td|li|span)[^>]*>(.*?)</(?:p|div|td|li|span)>", built.html(path), re.S):
+            if not text_of(block):
+                continue
+            for text in (text_of(block), text_of(block).rstrip("."), text_of(block) + "."):
+                assert hashlib.sha256(text.encode()).hexdigest() not in hashes, (path, text)

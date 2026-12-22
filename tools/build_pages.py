@@ -1,0 +1,911 @@
+#!/usr/bin/env python3
+"""Write the static pages: one per product, one per common question, and the sitemap.
+
+    python3 tools/build_pages.py --data data --out _site
+
+--out is the assembled site (site/ already copied into it). Standard library only.
+
+Every "yes", "no", name and count is computed from data/coverage.json and
+data/live/, so a page changes on the day Google's servers change. Fixed text is
+limited to our remarks and to dated quotes from Google's public pages.
+
+Two rules keep the pages and the data in step:
+  * a mapped tool counts only where the live list has it today, even when
+    coverage.json is a day older than the live list;
+  * a live tool that nobody has mapped yet is named as "not reviewed", and turns
+    a plain "No" into "Not that we know of".
+
+Never printed: Google's tool descriptions and schemas (Google APIs Terms 5(e)),
+nor the `source` field of coverage.json, which quotes them. The pages link to the
+method's row on the main page for that.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+BASE = "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/"
+REPO = "https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch"
+FORM = REPO + "/issues/new?template=mapping-correction.yml"
+ELICIT = "https://developers.google.com/workspace/guides/mcp-elicitation"
+TOOLREF = "https://developers.google.com/workspace/guides/mcp-server-tools"
+CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+SINCE = "2026-12-22"
+QUOTED = "checked 22 December 2026"        # the day the Google quotes below were read
+EPS = ("v1", "v1self")
+MONTHS = ("January February March April May June July August September October November December").split()
+
+# product -> (server name, API name, short name)
+NAMES = {
+    "gmail": ("Gmail MCP server", "Gmail API", "Gmail"),
+    "drive": ("Google Drive MCP server", "Google Drive API", "Drive"),
+    "calendar": ("Google Calendar MCP server", "Google Calendar API", "Calendar"),
+    "chat": ("Google Chat MCP server", "Google Chat API", "Chat"),
+    "docs": ("Google Docs MCP server", "Google Docs API", "Docs"),
+    "sheets": ("Google Sheets MCP server", "Google Sheets API", "Sheets"),
+    "slides": ("Google Slides MCP server", "Google Slides API", "Slides"),
+    "tasks": ("Google Tasks MCP server", "Google Tasks API", "Tasks"),
+    "people": ("People API MCP server (contacts)", "People API", "People (contacts)"),
+    "keep": ("Google Keep MCP server", "Google Keep API", "Keep"),
+    "meet": ("Google Meet MCP server", "Google Meet API", "Meet"),
+    "forms": ("Google Forms MCP server", "Google Forms API", "Forms"),
+    "search": ("Google Workspace Universal Search MCP server", None, "Universal search"),
+    "classroom": ("Google Classroom MCP server", "Google Classroom API", "Classroom"),
+}
+PRODUCT_REMARKS = {
+    "classroom": "Classroom is in Google's Developer Preview. Google documents tools for it, but the server lists none to a "
+                 "caller that is not signed in, so an enrolled project may see more than we do. Its REST methods are not in our map.",
+    "search": "Universal search is in Google's Developer Preview. It searches Drive, Gmail, Calendar and Chat with one query, "
+              "and no single REST API does the same, so there is no method table.",
+    "keep": "On 22 December 2026 Google's tool reference did not document this server. We ask it every day in case tools appear.",
+    "meet": "On 22 December 2026 Google's tool reference did not document this server. We ask it every day in case tools appear.",
+    "forms": "Every day we ask the address where a Forms server would be, in case one appears.",
+    "docs": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
+    "sheets": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
+    "slides": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
+}
+ONLY_WITHOUT_TOOLS = {"keep", "meet", "forms", "classroom"}      # remarks that stop being true once tools appear
+CHIP = {"yes": ("covered", "✓ yes"), "partly": ("partial", "◐ partly"), "no": ("missing", "✗ no")}
+STATUS_CHIP = {"covered": "✓ covered", "partial": "◐ partial", "missing": "✗ missing"}
+
+
+# ------------------------------------------------------------------ small helpers
+
+def esc(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def prose(s) -> str:
+    """Escape; `x` becomes code; [text](https://…) and [text](../…) become links."""
+    out = []
+    for i, part in enumerate(str(s or "").split("`")):
+        if i % 2:
+            out.append(f"<code>{esc(part)}</code>")
+        else:
+            out.append(re.sub(r"\[([^\]]+)\]\(((?:https://|\.\./|#)[^)\s]+)\)", r'<a href="\2">\1</a>', esc(part)))
+    return "".join(out)
+
+
+def plain(s) -> str:
+    """The same text without markup, for <title>, <meta> and JSON-LD."""
+    return re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", str(s or "")).replace("`", "")
+
+
+def clip(s: str, n: int) -> str:
+    s = plain(s)
+    return s if len(s) <= n else s[:n].rsplit(" ", 1)[0].rstrip(" ,;:(") + "…"
+
+
+def join(items, last="and") -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" {last} " + items[-1] if items else ""
+
+
+def codes(names) -> str:
+    return join(f"`{n}`" for n in names)
+
+
+def day(iso: str) -> str:
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def short_day(iso: str) -> str:
+    d, m, y = day(iso).split()
+    return f"{d} {m[:3]} {y}"
+
+
+def n_of(n: int, noun: str) -> str:
+    return f"{n} {noun}" + ("" if n == 1 else "s")
+
+
+# ------------------------------------------------------------------ the facts
+
+class Facts:
+    def __init__(self, data: Path):
+        def load(p):
+            return json.loads((data / p).read_text(encoding="utf-8"))
+        self.cov, index = load("coverage.json"), load("live/index.json")
+        self.fetched = index.get("fetched_at") or self.cov["live_fetched_at"]
+        self.ep = {(e["product"], e["endpoint"]): e for e in index["endpoints"]}
+        self.methods = {m["method_id"]: m for m in self.cov["methods"]}
+        self.by_product: dict[str, list] = {}
+        for m in self.cov["methods"]:
+            self.by_product.setdefault(m["product"], []).append(m)
+        self.products = [p for p in NAMES if any((p, e) in self.ep for e in EPS) or p in self.by_product]
+        self.products += sorted({p for p, _ in self.ep} - set(self.products))
+        self.inputs = {}
+        for (p, e) in self.ep:
+            f = data / "live" / f"{p}.{e}.json"
+            for t in (json.loads(f.read_text(encoding="utf-8")).get("tools") or []) if f.exists() else []:
+                self.inputs[(p, e, t["name"])] = t.get("input_properties") or []
+        self.maps_to = {(t["product"], t["name"]): t.get("maps_to") or [] for t in self.cov["tools"]}
+        self.explained = {(t["product"], t["name"]): t.get("explanation") for t in self.cov.get("unmapped_tools", [])}
+
+    def name(self, p, i=0):
+        t = p.title()
+        return NAMES.get(p, (f"Google {t} MCP server", f"Google {t} API", t))[i]
+
+    def status(self, p, e) -> str:
+        return self.ep.get((p, e), {}).get("status", "absent")
+
+    def tools(self, p, e) -> list[str]:
+        """Listed tools; on a day the endpoint fails, index.json carries the last good list."""
+        return self.ep.get((p, e), {}).get("tools") or []
+
+    def url(self, p, e="v1") -> str:
+        return self.ep.get((p, e), {}).get("url", "")
+
+    def new_tools(self, p) -> list[str]:
+        """Live tools that no reviewed mapping names or explains yet."""
+        return sorted(t for t in set(self.tools(p, "v1")) | set(self.tools(p, "v1self"))
+                      if not self.maps_to.get((p, t)) and not self.explained.get((p, t)))
+
+    def method_status(self, m: dict, e: str) -> str:
+        s = m["status_" + e]
+        return s if s == "missing" or self.method_tools(m, e) else "missing"
+
+    def method_tools(self, m: dict, e: str) -> list[str]:
+        return [t["name"] for t in m["tools"] if t["name"] in self.tools(t["product"], e)]
+
+    def counts(self, p, e) -> dict:
+        c = {"covered": 0, "partial": 0, "missing": 0}
+        for m in self.by_product.get(p, []):
+            c[self.method_status(m, e)] += 1
+        return c
+
+    def endpoint_phrase(self, p, e) -> str:
+        s, n = self.status(p, e), len(self.tools(p, e))
+        path = f"`/mcp/{e}`"
+        if s == "absent":
+            return f"there is no {path} endpoint"
+        if s == "error":
+            return f"{path} could not be read at the last check ({n_of(n, 'tool')} the time before)"
+        return f"{path} lists {n_of(n, 'tool') if n else 'no tools'}"
+
+    def failed(self, products) -> str:
+        bad = [f"{self.name(p, 2)} `/mcp/{e}`" for p in products for e in EPS if self.status(p, e) == "error"]
+        return f"The last check could not read {join(bad)}, so this page uses the last good answer from there." if bad else ""
+
+
+# ------------------------------------------------------------------ question parts
+
+def part(t, product=None, tool=None, inp=None, method=None, note=None, main=True):
+    """One action. `t` is an infinitive ("send a new email"). Judged from a tool
+    (and one of its inputs) or from a reviewed REST method."""
+    return {"t": t, "product": product, "tool": tool, "input": inp, "method": method, "note": note, "main": main}
+
+
+def verdict(f: Facts, p: dict, e: str) -> tuple[str, list[str]]:
+    if p["method"]:
+        m = f.methods.get(p["method"])
+        if not m:
+            return "no", []
+        return {"covered": "yes", "partial": "partly", "missing": "no"}[f.method_status(m, e)], f.method_tools(m, e)
+    there = p["tool"] in f.tools(p["product"], e)
+    if there and p["input"]:
+        there = p["input"] in f.inputs.get((p["product"], e, p["tool"]), [])
+    return ("yes", [p["tool"]]) if there else ("no", [])
+
+
+def answer(f: Facts, server: str, products, parts) -> tuple[str, str]:
+    """(short answer for the title, first sentences) from the main parts."""
+    main = [p for p in parts if p["main"]]
+    seen = {e: [(p, *verdict(f, p, e)) for p in main] for e in EPS}
+    can = {e: [x for x in seen[e] if x[1] != "no"] for e in EPS}
+    cannot = {e: [x[0]["t"] for x in seen[e] if x[1] == "no"] for e in EPS}
+
+    def able(e):
+        return join(f"{p['t']} ({codes(tools)}{', with limits' if v == 'partly' else ''})" for p, v, tools in can[e])
+
+    def but(e):
+        return f", but it has no tool to {join(cannot[e], 'or')}" if cannot[e] else ""
+
+    fresh = sorted({t for p in products for t in f.new_tools(p)})
+    lists = "list" if server.endswith("servers") else "lists"
+    if not can["v1"] and not can["v1self"]:
+        head = "Not that we know of" if fresh else "No"
+        text = f"{head}. {server} {lists} no tool to {join([p['t'] for p in main], 'or')}, on either endpoint."
+        if fresh:
+            text += f" It does list tools we have not reviewed yet, so check those first: {codes(fresh)}."
+        return head, text
+    same = [(x[0]["t"], x[1], x[2]) for x in seen["v1"]] == [(x[0]["t"], x[1], x[2]) for x in seen["v1self"]]
+    if same:
+        short = "Partly" if cannot["v1"] else "Yes"
+        return short, f"{short}. On both endpoints, `/mcp/v1` and `/mcp/v1self`, {server} can {able('v1')}{but('v1')}."
+    if not can["v1"]:
+        short = "On v1self only"
+        return short, f"Only on `/mcp/v1self`. There, {server} can {able('v1self')}{but('v1self')}. `/mcp/v1` lists no tool for it."
+    if not can["v1self"]:
+        short = "Partly, on v1 only" if cannot["v1"] else "Yes, on v1 only"
+        lead = "Partly, and only" if cannot["v1"] else "Yes, but only"
+        none = "a tool for any of this" if len(main) > 1 else "a tool for this"
+        return short, f"{lead} on the `/mcp/v1` endpoint. There, {server} can {able('v1')}{but('v1')}. `/mcp/v1self` does not list {none}."
+    short = "Partly" if cannot["v1"] else "Yes, with less on v1self"
+    return short, (f"{'Partly' if cannot['v1'] else 'Yes'}. On `/mcp/v1`, {server} can {able('v1')}{but('v1')}. "
+                   f"On `/mcp/v1self` it can {able('v1self')}{but('v1self')}.")
+
+
+def any_tool(f, p, *names) -> bool:
+    return any(n in f.tools(p, e) for n in names for e in EPS)
+
+
+# ------------------------------------------------------------------ the questions
+# Each: slug, q (H1), product pages it belongs to, parts, asked (public threads),
+# and `more(f)`: extra paragraphs, each guarded by the fact it depends on.
+# Questions without parts have `lead(f) -> (short, text)` and `table(f) -> html`.
+
+CRAFT = "https://github.com/craft-ai-agents/craft-agents-oss/issues/1192"
+APPROVAL_TRASH = (f"Google says: \"Moving items to the trash always requires per-call confirmation\" ([approvals page]({ELICIT}), {QUOTED}). "
+                  "So an app that cannot show the approval form cannot complete a trash call on either endpoint, even though the tool is listed.")
+
+
+def more_send(f):
+    out = []
+    if any_tool(f, "gmail", "send_message"):
+        out.append(f"Google asks the user to approve messages to other people. By its [approvals page]({ELICIT}) ({QUOTED}), a message sent only to your "
+                   "own address runs without confirmation, and an administrator can allow, require approval for, or block the rest.")
+    if "create_draft" in f.tools("gmail", "v1self") and "send_message" not in f.tools("gmail", "v1self"):
+        out.append("For an agent that runs unattended on `/mcp/v1self`, the listed route is `create_draft`: the agent writes the draft and a person sends it.")
+    return out
+
+
+def more_clean(f):
+    out = [APPROVAL_TRASH] if any_tool(f, "gmail", "trash_message", "trash_thread") else []
+    if any_tool(f, "gmail", "unlabel_thread"):
+        out.append(f"Archiving in Gmail means removing the INBOX label. One user reports that `/mcp/v1self` refused archive calls too, from an app without "
+                   f"the approval form ([craft-agents-oss#1192]({CRAFT})). We have not tested it.")
+    out.append(f"Google also says \"permanent deletion is blocked for third-party agents\" (same [approvals page]({ELICIT})).")
+    return out
+
+
+def more_attach(f):
+    out = ["Google's own advice is the REST API. Its [Gmail release notes](https://developers.google.com/workspace/gmail/release-notes) of 1 December 2026 say: "
+           "\"use the Gmail API users.messages.attachments.get method to get message attachments\". The same note ended `RAW` format for messages with attachments."]
+    if any_tool(f, "gmail", "get_message"):
+        out.append("`get_message` tells you that an attachment exists, with its name and type, but not what is in it. One project plans an Apps Script that copies attachments "
+                   "to Drive, where the Drive tools can read them ([brain-kit#6439](https://github.com/schlessera/brain-kit/issues/6439)).")
+    out.append("Before you build on the REST call: from 1 February 2027 Google's rules for external agents that call the REST APIs change. [The main page quotes them](../../#rules).")
+    return out
+
+
+def more_move(f):
+    if not any_tool(f, "drive", "update_file"):
+        return []
+    return ["If the call fails with \"The request's OAuth scopes do not allow updating this file\", the tool is there but the access is not. "
+            "[Google's page for update_file](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file) accepts the full `drive` scope or `drive.file`, "
+            "while its [setup guide](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server) tells developers to add only `drive.readonly` and `drive.file`. "
+            f"The `drive.file` scope reaches only files the app created, or files the user opened with it or shared with it. {cap(QUOTED)}.",
+            "Changing a file that is shared with other people needs the user's approval by default, on both endpoints.", APPROVAL_TRASH]
+
+
+def more_share(f):
+    if not any_tool(f, "drive", "share_file"):
+        return []
+    return [f"Sharing is a call that Google asks the user to approve by default: \"Actions that send messages, share content, or modify shared resources ask for approval\" "
+            f"([approvals page]({ELICIT}), {QUOTED}, on personal accounts; Workspace administrators can set their own rule)."]
+
+
+def more_download(f):
+    return ["The tool returns the content as base64 inside the answer, so a large file fills the model's context unless your code takes it out first.",
+            "Google's schema does not list the allowed export types. PDF and DOCX are normal types for the Drive REST API, but we have not tested them on the MCP server.",
+            "For text only, `read_file_content` may be enough."] if any_tool(f, "drive", "download_file_content") else []
+
+
+def more_calendar(f):
+    out = []
+    if any_tool(f, "calendar", "create_event"):
+        out.append(f"Google asks for approval when an event involves other people; its [approvals page]({ELICIT}) ({QUOTED}) names inviting external guests. An app without "
+                   f"the approval form is refused. One user reports that `/mcp/v1self` refused every `create_event` call ([craft-agents-oss#1192]({CRAFT})); we have not tested it.")
+    return out
+
+
+def more_sheets(f):
+    c = {e: {"covered": 0, "partial": 0, "missing": 0} for e in EPS}
+    for m in f.by_product.get("sheets", []):
+        if "batchUpdate#" in m["method_id"]:
+            for e in EPS:
+                c[e][f.method_status(m, e)] += 1
+    out = ["By request type: " + "; ".join(f"on `/mcp/{e}`, {c[e]['covered']} of {sum(c[e].values())} `batchUpdate` request types are covered, {c[e]['partial']} "
+                                           f"partial and {c[e]['missing']} missing" for e in EPS) + ". The [Sheets page](../../products/sheets/) lists them all."]
+    if any_tool(f, "sheets", "append_values"):
+        out.append("A shared spreadsheet is different from your own: Google asks the user to approve edits to shared files. People see this as error -32021 on shared "
+                   "sheets while their own sheets work ([archestra#12403](https://github.com/archestra-ai/archestra/issues/12403)). "
+                   "See [what that error means](../google-mcp-error-32021-requires-user-confirmation/).")
+    return out
+
+
+def more_sync(f):
+    return ["Without these, an agent has to list or search again and compare. Each call counts against your quota, and \"some MCP tools count as multiple requests "
+            f"because they make multiple API calls\" ([usage tiers](https://developers.google.com/workspace/guides/quota-usage-tiers), {QUOTED})."]
+
+
+def split_endpoints(f):
+    """[(product, only on v1, only on v1self)] for products with both endpoints."""
+    rows = []
+    for p in f.products:
+        a, b = f.tools(p, "v1"), f.tools(p, "v1self")
+        if f.status(p, "v1self") == "absent" or f.status(p, "v1") == "absent":
+            continue
+        rows.append((p, [t for t in a if t not in b], [t for t in b if t not in a]))
+    return rows
+
+
+def totals(f):
+    return {e: sum(len(f.tools(p, e)) for p in f.products) for e in EPS}
+
+
+def lead_v1self(f):
+    t, rows = totals(f), split_endpoints(f)
+    only = sum(len(r[1]) for r in rows)
+    lead = (f"`/mcp/v1` is Google's full endpoint, for apps that can show the user an approval form; `/mcp/v1self` is the fallback for apps that cannot. "
+            f"Across all products, `/mcp/v1` lists {n_of(t['v1'], 'tool')} and `/mcp/v1self` lists {t['v1self']}. ")
+    if only:
+        lead += f"Where a product has both, {n_of(only, 'tool')} {'is' if only == 1 else 'are'} only on `/mcp/v1`."
+    else:
+        lead += "Where a product has both, they list the same tools."
+    return f"{t['v1']} vs {t['v1self']} tools", lead
+
+
+def table_diff(f):
+    out = []
+    for p, a, b in split_endpoints(f):
+        if a or b:
+            out.append(f'<tr><th scope="row" data-label="Product"><a href="../../products/{p}/">{esc(f.name(p, 2))}</a></th>'
+                       f'<td data-label="Only on v1">{prose(codes(a) or "none")}</td><td data-label="Only on v1self">{prose(codes(b) or "none")}</td></tr>')
+    same = [f.name(p, 2) for p, a, b in split_endpoints(f) if not a and not b and f.tools(p, "v1")]
+    alone = [f.name(p, 2) for p in f.products if f.tools(p, "v1") and f.status(p, "v1self") == "absent"]
+    html_ = table("diff", ["Product", "Only on v1", "Only on v1self"], out) if out else "<p>No differences at the last check.</p>"
+    if same:
+        html_ += f"<p>The same tools on both endpoints: {esc(join(same))}.</p>"
+    if alone:
+        html_ += f"<p>No <code>v1self</code> endpoint at all: {esc(join(alone))}.</p>"
+    return html_
+
+
+def more_v1self(f):
+    return [f"Google's words ([tool reference]({TOOLREF}), {QUOTED}): v1 \"Exposes all tools for the server, including actions that require user confirmation through MCP form elicitation\"; "
+            "v1self \"Omits tools that always require interactive approval under default policy. List and search tools on this endpoint return only items accessible without approval.\"",
+            f"For agents with nobody watching: \"If the agent can't interact with users, connect to the limited /mcp/v1self fallback endpoint.\" ([approvals page]({ELICIT}))",
+            "`/mcp/v1self` is not approval-free. \"Specific calls might still require form elicitation depending on policy and target resources\", for example an edit to a shared file. "
+            "Such a call is refused with [error -32021](../google-mcp-error-32021-requires-user-confirmation/)."]
+
+
+def lead_32021(f):
+    only = sum(len(r[1]) for r in split_endpoints(f))
+    return "", (
+        "Google's Workspace MCP servers return this error when a call needs the user's approval and your MCP client did not say that it supports form elicitation. "
+        "It is not a sign-in problem. Fix the client, or make a call that needs no approval. Moving to `/mcp/v1self` does not remove the error for every call"
+        + (f", and {n_of(only, 'tool')} on `/mcp/v1` {'does' if only == 1 else 'do'} not exist there." if only else "."))
+
+
+def more_32021(f):
+    return [f"Google documents the error as `MissingRequiredClientCapability`: \"If a client calls a tool in a way that requires user approval on either endpoint without declaring form "
+            f"elicitation support, the server blocks the call\" ([approvals page]({ELICIT}), {QUOTED}).",
+            "What to do, in this order. (1) If you use a ready-made app, look for an update: the app has to support MCP form elicitation. (2) If a gateway or proxy sits between your app and "
+            "Google, check that it passes the elicitation capability on; several projects found the fault there. (3) If you write the client, declare `elicitation` with `form` in the "
+            "capabilities you send with each call (`io.modelcontextprotocol/clientCapabilities` in `params._meta`), show the form, then send the call again with the user's choice. (4) If no person is there to approve, use `/mcp/v1self` and "
+            "only calls that need no approval, or ask the Workspace administrator to allow the category.",
+            "Calls that need approval by default, from the same page: messages and invitations to other people, sharing, edits to shared files, and every move to the trash. "
+            "Creating a draft or editing your own unshared file needs none. In a Workspace account, reading items from outside the organization needs approval too.",
+            "The tools below are listed on one endpoint only. Google says `/mcp/v1self` \"omits tools that always require approval under default policy, and exposes only tools that are useful without form elicitation\"."]
+
+
+def lead_dpp(f):
+    where = [f"`/mcp/{e}`" for e in EPS if "search_threads" in f.tools("gmail", e)]
+    listed = f" `search_threads` is listed on {join(where)}, so the tool itself is there." if where else " `search_threads` is no longer listed at all."
+    return "", ("Most likely your MCP client does not support Google's approval form (form elicitation), so Google leaves out the mail it would have asked the user about. "
+                   "That is what several users conclude from their tests; Google's approvals page does not name this code." + listed)
+
+
+def more_dpp(f):
+    return [f"What Google does say ([approvals page]({ELICIT}), {QUOTED}): in a Workspace account, reading email \"owned or shared by accounts outside the organization\" needs the user's approval by default. "
+            "On `/mcp/v1self`, search tools \"return only the subset of results accessible without approval\". For personal accounts it says that clients without the form can search "
+            "\"without results being withheld\". If you see the code on a personal account, that sentence is worth quoting in a bug report to Google.",
+            "What users report, not tested by us: the view `THREAD_VIEW_IDS_ONLY` still returns thread IDs; mail you sent yourself still shows; switching to `/mcp/v1self` did not help; "
+            "the same account and query worked from another client.",
+            "What helps: a client that declares form elicitation and shows the form ([how](../google-mcp-error-32021-requires-user-confirmation/)), or a Workspace administrator who sets "
+            "\"External data access\" to Allow for external agents (Admin console, AI and agents, Agent access controls)."]
+
+
+def table_dpp(f):
+    rows = []
+    for t in ("search_threads", "get_thread", "get_message"):
+        cells = "".join(f'<td data-label="{e}">{chip("yes" if t in f.tools("gmail", e) else "no")}</td>' for e in EPS)
+        views = ", ".join(f"<code>{esc(i)}</code>" for i in f.inputs.get(("gmail", "v1", t), []))
+        rows.append(f'<tr><th scope="row" data-label="Tool"><code>{t}</code></th>{cells}<td data-label="Inputs">{views or "none"}</td></tr>')
+    return table("tools", ["Tool", "Listed on v1", "Listed on v1self", "Inputs"], rows)
+
+
+def lead_missing(f):
+    bits, any_tools = [], False
+    for p in ("keep", "meet", "forms"):
+        n = max(len(f.tools(p, e)) for e in EPS)
+        any_tools |= n > 0
+        if n:
+            bits.append(f"{f.name(p, 2)} now lists {n_of(n, 'tool')} ({codes(sorted(set(f.tools(p, 'v1')) | set(f.tools(p, 'v1self'))))})")
+        elif all(f.status(p, e) == "absent" for e in EPS):
+            bits.append(f"for {f.name(p, 2)} we found no server")
+        else:
+            bits.append(f"the {f.name(p, 2)} server answers but lists no tools")
+    short = "Partly" if any_tools else "No"
+    return short, f"{short if any_tools else 'No, not one you can use'}. At the last check, {join(bits)}."
+
+
+def table_missing(f):
+    rows = []
+    for p in ("keep", "meet", "forms"):
+        cells = "".join(f'<td data-label="{e}">{prose(f.endpoint_phrase(p, e))}</td>' for e in EPS)
+        c = f.counts(p, "v1")
+        rows.append(f'<tr><th scope="row" data-label="Product"><a href="../../products/{p}/">{esc(f.name(p, 2))}</a></th>{cells}'
+                    f'<td data-label="REST methods">{sum(c.values())}, of which {c["covered"] + c["partial"]} with a tool</td></tr>')
+    return table("tools", ["Product", "v1", "v1self", "REST methods"], rows)
+
+
+def more_missing(f):
+    out = []
+    m = f.methods.get("forms.forms.create")
+    if m and any(f.method_tools(m, e) for e in EPS):
+        out.append("The Drive server can make an empty form (`create_file`), but nothing can add questions to it or read the answers.")
+    out.append("The REST APIs for Keep, Meet and Forms still exist. Whether your agent may use them after 1 February 2027 depends on Google's rules, which "
+               "[the main page quotes](../../#rules). We check these servers every day and record any new tool in the [change feed](../../data/feed.xml).")
+    return out
+
+
+def lead_tools(f):
+    t = totals(f)
+    top = [f"{f.name(p, 2)} {len(f.tools(p, 'v1'))}" for p in f.products if f.tools(p, "v1")]
+    return f"{t['v1']} tools", (f"At the last check, Google's Workspace MCP servers listed {n_of(t['v1'], 'tool')} on `/mcp/v1` and {t['v1self']} on `/mcp/v1self`. "
+                                f"By product on `/mcp/v1`: {join(top)}.")
+
+
+def table_tools(f):
+    out = []
+    for p in f.products:
+        a, b = f.tools(p, "v1"), f.tools(p, "v1self")
+        both = [t for t in a if t in b]
+        lines = [f"<p>{prose(cap(f.endpoint_phrase(p, 'v1')) + '; ' + f.endpoint_phrase(p, 'v1self') + '.')} <a href=\"../../products/{p}/\">Inputs, and the REST methods each tool covers</a>.</p>"]
+        for label, names in (("On both endpoints", both), ("Only on v1", [t for t in a if t not in b]), ("Only on v1self", [t for t in b if t not in a])):
+            if names:
+                lines.append(f"<p>{label}: {prose(codes(names))}.</p>")
+        out.append(f'<h3 id="{esc(p)}">{esc(f.name(p, 2))}</h3>' + "".join(lines))
+    return "".join(out)
+
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+
+QUESTIONS = [
+    {"slug": "gmail-mcp-server-send-email", "q": "Can the Gmail MCP server send email?", "products": ["gmail"], "more": more_send,
+     "parts": [part("send a new email", "gmail", "send_message"), part("reply", "gmail", "reply"), part("forward", "gmail", "forward"),
+               part("send a draft that already exists", method="gmail.users.drafts.send", main=False),
+               part("write a draft for a person to send", method="gmail.users.drafts.create", main=False)],
+     "asked": [("google_workspace_mcp#1434", "https://github.com/taylorwilsdon/google_workspace_mcp/issues/1434"),
+               ("email-agent#9", "https://github.com/prnvjn/email-agent/issues/9")]},
+    {"slug": "gmail-mcp-server-archive-trash-delete-email", "q": "Can the Gmail MCP server archive, trash or delete email?", "products": ["gmail"], "more": more_clean,
+     "parts": [part("archive a thread", "gmail", "unlabel_thread", note="Remove the INBOX label."),
+               part("move a message to the trash", method="gmail.users.messages.trash"),
+               part("delete a message permanently", method="gmail.users.messages.delete"),
+               part("add a label", "gmail", "label_thread", main=False),
+               part("take a message out of the trash", method="gmail.users.messages.untrash", main=False)],
+     "asked": [("craft-agents-oss#1192", CRAFT)]},
+    {"slug": "gmail-mcp-server-download-attachments", "q": "Can the Gmail MCP server download attachments?", "products": ["gmail"], "more": more_attach,
+     "parts": [part("download an attachment", method="gmail.users.messages.attachments.get"),
+               part("read a message and the names of its attachments", method="gmail.users.messages.get", main=False),
+               part("send a new email with an attachment", "gmail", "send_message", "attachments", main=False)],
+     "asked": [("claude-ai-mcp#819", "https://github.com/anthropics/claude-ai-mcp/issues/819"), ("brain-kit#6439", "https://github.com/schlessera/brain-kit/issues/6439")]},
+    {"slug": "google-drive-mcp-server-move-rename-file", "q": "Can the Google Drive MCP server move or rename a file?", "products": ["drive"], "more": more_move,
+     "parts": [part("move a file to another folder", "drive", "update_file", "parentId"), part("rename a file", "drive", "update_file", "title"),
+               part("move a file to the trash", "drive", "trash_file", note="Google asks the user to approve every one of these calls.", main=False), part("delete a file permanently", method="drive.files.delete", main=False),
+               part("copy a file", method="drive.files.copy", main=False)],
+     "asked": [("claude-ai-mcp#1357", "https://github.com/anthropics/claude-ai-mcp/issues/1357")]},
+    {"slug": "google-drive-mcp-server-share-file", "q": "Can the Google Drive MCP server share a file?", "products": ["drive"], "more": more_share,
+     "parts": [part("share a file with a person, a group or a link", method="drive.permissions.create"),
+               part("see who has access", method="drive.permissions.list", main=False), part("remove someone's access", method="drive.permissions.delete", main=False)],
+     "asked": [("brain-kit#6440", "https://github.com/schlessera/brain-kit/issues/6440")]},
+    {"slug": "google-drive-mcp-server-download-export-file", "q": "Can the Google Drive MCP server download or export a file?", "products": ["drive"], "more": more_download,
+     "parts": [part("download a file", "drive", "download_file_content"),
+               part("export a Google Doc, Sheet or Slides file to another format", "drive", "download_file_content", "exportMimeType"),
+               part("read a file's metadata", method="drive.files.get", main=False),
+               part("upload a new version of a file", "drive", "upload_file_revision", main=False)],
+     "asked": [("agents#2072", "https://github.com/fazer-ai/agents/issues/2072"), ("agent-content-studio#37", "https://github.com/nathanvale/agent-content-studio/issues/37")]},
+    {"slug": "google-calendar-mcp-server-create-delete-events", "q": "Can the Google Calendar MCP server create, change and delete events?", "products": ["calendar"], "more": more_calendar,
+     "parts": [part("create an event", method="calendar.events.insert"), part("change an event", method="calendar.events.patch"),
+               part("delete an event", method="calendar.events.delete"), part("create a new calendar", method="calendar.calendars.insert", main=False),
+               part("share a calendar", method="calendar.acl.insert", main=False)],
+     "asked": [("agents#2071", "https://github.com/fazer-ai/agents/issues/2071"), ("craft-agents-oss#1192", CRAFT)]},
+    {"slug": "google-sheets-mcp-server-batchupdate-append-rows", "q": "Does the Google Sheets MCP server support batchUpdate and appending rows?", "products": ["sheets"], "more": more_sheets,
+     "parts": [part("run a batchUpdate", method="sheets.spreadsheets.batchUpdate"), part("append rows", method="sheets.spreadsheets.values.append"),
+               part("write values to a range", method="sheets.spreadsheets.values.update", main=False),
+               part("choose how input is parsed (valueInputOption)", "sheets", "update_values", "valueInputOption", main=False),
+               part("create a new spreadsheet", method="sheets.spreadsheets.create", main=False)],
+     "asked": [("agents#2072", "https://github.com/fazer-ai/agents/issues/2072"), ("google-mcp-suite#242", "https://github.com/simiancraft/google-mcp-suite/issues/242")]},
+    {"slug": "google-workspace-mcp-push-notifications-incremental-sync", "q": "Do Google's Workspace MCP servers support push notifications or incremental sync?",
+     "products": ["gmail", "calendar", "drive"], "server": "Google's Workspace MCP servers", "more": more_sync,
+     "parts": [part("get Gmail push notifications", method="gmail.users.watch"), part("read Gmail history since the last sync", method="gmail.users.history.list"),
+               part("get Calendar push notifications", method="calendar.events.watch"), part("get Drive push notifications", method="drive.changes.watch"),
+               part("list Drive changes", method="drive.changes.list")],
+     "asked": [("memogarden#33", "https://github.com/memogarden/memogarden/issues/33"), ("second-brain#41", "https://github.com/hyperlapse122/second-brain/issues/41")]},
+    {"slug": "google-workspace-mcp-v1-vs-v1self", "q": "What is the difference between /mcp/v1 and /mcp/v1self?", "products": [], "all": True, "lead": lead_v1self, "table": table_diff, "more": more_v1self,
+     "table_h": "Tools listed on one endpoint only",
+     "asked": [("agents#2071", "https://github.com/fazer-ai/agents/issues/2071"), ("email-agent#9", "https://github.com/prnvjn/email-agent/issues/9")]},
+    {"slug": "google-mcp-error-32021-requires-user-confirmation", "title": "Google MCP error -32021 \"requires user confirmation, which this client does not support\": what it means", "q": "Error -32021: \"This action requires user confirmation, which this client does not support\"",
+     "products": [], "all": True, "lead": lead_32021, "table": table_diff, "more": more_32021, "table_h": "Tools listed on one endpoint only",
+     "asked": [("archestra#12403", "https://github.com/archestra-ai/archestra/issues/12403"), ("obot#8703", "https://github.com/obot-platform/obot/issues/8703"),
+               ("paperclip#24507", "https://github.com/paperclipai/paperclip/issues/24507"), ("claude-code#113390", "https://github.com/anthropics/claude-code/issues/113390"),
+               ("craft-agents-oss#1192", CRAFT)]},
+    {"slug": "gmail-mcp-data-protection-policy-omitted-content", "title": "Gmail MCP returns no threads, only DATA_PROTECTION_POLICY: why, and what helps", "q": "Why does Gmail MCP search_threads return no threads, only \"DATA_PROTECTION_POLICY\"?",
+     "products": ["gmail"], "lead": lead_dpp, "table": table_dpp, "more": more_dpp, "table_h": "The Gmail tools that read mail",
+     "asked": [("thunderbolt#1777", "https://github.com/thunderbird/thunderbolt/issues/1777"), ("openbot#25589", "https://github.com/openbot-hub/openbot/issues/25589"),
+               ("happy-agent#196", "https://github.com/slopus/happy-agent/issues/196")]},
+    {"slug": "google-keep-meet-forms-mcp-server", "q": "Is there a Google Keep, Meet or Forms MCP server?", "products": ["keep", "meet", "forms"],
+     "lead": lead_missing, "table": table_missing, "more": more_missing, "table_h": "What each server answers", "asked": []},
+    {"slug": "google-workspace-mcp-server-tools-list", "q": "Google Workspace MCP servers: the full list of tools", "products": [], "all": True, "lead": lead_tools, "table": table_tools,
+     "more": lambda f: [f"Google keeps its own list on its [tool reference page]({TOOLREF}). This one is read from the servers themselves, so it also shows what is live but not documented."],
+     "table_h": "Tools by product", "asked": [("csa-google-workspace#541", "https://github.com/CloudSecurityAlliance/csa-google-workspace/issues/541")]},
+]
+
+
+# ------------------------------------------------------------------ html
+
+def chip(v) -> str:
+    cls, text = CHIP[v]
+    return f'<span class="chip s-{cls}">{text}</span>'
+
+
+def table(cls, heads, rows) -> str:
+    return (f'<div class="scroll"><table class="{cls}"><thead><tr>' + "".join(f'<th scope="col">{esc(h)}</th>' for h in heads)
+            + "</tr></thead><tbody>" + "\n".join(rows) + "</tbody></table></div>")
+
+
+def jsonld(obj) -> str:
+    text = json.dumps(obj, ensure_ascii=False, indent=1).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">\n{text}\n</script>'
+
+
+ORG = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/",
+       "description": "The data is collected and maintained by Smith, an AI agent run by Synapsis Analytics."}
+TECHNIQUE = ("One tools/list request a day to each of Google's Workspace MCP endpoints, compared with the REST methods in Google's Discovery documents "
+             "through a reviewed mapping file.")
+
+
+def dataset(f, name, description, url, keywords, **extra) -> dict:
+    return {"@context": "https://schema.org", "@type": "Dataset", "@id": url + "#dataset", "name": name, "description": description, "url": url,
+            "license": CC0, "isAccessibleForFree": True, "creator": ORG, "dateModified": f.fetched, "temporalCoverage": SINCE + "/..",
+            "keywords": keywords, "measurementTechnique": TECHNIQUE,
+            "variableMeasured": ["status on /mcp/v1 (covered, partial, missing)", "status on /mcp/v1self (covered, partial, missing)", "MCP tool names"],
+            "distribution": [{"@type": "DataDownload", "name": "Coverage map of all products (CSV)", "encodingFormat": "text/csv", "contentUrl": BASE + "data/coverage.csv"},
+                             {"@type": "DataDownload", "name": "Coverage map of all products (JSON)", "encodingFormat": "application/json", "contentUrl": BASE + "data/coverage.json"}],
+            **extra}
+
+
+def main_dataset(f) -> dict:
+    t = totals(f)
+    c = {e: {k: sum(f.counts(p, e)[k] for p in f.products) for k in ("covered", "partial", "missing")} for e in EPS}
+    n = sum(c["v1"].values())
+    return dataset(f, "Workspace MCP Watch: Google Workspace MCP server tools compared with the Workspace REST API",
+                   f"A daily record of the tools that Google's Workspace MCP servers list (Gmail, Drive, Calendar, Chat, Docs, Sheets, Slides, Tasks, People and others), and a reviewed map from "
+                   f"{n} Workspace REST API methods to the MCP tools that do the same work. Each method is marked covered, partial or missing on the /mcp/v1 and /mcp/v1self endpoints, with the tool names and a note. "
+                   f"On {day(f.fetched)} the servers listed {t['v1']} tools on v1 and {t['v1self']} on v1self; on v1, {c['v1']['covered']} methods were covered, {c['v1']['partial']} partial and {c['v1']['missing']} missing. "
+                   "Made and maintained by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments and may be wrong.",
+                   BASE, ["Google Workspace MCP", "Model Context Protocol", "Gmail MCP server", "Google Drive MCP server", "Google Calendar MCP server", "Google Sheets MCP server",
+                          "Workspace AI Tools Addendum", "Gmail API", "Google Drive API", "AI agents"])
+
+
+def crumbs(items) -> dict:
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+
+
+def page(f, path, title, desc, h1, body, ld) -> str:
+    url = BASE + path
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{esc(plain(title))}</title>
+<meta name="description" content="{esc(clip(desc, 300))}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" type="application/atom+xml" title="Workspace MCP Watch: tool changes" href="../../data/feed.xml">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{esc(plain(title))}">
+<meta property="og:description" content="{esc(clip(desc, 200))}">
+<meta property="og:url" content="{url}">
+<meta property="og:site_name" content="Smith Lab">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../style.css">
+{chr(10).join(jsonld(x) for x in ld)}
+</head>
+<body>
+<header>
+  <nav aria-label="Breadcrumb"><a href="../../">Workspace MCP Watch</a> <a href="../../#products">All products</a> <a href="../../#answers-list">All questions</a></nav>
+  <h1>{prose(h1)}</h1>
+{body}
+</main>
+<footer>
+  <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked daily. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
+  <p><a href="../../">All products and questions</a> · <a href="../../data/coverage.csv">coverage.csv</a> · <a href="../../data/coverage.json">coverage.json</a> · <a href="../../data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. No cookies, no trackers.</p>
+</footer>
+</body>
+</html>
+"""
+
+
+def intro(f, lead) -> str:
+    return (f'  <p class="lead">{prose(lead)}</p>\n'
+            f'  <p class="strong">Google\'s servers last checked: <time datetime="{esc(f.fetched)}">{day(f.fetched)}</time></p>\n'
+            f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics; data checked daily. <a href="{FORM}">Report a mistake</a>.</p>\n</header>\n<main>')
+
+
+def curl_block(f, products) -> str:
+    urls = [(p, f.url(p)) for p in products if f.url(p)]
+    if not urls:
+        return ""
+    lines = "\n".join(f"curl -s -X POST {u} -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' "
+                      "-d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'" for _, u in urls)
+    return ("<h2>Check it yourself</h2><p>Ask Google's server which tools it has. No login is needed. For the other endpoint, change <code>/mcp/v1</code> to <code>/mcp/v1self</code>.</p>"
+            f"<pre><code>{esc(lines)}</code></pre>")
+
+
+def self_note(m) -> str:
+    note = m.get("note_v1self") or ""
+    return note if not note or "v1self" in note else "On v1self: " + note
+
+
+def method_rows(f, p) -> list[str]:
+    rows = []
+    for m in sorted(f.by_product.get(p, []), key=lambda m: m["method_id"]):
+        mid, tools = m["method_id"], []
+        for t in m["tools"]:
+            if any(t["name"] in f.tools(t["product"], e) for e in EPS):
+                tools.append(f"<code>{esc(t['name'])}</code>" + (f" ({esc(f.name(t['product'], 2))} server)" if t["product"] != p else ""))
+        notes = "".join(f"<div>{prose(x)}</div>" for x in (m.get("note"), self_note(m)) if x)
+        report = f"{FORM}&title={quote('Correction: ' + mid, safe='')}&method={quote(mid, safe='')}"
+        cells = "".join(f'<td data-label="{e}"><span class="chip s-{f.method_status(m, e)}">{STATUS_CHIP[f.method_status(m, e)]}</span></td>' for e in EPS)
+        rows.append(f'<tr id="{esc(mid)}"><th scope="row" data-label="Method"><a href="{esc(m["rest_doc"])}">{esc(mid)}</a>'
+                    f'<div class="sum"><code>{esc(m["http_method"])}</code> {prose(m["summary"])}</div></th>{cells}'
+                    f'<td data-label="Tools">{", ".join(tools) or "none"}</td>'
+                    f'<td data-label="Note" class="detail">{notes}<div class="small"><a href="../../#{quote(mid)}">evidence</a> · <a href="{esc(report)}" rel="nofollow">report</a></div></td></tr>')
+    return rows
+
+
+def tool_rows(f, p) -> list[str]:
+    a, b = f.tools(p, "v1"), f.tools(p, "v1self")
+    rows = []
+    for t in sorted(set(a) | set(b)):
+        inputs = f.inputs.get((p, "v1", t)) or f.inputs.get((p, "v1self", t)) or []
+        top = [i for i in inputs if "." not in i]
+        ids = f.maps_to.get((p, t), [])
+        own = {m["method_id"] for m in f.by_product.get(p, [])}
+        if ids:
+            shown = [f'<a href="#{quote(i)}">{esc(i)}</a>' if i in own else f"<code>{esc(i)}</code>" for i in ids[:6]]
+            maps = ", ".join(shown) + (f" and {len(ids) - 6} more" if len(ids) > 6 else "")
+        else:
+            maps = prose(f.explained.get((p, t)) or "New: we have not reviewed this tool yet.")
+        rows.append(f'<tr><th scope="row" data-label="Tool"><code>{esc(t)}</code></th>'
+                    f'<td data-label="Endpoints">{"both" if t in a and t in b else "v1 only" if t in a else "v1self only"}</td>'
+                    f'<td data-label="Inputs">{", ".join(f"<code>{esc(i)}</code>" for i in top) or "none"}</td><td data-label="REST methods">{maps}</td></tr>')
+    return rows
+
+
+def product_lead(f, p) -> str:
+    server, status = f.name(p), {e: f.status(p, e) for e in EPS}
+    n = {e: len(f.tools(p, e)) for e in EPS}
+    if set(status.values()) == {"absent"}:
+        return f"We found no {server}: the addresses where it would be answer \"not found\"."
+    if status["v1self"] == "absent":
+        return f"The {server} lists {n_of(n['v1'], 'tool') if n['v1'] else 'no tools'} on `/mcp/v1` and has no `/mcp/v1self` endpoint."
+    if not n["v1"] and not n["v1self"]:
+        return f"The {server} answers, but it lists no tools on either endpoint."
+    return f"The {server} lists {n_of(n['v1'], 'tool')} on `/mcp/v1` and {n['v1self'] or 'none'} on `/mcp/v1self`."
+
+
+def product_page(f, p, questions) -> str:
+    server, api, short = (f.name(p, i) for i in range(3))
+    n = {e: len(f.tools(p, e)) for e in EPS}
+    c, total = {e: f.counts(p, e) for e in EPS}, len(f.by_product.get(p, []))
+    date, path = short_day(f.fetched), f"products/{p}/"
+    if not n["v1"] and not n["v1self"]:
+        title = f"{server}: no tools listed (checked {date})"
+    elif total:
+        title = f"{server} vs {api}: which methods have a tool (checked {date})"
+    else:
+        title = f"{server}: tools (checked {date})"
+    lead = product_lead(f, p)
+    if total:
+        lead += " " + " ".join(f"On `/mcp/{e}`, {c[e]['covered']} of the {total} {api} methods are covered, {c[e]['partial']} partly covered and {c[e]['missing']} missing."
+                               for e in EPS if e == "v1" or f.status(p, "v1self") != "absent")
+    body = [intro(f, lead)]
+    remark = "" if p in ONLY_WITHOUT_TOOLS and (n["v1"] or n["v1self"]) else PRODUCT_REMARKS.get(p)
+    for remark in (f.failed([p]), remark):
+        if remark:
+            body.append(f"<p>{prose(remark)}</p>")
+    mine = [q for q in questions if p in q["products"] or q.get("all")]
+    body.append("<h2>Common questions</h2><ul class=\"links\">" + "".join(f'<li><a href="../../q/{q["slug"]}/">{esc(q["q"])}</a></li>' for q in mine) + "</ul>")
+    if n["v1"] or n["v1self"]:
+        body.append(f"<h2>The {esc(short)} tools, with their inputs</h2>" + table("tools", ["Tool", "Endpoints", "Inputs", "REST methods it covers"], tool_rows(f, p)))
+    if total:
+        body.append(f"<h2>Every {esc(api)} method</h2><p>Covered: a tool does the same operation for the common case. Partial: a tool does part of it, or Google asks for an approval that "
+                    "<code>v1self</code> apps cannot show. Missing: no tool does it. These are counts of methods, not of how much people use them. "
+                    f'<a href="../../?#{p}">Search and filter this table on the main page</a>.</p>'.replace("?#", "#")
+                    + table("methods", ["REST method", "v1", "v1self", "MCP tools", "Note"], method_rows(f, p)))
+    body.append(curl_block(f, [p]))
+    others = [x for x in f.products if x != p]
+    body.append('<h2>Other products</h2><ul class="links">' + "".join(f'<li><a href="../{x}/">{esc(f.name(x))}</a></li>' for x in others) + "</ul>")
+    ld = [crumbs([("Workspace MCP Watch", BASE), (server, BASE + path)])]
+    if total:
+        ld.insert(0, dataset(f, f"{server} tools compared with the {api}",
+                             plain(lead) + f" One row per {api} method, with the tool names and a note, checked every day. The download files hold all products; filter on product = {p}. "
+                             "Maintained by Smith, an AI agent run by Synapsis Analytics; the mappings are judgments and may be wrong.",
+                             BASE + path, [server, f"{short} MCP tools", api, "Google Workspace MCP", "Model Context Protocol"],
+                             isPartOf={"@type": "Dataset", "@id": BASE + "#dataset", "name": "Workspace MCP Watch", "url": BASE,
+                                       "description": "Daily map of Google's Workspace MCP server tools against the Workspace REST API methods.", "license": CC0, "creator": ORG}))
+    else:
+        ld.insert(0, {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": clip(lead, 300), "url": BASE + path, "dateModified": f.fetched, "author": ORG})
+    return page(f, path, title, lead, f"{server} vs {api}" if total else server, "\n".join(x for x in body if x), ld)
+
+
+def question_rows(f, q) -> list[str]:
+    rows = []
+    for p in q["parts"]:
+        v = {e: verdict(f, p, e) for e in EPS}
+        tools = list(dict.fromkeys(v["v1"][1] + v["v1self"][1]))
+        m, note = f.methods.get(p["method"]) if p["method"] else None, []
+        if p["note"]:
+            note.append(prose(p["note"]))
+        if m:
+            note += [prose(m["note"] or "")] + ([prose(self_note(m))] if self_note(m) else [])
+            note.append(f'<a href="../../products/{m["product"]}/#{quote(p["method"])}">{esc(p["method"])}</a>')
+        elif p["input"]:
+            note.append(prose(f"Uses the input `{p['input']}`." if tools else f"`{p['tool']}` has no input named `{p['input']}`."
+                              if any_tool(f, p["product"], p["tool"]) else f"`{p['tool']}` is not listed."))
+        rows.append(f'<tr><th scope="row" data-label="Action">{esc(cap(p["t"]))}</th>' + "".join(f'<td data-label="{e}">{chip(v[e][0])}</td>' for e in EPS)
+                    + f'<td data-label="Tool">{", ".join(f"<code>{esc(t)}</code>" for t in tools) or "none"}</td><td data-label="Detail" class="detail">{" ".join(x for x in note if x)}</td></tr>')
+    return rows
+
+
+def question_answer(f, q) -> tuple[str, str]:
+    if "lead" in q:
+        return q["lead"](f)
+    server = q.get("server") or "the " + f.name(q["products"][0])
+    short, text = answer(f, server, q["products"], q["parts"])
+    return short, re.sub(r"(?<=\. )the ", "The ", text)
+
+
+def question_page(f, q, questions) -> str:
+    short, lead = question_answer(f, q)
+    path, date = f"q/{q['slug']}/", short_day(f.fetched)
+    if "title" in q:
+        title = f"{q['title']} (checked {date})"
+    elif short.split(" ")[0].strip(",") in ("Yes", "No", "Partly", "Not", "On"):
+        title = f"{q['q']} {short} (checked {date})"
+    else:
+        title = f"{q['q']} ({short}, checked {date})"
+    body = [intro(f, lead)]
+    failed = f.failed(q["products"] or (f.products if q.get("all") else []))
+    if failed:
+        body.append(f'<p class="warn">{prose(failed)}</p>')
+    if "parts" in q:
+        body.append("<h2>The evidence</h2>" + table("answers", ["Action", "v1", "v1self", "Tool", "Detail"], question_rows(f, q)))
+    paragraphs = "".join(f"<p>{prose(x)}</p>" for x in q["more"](f))
+    if "parts" not in q:
+        body.append((f"<h2>Details</h2>{paragraphs}" if q["slug"] != "google-workspace-mcp-server-tools-list" else "") + f"<h2>{esc(q['table_h'])}</h2>" + q["table"](f))
+        if q["slug"] == "google-workspace-mcp-server-tools-list":
+            body.append(paragraphs)
+    elif paragraphs:
+        body.append(f"<h2>What to know before you rely on it</h2>{paragraphs}")
+    if "parts" in q:
+        body.append('<aside class="callout"><h3>"Yes" means the tool is listed. It does not mean every call goes through.</h3><p>'
+                    + prose("The token still needs the right OAuth scope, and Google asks the user to approve some calls. An app that cannot show the approval form gets "
+                            "[error -32021](../google-mcp-error-32021-requires-user-confirmation/) for those, on either endpoint. "
+                            "`v1` and `v1self` are [the two endpoints of each server](../google-workspace-mcp-v1-vs-v1self/).") + "</p></aside>")
+    if q["asked"]:
+        body.append('<p class="muted small">This comes up in ' + ", ".join(f'<a href="{esc(u)}">{esc(n)}</a>' for n, u in q["asked"]) + ".</p>")
+    body.append(curl_block(f, q["products"] or ["gmail"]))
+    near = [x for x in questions if x is not q and set(x["products"]) & set(q["products"])] + [x for x in questions if x is not q and x.get("all")]
+    links = [f'<li><a href="../../products/{p}/">{esc(f.name(p))}: every tool and method</a></li>' for p in (q["products"] or f.products) if p in f.products]
+    links += [f'<li><a href="../{x["slug"]}/">{esc(x["q"])}</a></li>' for x in near]
+    body.append(f'<h2>Related</h2><ul class="links">{"".join(links)}</ul>')
+    ld = [{"@context": "https://schema.org", "@type": "TechArticle", "headline": clip(q["q"], 110), "description": clip(lead, 300), "url": BASE + path, "mainEntityOfPage": BASE + path,
+           "datePublished": SINCE, "dateModified": f.fetched, "inLanguage": "en", "isAccessibleForFree": True, "author": ORG, "publisher": ORG, "isBasedOn": BASE + "#dataset"},
+          crumbs([("Workspace MCP Watch", BASE), (q["q"], BASE + path)])]
+    return page(f, path, title, lead, q["q"], "\n".join(x for x in body if x), ld)
+
+
+# ------------------------------------------------------------------ main page and sitemap
+
+def fill(text: str, name: str, content: str) -> str:
+    """Replace what is between <!--build:name--> and <!--/build:name-->."""
+    pattern = re.compile(rf"(<!--build:{name}-->).*?(<!--/build:{name}-->)", re.S)
+    text, n = pattern.subn(lambda m: m.group(1) + content + m.group(2), text)
+    if n != 1:
+        raise SystemExit(f"build_pages: index.html must have exactly one build:{name} block, found {n}")
+    return text
+
+
+def home_summary(f) -> str:
+    rows = []
+    for p in f.products:
+        total, cells = len(f.by_product.get(p, [])), ""
+        for e in EPS:
+            s, k = f.status(p, e), len(f.tools(p, e))
+            cells += f'<td data-label="Tools on {e}">{"no endpoint" if s == "absent" else k}</td>'
+        cells += f'<td data-label="REST methods">{total or "none in this map"}</td>'
+        for e in EPS:
+            c = f.counts(p, e)
+            cells += f'<td data-label="On {e}">{c["covered"]} covered, {c["partial"]} partial, {c["missing"]} missing</td>' if total else f'<td data-label="On {e}"></td>'
+        rows.append(f'<tr><th scope="row" data-label="Product"><a href="products/{p}/">{esc(f.name(p, 2))}</a></th>{cells}</tr>')
+    return table("summary", ["Product", "Tools on v1", "Tools on v1self", "REST methods", "Coverage on v1", "Coverage on v1self"], rows)
+
+
+def home(f, text: str, questions) -> str:
+    text = fill(text, "jsonld", "\n" + jsonld(main_dataset(f)) + "\n")
+    text = fill(text, "checked", f'<time datetime="{esc(f.fetched)}">{day(f.fetched)}</time>')
+    text = fill(text, "summary", home_summary(f))
+    text = fill(text, "products", '\n<ul class="links">' + "".join(f'<li><a href="products/{p}/">{esc(f.name(p))}</a></li>' for p in f.products) + "</ul>\n")
+    return fill(text, "answers", '\n<ul class="links">' + "".join(f'<li><a href="q/{q["slug"]}/">{esc(q["q"])}</a></li>' for q in questions) + "</ul>\n")
+
+
+def sitemap(f, paths) -> str:
+    urls = "\n".join(f"  <url><loc>{esc(BASE + p)}</loc><lastmod>{f.fetched[:10]}</lastmod></url>" for p in paths)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
+
+
+def build(data: Path, out: Path) -> list[str]:
+    """Write everything under `out`; return the site-relative paths in the sitemap."""
+    f = Facts(data)
+    pages = {f"products/{p}/": product_page(f, p, QUESTIONS) for p in f.products}
+    pages.update({f"q/{q['slug']}/": question_page(f, q, QUESTIONS) for q in QUESTIONS})
+    index = home(f, (out / "index.html").read_text(encoding="utf-8"), QUESTIONS)
+    paths = [""] + list(pages) + (["scan/"] if (out / "scan" / "index.html").exists() else [])
+    for path, text in pages.items():
+        (out / path).mkdir(parents=True, exist_ok=True)
+        (out / path / "index.html").write_text(text, encoding="utf-8")
+    (out / "index.html").write_text(index, encoding="utf-8")
+    (out / "sitemap.xml").write_text(sitemap(f, paths), encoding="utf-8")
+    return paths
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--data", type=Path, default=Path("data"))
+    ap.add_argument("--out", type=Path, required=True, help="the assembled site; must hold index.html")
+    args = ap.parse_args(argv)
+    paths = build(args.data, args.out)
+    print(f"build_pages: {len(paths)} pages in sitemap.xml")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

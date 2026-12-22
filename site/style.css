@@ -55,10 +55,11 @@ th, td { text-align: left; vertical-align: top; padding: .4rem .5rem; border-bot
 thead th { background: var(--soft); font-weight: 600; white-space: nowrap; }
 tbody th { font-weight: 600; }
 @media (min-width: 761px) {
-  table.answers, table.methods, table.diff { table-layout: fixed; }
+  table.answers, table.methods, table.diff, table.tools { table-layout: fixed; }
   .answers th:nth-child(1) { width: 25%; } .answers th:nth-child(2) { width: 13%; } .answers th:nth-child(3) { width: 13%; } .answers th:nth-child(4) { width: 17%; }
   .methods th:nth-child(1) { width: 33%; } .methods th:nth-child(2) { width: 10%; } .methods th:nth-child(3) { width: 10%; } .methods th:nth-child(4) { width: 17%; }
   .diff th:nth-child(1) { width: 16%; } .diff th:nth-child(2) { width: 54%; }
+  .tools th, .tools td { overflow-wrap: anywhere; }
   .answers th, .answers td, .methods th, .methods td, .diff td { overflow-wrap: anywhere; }
 }
 .summary td, .summary th { white-space: nowrap; }
@@ -81,6 +82,8 @@ section > p, section li, header p { max-width: 60rem; }
 button { font: inherit; color: var(--fg); background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; cursor: pointer; }
 .empty { padding: 1rem; background: var(--soft); border-radius: 6px; }
 .facts li { margin: .3rem 0; }
+.links { columns: 22rem 2; column-gap: 2rem; padding-left: 1.2rem; }
+.links li { margin: .25rem 0; break-inside: avoid; }
 footer { margin-top: 3rem; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
 [hidden] { display: none !important; }
 
