@@ -384,7 +384,10 @@ def test_compare_page_counts_and_lists_equal_the_data(built, d):
     lead = text_of(re.search(r'<p class="lead">(.*?)</p>', page, re.S)[1])
     v1, own = ({s: len(ids) for s, ids in want[e].items()} for e in bp.EPS)
     assert f"calls {n} different" in lead
-    assert f"have a tool for {v1['covered']} of them, a tool that does part of the job for {v1['partial']}, and no tool for {v1['missing']}." in lead
+    if v1["missing"]:
+        assert f"have a tool for {v1['covered']} of them, a tool that does part of the job for {v1['partial']}, and no tool for {v1['missing']}." in lead
+    else:
+        assert "no tool for" not in lead and (f"have a tool for {v1['covered']} of them and a tool that does part of the job for the other {v1['partial']}." if v1["partial"] else f"have a tool for each of the {n}.") in lead
     assert lead.endswith(f"the numbers are {own['covered']}, {own['partial']} and {own['missing']}.")
     for status, ids in want["v1"].items():
         assert sorted(re.findall(r'<tr id="([^"]+)">', sections(page)[status])) == sorted(ids), status

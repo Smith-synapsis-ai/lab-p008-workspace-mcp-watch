@@ -965,8 +965,11 @@ def compare_page(f, d) -> str:
     name, path, n = pr["name"], compare_path(d), c["methods"]
     lists, commit = day(d["coverage_checked"]), f"[{d['commit'][:7]}]({pr['url']}/commit/{d['commit']})"
     folders = codes(pr.get("only", []))
-    lead = (f"The code {f'in {folders} ' if folders else ''}of [{name}]({pr['url']}) calls {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers have a tool for {c['v1']['covered']} of them, "
-            f"a tool that does part of the job for {c['v1']['partial']}, and no tool for {c['v1']['missing']}. On `/mcp/v1self`, the endpoint for apps that cannot show Google's approval form, "
+    v1, part = c["v1"], "a tool that does part of the job for"
+    have = (f"a tool for {v1['covered']} of them, {part} {v1['partial']}, and no tool for {v1['missing']}" if v1["missing"]
+            else f"a tool for {v1['covered']} of them and {part} the other {v1['partial']}" if v1["partial"] else f"a tool for each of the {n}")
+    lead = (f"The code {f'in {folders} ' if folders else ''}of [{name}]({pr['url']}) calls {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers have {have}. "
+            f"On `/mcp/v1self`, the endpoint for apps that cannot show Google's approval form, "
             f"the numbers are {c['v1self']['covered']}, {c['v1self']['partial']} and {c['v1self']['missing']}.")
     head = (f'  <p class="lead">{prose(lead)}</p>\n'
             f'  <p class="strong">{prose(f"Code: commit {commit} of {day(d['commit_date'])}. Google" + chr(39) + f"s tool lists: {lists}.")}</p>\n'
