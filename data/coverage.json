@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-22T06:08:44Z",
+  "built_at": "2026-12-22T06:16:47Z",
   "endpoint_meaning": {
     "source": "https://developers.google.com/workspace/guides/mcp-server-tools",
     "v1": "Primary toolset endpoint. Exposes all tools for the server, including actions that require user confirmation through MCP form elicitation.",
@@ -7,7 +7,7 @@
     "v1self_caveat": "Specific calls might still require form elicitation depending on policy and target resources.",
     "v1self_caveat_source": "https://developers.google.com/workspace/guides/mcp-elicitation"
   },
-  "live_fetched_at": "2026-12-22T06:08:39Z",
+  "live_fetched_at": "2026-12-22T06:16:40Z",
   "methods": [
     {
       "group": "drafts",
@@ -6866,17 +6866,26 @@
       "group": null,
       "http_method": "POST",
       "method_id": "sheets.spreadsheets.create",
-      "note": "No tool on the Sheets MCP server creates a file. On the Drive MCP server, `create_file` can make an empty spreadsheet, or convert an uploaded file into one (v1 and v1self); then edit it with `update_spreadsheet`.",
+      "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.spreadsheet` and a `title`: makes an empty spreadsheet, or converts uploaded content into one. The Sheets server has no create tool, so your agent needs the Drive server too. Tabs, locale, time zone and cell formats cannot be set while creating, as REST allows: add them afterwards with `update_spreadsheet`.",
       "note_v1self": null,
       "path": "v4/spreadsheets",
       "product": "sheets",
       "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create",
-      "source": "live tools/list 2026-12-22: all Sheets tools need an existing `spreadsheetId`; Drive create_file description lists `application/vnd.google-apps.spreadsheet`",
-      "status": "missing",
-      "status_v1": "missing",
-      "status_v1self": "missing",
+      "source": "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.spreadsheet`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. All Sheets tools need an existing `spreadsheetId`",
+      "status": "partial",
+      "status_v1": "partial",
+      "status_v1self": "partial",
       "summary": "Creates a spreadsheet, returning the newly created spreadsheet.",
-      "tools": []
+      "tools": [
+        {
+          "endpoints": [
+            "v1",
+            "v1self"
+          ],
+          "name": "create_file",
+          "product": "drive"
+        }
+      ]
     },
     {
       "group": "developer-metadata",
@@ -8647,17 +8656,26 @@
       "group": null,
       "http_method": "POST",
       "method_id": "docs.documents.create",
-      "note": "No tool on the Docs MCP server creates a file. On the Drive MCP server, `create_file` can make an empty Google Doc, or convert an uploaded file into one (v1 and v1self); then edit it with `update_doc`.",
+      "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.document` and a `title`: makes an empty Google Doc, or converts uploaded content into one. The Docs server has no create tool, so your agent needs the Drive server too. The reply is the Drive file with its ID, not the document; edit it with `update_doc`.",
       "note_v1self": null,
       "path": "v1/documents",
       "product": "docs",
       "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/create",
-      "source": "live tools/list 2026-12-22: Docs tools are read_doc and update_doc, both need an existing `documentId`; Drive create_file description lists `application/vnd.google-apps.document`",
-      "status": "missing",
-      "status_v1": "missing",
-      "status_v1self": "missing",
+      "source": "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.document`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. Docs tools are read_doc and update_doc, and both need an existing `documentId`",
+      "status": "partial",
+      "status_v1": "partial",
+      "status_v1self": "partial",
       "summary": "Creates a blank document using the title given in the request.",
-      "tools": []
+      "tools": [
+        {
+          "endpoints": [
+            "v1",
+            "v1self"
+          ],
+          "name": "create_file",
+          "product": "drive"
+        }
+      ]
     },
     {
       "group": null,
@@ -9938,17 +9956,26 @@
       "group": null,
       "http_method": "POST",
       "method_id": "slides.presentations.create",
-      "note": "No tool on the Slides MCP server creates a file. On the Drive MCP server, `create_file` can make an empty presentation, or convert an uploaded file into one (v1 and v1self); then edit it with `update_presentation`.",
+      "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.presentation` and a `title`: makes an empty presentation, or converts uploaded content into one. The Slides server has no create tool, so your agent needs the Drive server too. You cannot choose the presentation ID, as REST allows. The reply is the Drive file with its ID, not the presentation; edit it with `update_presentation`.",
       "note_v1self": null,
       "path": "v1/presentations",
       "product": "slides",
       "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/create",
-      "source": "live tools/list 2026-12-22: all Slides tools need an existing `presentationId`; Drive create_file description lists `application/vnd.google-apps.presentation`",
-      "status": "missing",
-      "status_v1": "missing",
-      "status_v1self": "missing",
+      "source": "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.presentation`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. All Slides tools need an existing `presentationId`; `pregeneratedId` is \"not supported for native Google Workspace document types\"",
+      "status": "partial",
+      "status_v1": "partial",
+      "status_v1self": "partial",
       "summary": "Creates a blank presentation using the title given in the request.",
-      "tools": []
+      "tools": [
+        {
+          "endpoints": [
+            "v1",
+            "v1self"
+          ],
+          "name": "create_file",
+          "product": "drive"
+        }
+      ]
     },
     {
       "group": null,
@@ -11312,17 +11339,26 @@
       "group": null,
       "http_method": "POST",
       "method_id": "forms.forms.create",
-      "note": "No Forms endpoint. The description of the Drive tool `create_file` lists `application/vnd.google-apps.form` among the types it can create, so an empty form may be created through Drive; no live tool can add questions to it.",
+      "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.form` and a `title`: makes an empty form. There is no Forms server, so no live tool can add questions to it, read it or change its publish settings.",
       "note_v1self": null,
       "path": "v1/forms",
       "product": "forms",
       "rest_doc": "https://developers.google.com/workspace/forms/api/reference/rest/v1/forms/create",
-      "source": "live check 2026-12-22: formsmcp.googleapis.com /mcp/v1 and /mcp/v1self return HTTP 404; Google's tool reference lists no Forms server",
-      "status": "missing",
-      "status_v1": "missing",
-      "status_v1self": "missing",
+      "source": "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.form`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. formsmcp.googleapis.com /mcp/v1 and /mcp/v1self return HTTP 404 (live check 2026-12-22)",
+      "status": "partial",
+      "status_v1": "partial",
+      "status_v1self": "partial",
       "summary": "Create a new form using the title given in the provided form message in the request.",
-      "tools": []
+      "tools": [
+        {
+          "endpoints": [
+            "v1",
+            "v1self"
+          ],
+          "name": "create_file",
+          "product": "drive"
+        }
+      ]
     },
     {
       "group": null,
@@ -11540,12 +11576,12 @@
         "mapping_reviewed": true,
         "mcp_status": "ok",
         "mcp_status_v1self": "ok",
-        "missing": 1,
-        "missing_v1": 1,
-        "missing_v1self": 1,
-        "partial": 19,
-        "partial_v1": 19,
-        "partial_v1self": 19,
+        "missing": 0,
+        "missing_v1": 0,
+        "missing_v1self": 0,
+        "partial": 20,
+        "partial_v1": 20,
+        "partial_v1self": 20,
         "product": "sheets",
         "rest_methods": 91,
         "tools_v1": 9,
@@ -11559,12 +11595,12 @@
         "mapping_reviewed": true,
         "mcp_status": "ok",
         "mcp_status_v1self": "ok",
-        "missing": 1,
-        "missing_v1": 1,
-        "missing_v1self": 1,
-        "partial": 11,
-        "partial_v1": 11,
-        "partial_v1self": 11,
+        "missing": 0,
+        "missing_v1": 0,
+        "missing_v1self": 0,
+        "partial": 12,
+        "partial_v1": 12,
+        "partial_v1self": 12,
         "product": "docs",
         "rest_methods": 56,
         "tools_v1": 2,
@@ -11578,12 +11614,12 @@
         "mapping_reviewed": true,
         "mcp_status": "ok",
         "mcp_status_v1self": "ok",
-        "missing": 1,
-        "missing_v1": 1,
-        "missing_v1self": 1,
-        "partial": 4,
-        "partial_v1": 4,
-        "partial_v1self": 4,
+        "missing": 0,
+        "missing_v1": 0,
+        "missing_v1self": 0,
+        "partial": 5,
+        "partial_v1": 5,
+        "partial_v1self": 5,
         "product": "slides",
         "rest_methods": 54,
         "tools_v1": 4,
@@ -11673,12 +11709,12 @@
         "mapping_reviewed": true,
         "mcp_status": "absent",
         "mcp_status_v1self": "absent",
-        "missing": 10,
-        "missing_v1": 10,
-        "missing_v1self": 10,
-        "partial": 0,
-        "partial_v1": 0,
-        "partial_v1self": 0,
+        "missing": 9,
+        "missing_v1": 9,
+        "missing_v1self": 9,
+        "partial": 1,
+        "partial_v1": 1,
+        "partial_v1self": 1,
         "product": "forms",
         "rest_methods": 10,
         "tools_v1": 0,
@@ -11708,12 +11744,12 @@
       "covered": 214,
       "covered_v1": 214,
       "covered_v1self": 190,
-      "missing": 225,
-      "missing_v1": 225,
-      "missing_v1self": 243,
-      "partial": 86,
-      "partial_v1": 86,
-      "partial_v1self": 92,
+      "missing": 221,
+      "missing_v1": 221,
+      "missing_v1self": 239,
+      "partial": 90,
+      "partial_v1": 90,
+      "partial_v1self": 96,
       "rest_methods": 525,
       "tools_v1": 102,
       "tools_v1self": 80
@@ -12175,7 +12211,11 @@
         "v1self"
       ],
       "maps_to": [
-        "drive.files.create"
+        "drive.files.create",
+        "sheets.spreadsheets.create",
+        "docs.documents.create",
+        "slides.presentations.create",
+        "forms.forms.create"
       ],
       "name": "create_file",
       "product": "drive",
