@@ -77,7 +77,7 @@
       { t: "Add rows at the end", method: "sheets.spreadsheets.values.append" },
       { t: "Write values to a range", method: "sheets.spreadsheets.values.update" },
       { t: "Choose how input is parsed (valueInputOption)", tool: "update_values", input: "valueInputOption" },
-      { t: "Create a new spreadsheet (through the Drive server)", tool: "create_file", product: "drive", say: "The Sheets server has no tool for this; create_file on the Drive server can make an empty spreadsheet." }],
+      { t: "Create a new spreadsheet (through the Drive server)", tool: "create_file", product: "drive", say: "The Sheets server has no tool for this; `create_file` on the Drive server can make an empty spreadsheet." }],
       asked: [["agents#2072", "https://github.com/fazer-ai/agents/issues/2072"]] },
     { id: "tasks", q: "Can it create, delete or restore tasks?", product: "tasks", parts: [
       { t: "Create a task", method: "tasks.tasks.insert" },
@@ -90,10 +90,11 @@
       { t: "List all contacts", method: "people.people.connections.list" },
       { t: "Create a contact", method: "people.people.createContact" }],
       asked: [["orca#53441", "https://github.com/stablyai/orca/issues/53441"]] },
-    { id: "keep-meet-forms", q: "Can it read Keep notes, Meet transcripts or Forms responses?", product: null, parts: [
+    { id: "keep-meet-forms", q: "Can it use Keep, Meet or Forms?", product: null, parts: [
       { t: "List Keep notes", method: "keep.notes.list" },
       { t: "Read Meet transcripts", method: "meet.conferenceRecords.transcripts.entries.list" },
-      { t: "Read Forms responses", method: "forms.forms.responses.list" }], asked: [] }
+      { t: "Read Forms responses", method: "forms.forms.responses.list" },
+      { t: "Create an empty form (through the Drive server)", tool: "create_file", product: "drive", say: "No tool can add questions to it. Google's text for `create_file` mentions a Forms MCP tool called `update_form`, but on 22 Dec 2026 we found no Forms server and Google's tool reference listed none." }], asked: [] }
   ];
 
   // ---------- helpers ----------
@@ -117,6 +118,10 @@
   function time(s) { var d = new Date(s); return isNaN(d) ? "unknown" : day(s) + ", " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + " UTC"; }
   function chip(st, text) { return el("span", { "class": "chip s-" + (CSSCLASS[st] || st) }, [(MARK[st] || "?") + " " + (text || st)]); }
   function code(s) { return el("code", { text: s }); }
+  // Notes write tool names as `name`; show those as code.
+  function prose(tag, s, attrs) {
+    return el(tag, attrs, String(s || "").split("`").map(function (x, i) { return i % 2 ? code(x) : x; }));
+  }
   function commas(nodes) { var out = []; nodes.forEach(function (n, i) { if (i) out.push(", "); out.push(n); }); return out; }
   function anchor(id) { return "#" + encodeURIComponent(id); }
   function get(url, kind) {
@@ -242,8 +247,8 @@
         if (part.method) {
           v1 = methodVerdict(m, "v1"); vs = methodVerdict(m, "v1self");
           tools = ((m && m.tools) || []).map(function (t) { return code(t.name); });
-          if (m && m.note) note.push(m.note + " ");
-          if (m && m.note_v1self && !part.approval) note.push(m.note_v1self + " ");
+          if (m && m.note) note.push(prose("span", m.note + " "));
+          if (m && m.note_v1self && !part.approval) note.push(prose("span", m.note_v1self + " "));
         } else {
           v1 = toolVerdict(part.product || q.product, part, "v1"); vs = toolVerdict(part.product || q.product, part, "v1self");
           var there = v1.v === "yes" || vs.v === "yes";
@@ -252,9 +257,10 @@
             v1.v === "no" ? el("span", null, [code(part.tool), " has no input named ", code(part.input), ". "]) : null);
         }
         if (part.approval && (v1.v !== "no" || vs.v !== "no")) note.push(TRASH + " ", link(ELICIT, "Source"), ", checked 22 Dec 2026. ");
-        if (part.reported && (vs.v === "yes" || vs.v === "partly")) note.push(el("span", null, ["An app without the approval form got error -32021 (\"requires user confirmation\") here, ",
+        if (part.reported && m && m.note_v1self) note.push(link(REPORT, "The user report"), ". ");
+        else if (part.reported && (vs.v === "yes" || vs.v === "partly")) note.push(el("span", null, ["An app without the approval form got error -32021 (\"requires user confirmation\") here, ",
           link(REPORT, "one user reports"), "; we have not tested it. "]));
-        if (part.say) note.push(part.say + " ");
+        if (part.say) note.push(prose("span", part.say + " "));
         if (m) note.push(link(anchor(part.method), part.method));
         return el("tr", null, [
           el("th", { scope: "row", "data-label": "Action", text: part.t }),
@@ -279,8 +285,8 @@
   }
   function methodRow(m) {
     var bits = [];
-    if (m.note) bits.push(el("div", { text: m.note }));
-    if (m.note_v1self) bits.push(el("div", { text: (/v1self/.test(m.note_v1self) ? "" : "v1self: ") + m.note_v1self }));
+    if (m.note) bits.push(prose("div", m.note));
+    if (m.note_v1self) bits.push(prose("div", (/v1self/.test(m.note_v1self) ? "" : "v1self: ") + m.note_v1self));
     if (m.source) bits.push(el("div", { "class": "muted small", text: "Based on: " + m.source }));
     bits.push(el("div", { "class": "small" }, [link(reportUrl(m.method_id), "report")]));
     var tools = (m.tools || []).map(function (t) { return code(t.name); });
@@ -288,7 +294,7 @@
       el("th", { scope: "row", "data-label": "Method" }, [
         m.rest_doc ? link(m.rest_doc, m.method_id) : m.method_id, " ",
         el("a", { "class": "perma", href: anchor(m.method_id), "aria-label": "Link to " + m.method_id, text: "#" }),
-        el("div", { "class": "sum", text: m.summary || "" }),
+        prose("div", m.summary, { "class": "sum" }),
         m.group ? el("span", { "class": "tag", text: m.group }) : null]),
       el("td", { "data-label": "v1" }, [chip(m.status_v1)]),
       el("td", { "data-label": "v1self" }, [chip(m.status_v1self)]),
@@ -342,7 +348,7 @@
     put("unmapped", [el("h3", { text: "Tools that match no REST method" }), el("ul", { "class": "facts" }, u.map(function (t) {
       if (typeof t === "string") return el("li", null, [code(t)]);
       var why = t.explanation || t.reason || t.note || "";
-      return el("li", null, [name(t.product) + " ", code(t.name || t.tool), why ? ": " + why : ""]);
+      return el("li", null, [name(t.product) + " ", code(t.name || t.tool), why ? prose("span", ": " + why) : null]);
     }))]);
   }
 

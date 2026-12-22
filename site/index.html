@@ -56,7 +56,7 @@
 
 <section id="methods" aria-labelledby="methods-h">
   <h2 id="methods-h">All REST methods</h2>
-  <p>The status says whether a listed tool does the job, not whether the call goes through without approval. On <code>v1self</code>, tools such as <code>trash_file</code>, <code>trash_message</code> and <code>create_event</code> are listed, but Google can still ask for the user's approval, and an app that cannot show the form gets an error. See the <a href="#questions">answers above</a>.</p>
+  <p>On <code>v1self</code>, a method counts as partial when Google says its tool needs the user's approval (moving to the trash, for example), or returns only part of the results. An app that cannot show the approval form gets an error on those calls.</p>
   <details>
     <summary>What the statuses mean</summary>
     <dl class="legend">
