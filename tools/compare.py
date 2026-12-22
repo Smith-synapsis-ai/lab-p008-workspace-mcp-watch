@@ -289,12 +289,12 @@ def run(*cmd, **kw) -> str:
 
 def scan(checkout: Path, project: dict, coverage: Path) -> dict:
     args = [a for name in project.get("exclude", []) for a in ("--exclude", name)]
-    out = {"findings": [], "unmatched": [], "files": 0}
+    out = {"findings": [], "unmatched": [], "not_requests": [], "files": 0}
     for folder in project.get("only") or [""]:
         target = checkout / folder
         result = json.loads(run("node", SCANNER, "--format", "json", "--coverage", coverage, *args, target, cwd=ROOT))
         out["files"] += result["files"]
-        for key in ("findings", "unmatched"):
+        for key in ("findings", "unmatched", "not_requests"):
             for entry in result[key]:                                  # names start inside the project
                 entry["file"] = (f"{folder}/" if folder else "") + entry["file"].split(target.name + "/", 1)[-1]
                 if not TEST_FILE.search(entry["file"]):
@@ -354,6 +354,8 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
     for f in result["findings"]:
         if f["method_id"] and spots[spot(f)].get("key", True):
             by_id.setdefault(f["method_id"], []).append(site(f))
+    # The scanner leaves out most names that are not requests; the compiler (tsmap.mjs) finds the rest.
+    others = result["not_requests"] + [{"file": f["file"], "line": f["line"], "name": f["call"]} for f in result["findings"] if not spots[spot(f)].get("key", True)]
     methods = []
     for mid, sites in sorted(by_id.items()):
         m = known[mid]
@@ -376,7 +378,7 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
         "project_tools_found": tools_found, "counts": counts(methods), "methods": methods,
         "ambiguous": [site(f) | {"candidates": f["candidates"]} for f in result["findings"] if not f["method_id"]],
         "unmatched_urls": result["unmatched"],
-    } | ({"not_requests": names} if (names := [{"file": f["file"], "line": f["line"], "name": f["call"]} for f in result["findings"] if not spots[spot(f)].get("key", True)]) else {})
+    } | ({"not_requests": sorted(others, key=lambda o: (o["file"], o["line"]))} if others else {})
 
 
 def stamp(t: datetime) -> str:
