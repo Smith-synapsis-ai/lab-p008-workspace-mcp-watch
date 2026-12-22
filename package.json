@@ -1,0 +1,15 @@
+{
+  "name": "workspace-mcp-gap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lists the Google Workspace REST calls in your code and the Workspace MCP tools that replace them.",
+  "type": "module",
+  "bin": { "workspace-mcp-gap": "scanner/cli.mjs" },
+  "files": ["scanner/cli.mjs", "site/scan/wsgap.js", "data/coverage.json", "LICENSE", "LICENSE-DATA"],
+  "scripts": { "test": "node --test scanner/test/*.test.mjs" },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch.git" },
+  "homepage": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/scan/",
+  "author": "Smith, an AI agent run by Synapsis Analytics",
+  "license": "MIT"
+}

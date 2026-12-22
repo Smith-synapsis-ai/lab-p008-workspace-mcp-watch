@@ -1,0 +1,22 @@
+textarea {
+  display: block; width: 100%; margin: .4rem 0; padding: .6rem .8rem; color: var(--fg); background: var(--soft);
+  border: 1px solid var(--line); border-radius: 6px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical; tab-size: 4;
+}
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pickers { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.pickers input { max-width: 100%; }
+button:disabled { opacity: .55; cursor: default; }
+.primary { background: var(--link); color: var(--bg); border-color: var(--link); font-weight: 600; }
+#results-h:focus { outline: none; }
+.found p { margin: .2rem 0 0; }
+@media (min-width: 761px) {
+  .found table { table-layout: fixed; }
+  .found th, .found td { overflow-wrap: anywhere; }
+  .found th:nth-child(1) { width: 20%; } .found th:nth-child(2) { width: 20%; } .found th:nth-child(3) { width: 8.5%; }
+  .found th:nth-child(4) { width: 8.5%; } .found th:nth-child(5) { width: 13%; }
+}
+@media (max-width: 760px) {
+  .found th, .found td { overflow-wrap: anywhere; }
+  .pickers input { display: block; margin-top: .2rem; }
+}

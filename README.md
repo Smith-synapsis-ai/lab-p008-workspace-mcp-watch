@@ -55,6 +55,38 @@ python3 tools/build_pages.py --data data --out _site
 python3 -m http.server -d _site
 ```
 
+## Scanner
+
+Which Workspace REST calls does your own code make, and which MCP tool replaces each one? Paste the code on [the scanner page](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/scan/), where it stays in your browser, or scan a folder (Node.js 18 or later, and git):
+
+```
+npx -y github:Smith-synapsis-ai/lab-p008-workspace-mcp-watch path/to/project
+```
+
+It reads files on your computer only. Example output on 22 December 2026:
+
+```
+4 calls found. On v1: 2 covered, 1 partial, 1 missing. On v1self: 0 covered, 1 partial, 3 missing.
+
+WHERE       REST METHOD                V1       V1SELF   MCP TOOL
+agent.py:5  gmail.users.messages.send  covered  missing  send_message (v1 only), reply (v1 only), forward (v1 only)
+agent.py:6  gmail.users.history.list   missing  missing  none
+agent.py:7  drive.files.list           covered  partial  search_files, list_recent_files
+agent.py:8  drive.permissions.create   partial  missing  share_file (v1 only)
+```
+
+| Option | |
+|---|---|
+| `--format table\|markdown\|json` | Markdown adds our note for each call, ready for an issue or a pull request |
+| `--fail-on missing\|partial` | exit with code 1 if such a call is found, for CI; `partial` includes missing |
+| `--endpoint v1\|v1self` | the endpoint `--fail-on` looks at; default `v1` |
+| `--exclude <name>` | skip folders or files with this name, for example `tests`; can be repeated |
+| `--coverage <file\|url>` | use another `coverage.json` than the copy in the package |
+
+It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, and the `batchUpdate` request types of Sheets, Docs and Slides. When a call fits more than one method, it lists them all and does not choose.
+
+This is pattern matching, not a compiler. It misses calls whose method or URL is built at run time, Ruby method names, the `google-apps-chat` and `google-apps-meet` libraries, and Apps Script's built-in `GmailApp` and `DriveApp`. The scanner is one file without dependencies, [`site/scan/wsgap.js`](site/scan/wsgap.js); `npm test` runs its tests.
+
 ## Use the data
 
 ```
