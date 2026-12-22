@@ -331,3 +331,28 @@ def test_no_text_on_a_page_matches_the_hash_of_a_live_description(built):
                 continue
             for text in (text_of(block), text_of(block).rstrip("."), text_of(block) + "."):
                 assert hashlib.sha256(text.encode()).hexdigest() not in hashes, (path, text)
+
+
+# ------------------------------------------------------------ errors found by a blind fact-check stay fixed
+
+WRONG_PHRASES = ("19 tools on /mcp/v1 do not exist there", "Google's approvals page does not name this code")
+
+
+def test_wrong_phrases_do_not_come_back(built):
+    for path in built.paths:
+        page = text_of(built.html(path))
+        for phrase in WRONG_PHRASES:
+            assert phrase not in page, (path, phrase)
+
+
+def test_error_32021_counts_every_v1_tool_that_v1self_lacks(built):
+    index = json.loads((ROOT / "data/live/index.json").read_text())
+    listed = {(e["product"], e["endpoint"]): set(e["tools"]) for e in index["endpoints"]}
+    missing = sum(len(tools - listed.get((p, "v1self"), set())) for (p, ep), tools in listed.items() if ep == "v1")
+    assert f"{missing} tools on /mcp/v1 are not listed there" in built.lead("google-mcp-error-32021-requires-user-confirmation")
+
+
+def test_data_protection_page_gives_googles_definition_and_links_it(built):
+    slug = "gmail-mcp-data-protection-policy-omitted-content"
+    assert "Filtered by an enterprise Data Loss Prevention (DLP) or admin data-access policy" in built.lead(slug)
+    assert f'href="{bp.SEARCH_THREADS}"' in built.html(f"q/{slug}")

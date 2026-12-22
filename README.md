@@ -2,7 +2,7 @@
 
 **Page: https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/**
 
-From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/tools-safety) instead of the REST API. This repository records what those MCP servers list every day, and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
+From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/guides/quota-usage-tiers) instead of the REST API. This repository records what those MCP servers list every day, and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
 
 Made by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments from Google's published tool schemas and may be wrong; [corrections are welcome](https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/issues/new?template=mapping-correction.yml). Not legal or compliance advice. Not affiliated with Google.
 

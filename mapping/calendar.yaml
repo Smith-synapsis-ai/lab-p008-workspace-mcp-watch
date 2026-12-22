@@ -65,7 +65,7 @@ calendar.events.insert:
   status: covered
   tools: [{tool: create_event, endpoints: [v1, v1self], status_v1self: partial}]
   note: "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`)."
-  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says `create_event` was refused there every time."
+  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization."
   source: "live tools/list 2026-12-22: create_event inputs include summary, startTime, endTime, attendees, recurrenceData, overrideReminders, attachments, addGoogleMeetUrl, notificationLevel, eventType; https://developers.google.com/workspace/guides/mcp-elicitation"
 calendar.events.instances: {status: missing, note: "No tool takes a recurring event and returns its occurrences. `list_events` returns events in a time range and its output has `recurringEventId`, but its description does not say whether recurring events are expanded."}
 calendar.events.list:
@@ -78,19 +78,19 @@ calendar.events.patch:
   status: partial
   tools: [{tool: update_event, endpoints: [v1, v1self]}, {tool: respond_to_event, endpoints: [v1, v1self]}]
   note: "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type."
-  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says `update_event` was refused there every time."
+  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization."
   source: "live tools/list 2026-12-22: update_event has no recurrence, status or eventType input (create_event has recurrenceData); respond_to_event inputs are eventId, responseStatus, responseComment, calendarId, notificationLevel"
 calendar.events.quickAdd:
   status: partial
   tools: [{tool: create_event, endpoints: [v1, v1self]}]
   note: "No tool parses a sentence into an event. `create_event` makes the event, but the agent must work out the title, start and end itself."
-  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says `create_event` was refused there every time."
+  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization."
   source: "live tools/list 2026-12-22: create_event requires summary, startTime and endTime; no free-text input"
 calendar.events.update:
   status: partial
   tools: [{tool: update_event, endpoints: [v1, v1self]}]
   note: "`update_event` changes only the fields you pass; it cannot replace the whole event. It also has no input for the recurrence rule, the event status, extended properties or event type."
-  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says `update_event` was refused there every time."
+  note_v1self: "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization."
   source: "live tools/list 2026-12-22: update_event has no recurrence, status or eventType input; only eventId is required"
 calendar.events.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications, and `list_events` has no sync token, so an agent must list again to see changes."}
 

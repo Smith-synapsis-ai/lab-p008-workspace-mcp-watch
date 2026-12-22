@@ -16,6 +16,7 @@
   var TRASH = "Google: \"Moving items to the trash always requires per-call confirmation\", so an app that cannot show the approval form cannot complete it.";
 
   var REPORT = "https://github.com/craft-ai-agents/craft-agents-oss/issues/1192";
+  var REPORT2 = "https://github.com/fazer-ai/agents/issues/2071";
 
   // The questions, with the public threads where people asked them.
   // A part is judged from the coverage map ("method") or from the live tool list
@@ -236,7 +237,7 @@
     if (part.approval && endpoint === "v1self" && (r.v === "yes" || r.v === "partly"))
       return el("td", { "data-label": endpoint }, [chip("partial", "listed, but blocked without approval")]);
     if (part.reported && endpoint === "v1self" && (r.v === "yes" || r.v === "partly"))
-      return el("td", { "data-label": endpoint }, [chip("partial", "listed, but reported blocked without approval")]);
+      return el("td", { "data-label": endpoint }, [chip("partial", "listed, some calls reported blocked without approval")]);
     return el("td", { "data-label": endpoint }, [chip(r.v, r.why || r.v)]);
   }
   function renderQuestions() {
@@ -257,7 +258,7 @@
             v1.v === "no" ? el("span", null, [code(part.tool), " has no input named ", code(part.input), ". "]) : null);
         }
         if (part.approval && (v1.v !== "no" || vs.v !== "no")) note.push(TRASH + " ", link(ELICIT, "Source"), ", checked 22 Dec 2026. ");
-        if (part.reported && m && m.note_v1self) note.push(link(REPORT, "The user report"), ". ");
+        if (part.reported && m && m.note_v1self) note.push("The user reports: ", link(REPORT, "craft-agents-oss#1192"), ", ", link(REPORT2, "agents#2071"), ". ");
         else if (part.reported && (vs.v === "yes" || vs.v === "partly")) note.push(el("span", null, ["An app without the approval form got error -32021 (\"requires user confirmation\") here, ",
           link(REPORT, "one user reports"), "; we have not tested it. "]));
         if (part.say) note.push(prose("span", part.say + " "));

@@ -34,6 +34,7 @@ REPO = "https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch"
 FORM = REPO + "/issues/new?template=mapping-correction.yml"
 ELICIT = "https://developers.google.com/workspace/guides/mcp-elicitation"
 TOOLREF = "https://developers.google.com/workspace/guides/mcp-server-tools"
+SEARCH_THREADS = "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads"
 CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 SINCE = "2026-12-22"
 QUOTED = "checked 22 December 2026"        # the day the Google quotes below were read
@@ -261,6 +262,7 @@ def any_tool(f, p, *names) -> bool:
 # Questions without parts have `lead(f) -> (short, text)` and `table(f) -> html`.
 
 CRAFT = "https://github.com/craft-ai-agents/craft-agents-oss/issues/1192"
+AGENTS = "https://github.com/fazer-ai/agents/issues/2071"
 APPROVAL_TRASH = (f"Google says: \"Moving items to the trash always requires per-call confirmation\" ([approvals page]({ELICIT}), {QUOTED}). "
                   "So an app that cannot show the approval form cannot complete a trash call on either endpoint, even though the tool is listed.")
 
@@ -321,7 +323,10 @@ def more_calendar(f):
     out = []
     if any_tool(f, "calendar", "create_event"):
         out.append(f"Google asks for approval when an event involves other people; its [approvals page]({ELICIT}) ({QUOTED}) names inviting external guests. An app without "
-                   f"the approval form is refused. One user reports that `/mcp/v1self` refused every `create_event` call ([craft-agents-oss#1192]({CRAFT})); we have not tested it.")
+                   f"the approval form is refused. User reports differ. One user saw every `create_event` call refused on `/mcp/v1self` ([craft-agents-oss#1192]({CRAFT})). "
+                   "Another tested it with two accounts: events without guests worked on a private calendar, events with an outside guest were refused, "
+                   f"and on a calendar shared with the whole organization every write was refused ([agents#2071]({AGENTS})). In that test an administrator's "
+                   "allow rule lifted the refusals on the shared calendar. We have not tested it.")
     return out
 
 
@@ -342,7 +347,7 @@ def more_sheets(f):
 
 def more_sync(f):
     return ["Without these, an agent has to list or search again and compare. Each call counts against your quota, and \"some MCP tools count as multiple requests "
-            f"because they make multiple API calls\" ([usage tiers](https://developers.google.com/workspace/guides/quota-usage-tiers), {QUOTED})."]
+            f"because they make multiple API calls\" ([Usage tiers and quotas](https://developers.google.com/workspace/guides/quota-usage-tiers), {QUOTED})."]
 
 
 def split_endpoints(f):
@@ -397,11 +402,14 @@ def more_v1self(f):
 
 
 def lead_32021(f):
-    only = sum(len(r[1]) for r in split_endpoints(f))
+    # All products, also those with no v1self endpoint (split_endpoints leaves them out).
+    only = sum(len(set(f.tools(p, "v1")) - set(f.tools(p, "v1self"))) for p in f.products)
+    alone = [f.name(p, 2) for p in f.products if f.tools(p, "v1") and f.status(p, "v1self") == "absent"]
+    among = f", among them all those of {join(alone)}, which {'has' if len(alone) == 1 else 'have'} no `/mcp/v1self` endpoint" if alone else ""
     return "", (
         "Google's Workspace MCP servers return this error when a call needs the user's approval and your MCP client did not say that it supports form elicitation. "
         "It is not a sign-in problem. Fix the client, or make a call that needs no approval. Moving to `/mcp/v1self` does not remove the error for every call"
-        + (f", and {n_of(only, 'tool')} on `/mcp/v1` {'does' if only == 1 else 'do'} not exist there." if only else "."))
+        + (f", and {n_of(only, 'tool')} on `/mcp/v1` {'is' if only == 1 else 'are'} not listed there{among}." if only else "."))
 
 
 def more_32021(f):
@@ -424,7 +432,9 @@ def lead_dpp(f):
     where = [f"`/mcp/{e}`" for e in EPS if "search_threads" in f.tools("gmail", e)]
     listed = f" `search_threads` is listed on {join(where)}, so the tool itself is there." if where else " `search_threads` is no longer listed at all."
     return "", ("Most likely your MCP client does not support Google's approval form (form elicitation), so Google leaves out the mail it would have asked the user about. "
-                   "That is what several users conclude from their tests; Google's approvals page does not name this code." + listed)
+                   f"Google's [reference]({SEARCH_THREADS}) defines the code as \"Filtered by an enterprise Data Loss Prevention (DLP) or admin data-access policy\" "
+                   f"({QUOTED}). Several users who tested it conclude that the missing approval form is the trigger. If your client does show the form, "
+                   "ask your Workspace administrator about DLP rules." + listed)
 
 
 def more_dpp(f):

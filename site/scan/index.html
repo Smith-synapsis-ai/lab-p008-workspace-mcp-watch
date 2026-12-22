@@ -104,7 +104,7 @@
   <h2 id="limits">How to read the result</h2>
   <ul class="facts">
     <li><strong>This is pattern matching, not a compiler.</strong> It misses calls whose method name or URL is built at run time, and it can be wrong. No result does not prove that your code has no Workspace calls.</li>
-    <li><strong>"Covered" means Google lists a tool that does the same thing.</strong> A call can still need an OAuth scope or the user's approval. <a href="../#listed-h">More on this</a>.</li>
+    <li><strong>"Covered" means Google lists a tool that does the same operation for the common case, judged from its inputs and description.</strong> A call can still need an OAuth scope or the user's approval. <a href="../#listed-h">More on this</a>.</li>
     <li><code>v1</code> is for apps that can show the user Google's approval form, <code>v1self</code> for apps that cannot. <a href="../#endpoints">Google's wording</a>.</li>
     <li>When a call fits more than one method, the result lists them all and does not choose. "Medium" and "low" mark findings that rest on weaker evidence.</li>
     <li>It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, and <code>batchUpdate</code> request types. It does not know Ruby method names, the newer <code>google-apps-chat</code> and <code>google-apps-meet</code> libraries, or Apps Script's built-in <code>GmailApp</code> and <code>DriveApp</code>.</li>
