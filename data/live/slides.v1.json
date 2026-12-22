@@ -1,0 +1,103 @@
+{
+  "endpoint": "v1",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "slides",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 4,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "0d6f724c2257d2ac8e232fdee1c9478856c599ab3b76ddc1c00a3338376ffded",
+      "input_properties": [
+        "commentsIncluded",
+        "fields",
+        "presentationId"
+      ],
+      "name": "read_presentation",
+      "output_schema_sha256": "b5a0813cc01936b3b334eb2e0225bb6419376533884f4acb075c8ecdff6e9627",
+      "required": [
+        "presentationId"
+      ],
+      "schema_sha256": "8d5f6f162f077d49fa0d8555fb06dddde8b6ee442ac7f76cc73d3631582ff137",
+      "title": "Google Slides: Read Presentation"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "d712b93ffebc9bdc8ec89ad47c08ed58b6d3e581539f214c564aed94bdaa1713",
+      "input_properties": [
+        "commentsIncluded",
+        "fields",
+        "pageId",
+        "presentationId"
+      ],
+      "name": "read_slide_page",
+      "output_schema_sha256": "c58516157f12c07492ccda7f498042b9f8b505fb4a00095831174a90c60b5149",
+      "required": [
+        "pageId",
+        "presentationId"
+      ],
+      "schema_sha256": "51f08a7c00de6901015faeb0da061252b6de9886dda91aaa26e8531e4c88c5be",
+      "title": "Google Slides: Read Slide Page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "d89769acbff1068f21a3d6214446b2969f18237e93981dc0af81e47d418f9f43",
+      "input_properties": [
+        "pageId",
+        "presentationId",
+        "thumbnailProperties",
+        "thumbnailProperties.mimeType",
+        "thumbnailProperties.thumbnailSize"
+      ],
+      "name": "read_slide_page_thumbnail",
+      "output_schema_sha256": "3db21b88eb9ac7ea802005545855f61129497e51867cdfb95bd012ee7e5a54e0",
+      "required": [
+        "pageId",
+        "presentationId"
+      ],
+      "schema_sha256": "0c9db37dd8e1a6200093b3dbdbca435f5e95ec1f87db428006ead5b8eb9fdeb8",
+      "title": "Google Slides: Read Slide Page Thumbnail"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "e5500a1465d80876f6ca5ef622ae6ff346dbea42b3b831bf88b4b0a53f0880e0",
+      "input_properties": [
+        "presentationId",
+        "requests",
+        "writeControl",
+        "writeControl.requiredRevisionId"
+      ],
+      "name": "update_presentation",
+      "output_schema_sha256": "9409c60ff045b5128b18b22e5d16529419ef850a8263ab606e4fb2152c190f2d",
+      "required": [
+        "presentationId",
+        "requests"
+      ],
+      "schema_sha256": "30d50549d179c1ab5d359954edf7b7a1841178e857ef21e46da5b564cb3321b0",
+      "title": "Google Slides: Update Presentation"
+    }
+  ],
+  "url": "https://slidesmcp.googleapis.com/mcp/v1"
+}

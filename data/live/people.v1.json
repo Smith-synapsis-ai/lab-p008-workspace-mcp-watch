@@ -1,0 +1,65 @@
+{
+  "endpoint": "v1",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "people",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 3,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "604a56818360bfc204dba1c1a58bbef51b9e86008e7a61c527cc84ac07f6dcda",
+      "input_properties": [],
+      "name": "get_user_profile",
+      "output_schema_sha256": "f854c3e35ff2b7ae6b137dec7a3b989593bb675879d5ce09770767738e51b4c9",
+      "required": [],
+      "schema_sha256": "1ca78dddc480d29fb2ac03e277b736c785accdb53b1b798e1f6609b044bd6a7e",
+      "title": null
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "c8b6c754b6505afeeb80e2d789eb8ac6b1e30adf543dd3676ca88aefc3b7346a",
+      "input_properties": [
+        "maxResults",
+        "query"
+      ],
+      "name": "search_contacts",
+      "output_schema_sha256": "a7ff7668dc8fa641f256efe141955bad66be3db0a7bcd5647f8ea1aafe6346a4",
+      "required": [],
+      "schema_sha256": "da0d0ab5e1b12a2d1e59f03c91b61e787ab1dabf565052c311479971a76b48fc",
+      "title": null
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "38e22eeaf99424802179bc5a9858ac2e82a4eb48c86911e79896f916379b33cc",
+      "input_properties": [
+        "pageSize",
+        "pageToken",
+        "query",
+        "sources"
+      ],
+      "name": "search_directory_people",
+      "output_schema_sha256": "2811adf6214be99e5b0d7eef31a561d79f29ed71057eea89f36f7c1f2923c199",
+      "required": [],
+      "schema_sha256": "77de930ee062bed489c56d69251af76ba2cfc0c2ddc41bc118acc0e8b59a8933",
+      "title": null
+    }
+  ],
+  "url": "https://people.googleapis.com/mcp/v1"
+}

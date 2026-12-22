@@ -1,0 +1,220 @@
+{
+  "endpoint": "v1",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "sheets",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 9,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "b0c2131b2aead11b20bef912a50df74298eb6aaf8dd27abe08191eb2d73b8383",
+      "input_properties": [
+        "range",
+        "spreadsheetId",
+        "values"
+      ],
+      "name": "append_values",
+      "output_schema_sha256": "60632b57263782c4a2010ebe6dc583be9f0ab8d25d955e3ded167040c6db912f",
+      "required": [
+        "range",
+        "spreadsheetId",
+        "values"
+      ],
+      "schema_sha256": "07dee6b4131b57c53d2c5a2a475ff4dba6bb80e0b9891308319fe701f735244a",
+      "title": "Append values to a spreadsheet."
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "36fa9ee3116701b7aaaee318fe00f4a59d7a675ccf6522e06a32821e7ce8c570",
+      "input_properties": [
+        "ranges",
+        "spreadsheetId"
+      ],
+      "name": "batch_clear_values",
+      "output_schema_sha256": "4e6d684c36c79b749498e4f5ff702eb5c417b675c58eb0b7d15c1ea0bd07ca6e",
+      "required": [
+        "ranges",
+        "spreadsheetId"
+      ],
+      "schema_sha256": "1f49f7161741cdbec5bf6cff35a8d2d48f16fbff6fb2e99a1cf4f90131a2a3fc",
+      "title": "Clear values in one or more ranges."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "fc3236962a770c69d1241fac75c5340314139d884fabed4e4d66b092fdddc862",
+      "input_properties": [
+        "destinationSpreadsheetId",
+        "sheetId",
+        "spreadsheetId"
+      ],
+      "name": "copy_sheet_to_another_spreadsheet",
+      "output_schema_sha256": "db39b6f7c32786bf2e851a590ba1530952e06e5b0bcf0d83b831e604b26b92c7",
+      "required": [
+        "destinationSpreadsheetId",
+        "sheetId",
+        "spreadsheetId"
+      ],
+      "schema_sha256": "a1508a69f431083800243601b7e96fb8aaeaba95ff0c807a3890c64b454094b5",
+      "title": "Copy sheet to another spreadsheet."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "1d4459ffe1cb8306f88cb49249dcf8d62d864651ff3ab3b61265de94ec3ca09e",
+      "input_properties": [
+        "commentsIncluded",
+        "fields",
+        "includeGridData",
+        "ranges",
+        "spreadsheetId"
+      ],
+      "name": "get_spreadsheet",
+      "output_schema_sha256": "889a0b0bf58f869ec2ab8fb2d3a9306492d3f9b7e12d203600810d1a3a67f68d",
+      "required": [
+        "spreadsheetId"
+      ],
+      "schema_sha256": "8e6301b424e4c1e83fd1184bfb91f7cbe2a031907a7c652239c48320cc1649db",
+      "title": "Retrieves spreadsheet metadata and structure."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "67d074dc85d163484ab8595474780c9d69d4f1c3ab755c54b69107e32af36cc8",
+      "input_properties": [
+        "range",
+        "spreadsheetId"
+      ],
+      "name": "get_values",
+      "output_schema_sha256": "86f08cfbbfa2b3340b70769717f7b66a1b913ea4b9c657982d68b66eeccb2c5a",
+      "required": [
+        "range",
+        "spreadsheetId"
+      ],
+      "schema_sha256": "cd72ea079dac04891c3cb6689b8fa2415eb29e80c491a4271cc3c95844012ee4",
+      "title": "Returns a range of values from a spreadsheet."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "91ca5f9271d5074d7641cc716b1e821a489a9c274d647218a688549c7ab54944",
+      "input_properties": [
+        "dimension",
+        "endIndex",
+        "inheritFromBefore",
+        "sheetId",
+        "spreadsheetId",
+        "startIndex"
+      ],
+      "name": "insert_dimension",
+      "output_schema_sha256": "b0ec84a751548cd80cf62ba74242d1b279c57a2d126d4b5a8d51acd6855d13c1",
+      "required": [
+        "dimension",
+        "endIndex",
+        "sheetId",
+        "spreadsheetId",
+        "startIndex"
+      ],
+      "schema_sha256": "19cffd2121b95d3ad60106f24e44a1676b45a10b330592710d788fec95cc917d",
+      "title": "Insert rows or columns."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "071b56d12851297ab589b13e33fb7aa6c7721645d9806e860cd48ef2e8e7bec5",
+      "input_properties": [
+        "formulas",
+        "range",
+        "spreadsheetId"
+      ],
+      "name": "update_formulas",
+      "output_schema_sha256": "eeb210646000542c4e6571c2b57ebe3217ec62357bfcc2ea2a7e71fc699cfd98",
+      "required": [
+        "formulas",
+        "range",
+        "spreadsheetId"
+      ],
+      "schema_sha256": "66b94008884a38afc7c35d34a8a8b2156a1f07fd2abb4b331f1e43f54a92d730",
+      "title": "Update formulas in a range."
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "f9cfbbdea22e1578ef057e9b5c5f7b3f66dc2ef1c6916a6fb83e064cfd8fa8ae",
+      "input_properties": [
+        "requests",
+        "spreadsheetId",
+        "writeControl",
+        "writeControl.requiredRevisionId"
+      ],
+      "name": "update_spreadsheet",
+      "output_schema_sha256": "b0ec84a751548cd80cf62ba74242d1b279c57a2d126d4b5a8d51acd6855d13c1",
+      "required": [
+        "requests",
+        "spreadsheetId"
+      ],
+      "schema_sha256": "4b1b8c8f71788291973e7588d074c69f6baf0ea6bc54936fa2f4a735a9b8bf14",
+      "title": "Update spreadsheet content"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "46cef6befd056b5cbbad05040370259bf73f8efaafe584876a66d8867d500db4",
+      "input_properties": [
+        "range",
+        "spreadsheetId",
+        "values"
+      ],
+      "name": "update_values",
+      "output_schema_sha256": "eeb210646000542c4e6571c2b57ebe3217ec62357bfcc2ea2a7e71fc699cfd98",
+      "required": [
+        "range",
+        "spreadsheetId",
+        "values"
+      ],
+      "schema_sha256": "de3fa3047e3914c3090c19498c769eb48a1db9413c26f99b7d19c067bcde7e5c",
+      "title": "Update values in a range."
+    }
+  ],
+  "url": "https://sheetsmcp.googleapis.com/mcp/v1"
+}

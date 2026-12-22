@@ -1,0 +1,813 @@
+{
+  "fetched_at": "2026-12-22T05:57:58Z",
+  "page_last_updated": "2026-12-17",
+  "products": {
+    "calendar": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_event"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "delete_event"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_event"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_calendars"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_events"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "respond_to_event"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "search_events"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "suggest_time"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_event"
+      }
+    ],
+    "chat": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "add_membership"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "add_reaction"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "create_conversation"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_notification_settings"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_memberships"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_messages"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "mark_as_read"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "mark_as_unread"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "remove_membership"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "search_conversations"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "search_messages"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "send_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "update_membership"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_notification_settings"
+      }
+    ],
+    "docs": [
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "read_doc"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_doc"
+      }
+    ],
+    "drive": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "add_comment_reply"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "copy_file"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_file"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "download_file_content"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_file_metadata"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_file_permissions"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_shared_drive_metadata"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_file_revisions"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_recent_files"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "list_shared_drives"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "read_file_content"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "request_access"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "resolve_comment_thread"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "search_files"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "share_file"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "trash_file"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_file"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "upload_file_revision"
+      }
+    ],
+    "gmail": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "apply_sensitive_message_label"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "apply_sensitive_thread_label"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_draft"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_filter"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_label"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "forward"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_draft"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_message"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_thread"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "label_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "label_thread"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_drafts"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_filters"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_labels"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "mark_message_spam"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "mark_thread_spam"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "reply"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "search_threads"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "send_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "trash_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "trash_thread"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "unlabel_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "unlabel_thread"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "unmark_message_spam"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "unmark_thread_spam"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "untrash_message"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "untrash_thread"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_draft"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_label"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_message_labels"
+      }
+    ],
+    "people": [
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "get_user_profile"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "search_contacts"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "search_directory_people"
+      }
+    ],
+    "sheets": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "append_values"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "batch_clear_values"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "copy_sheet_to_another_spreadsheet"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_spreadsheet"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_values"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "insert_dimension"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_formulas"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_spreadsheet"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_values"
+      }
+    ],
+    "slides": [
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "read_presentation"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "read_slide_page"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "read_slide_page_thumbnail"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_presentation"
+      }
+    ],
+    "tasks": [
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "complete_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "create_task_list"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1"
+        ],
+        "name": "delete_task"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "get_task"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_task_lists"
+      },
+      {
+        "access": "Read-only",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "list_tasks"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "move_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "uncomplete_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "undelete_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_task"
+      },
+      {
+        "access": "Write",
+        "endpoints": [
+          "v1",
+          "v1self"
+        ],
+        "name": "update_task_list"
+      }
+    ]
+  },
+  "schema": 1,
+  "sha256": "21d58029dae05958129ef457a857f835e41f823f2505aa156bee4eeed371d1e6",
+  "url": "https://developers.google.com/workspace/guides/mcp-server-tools"
+}

@@ -1,0 +1,57 @@
+{
+  "endpoint": "v1",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "docs",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 2,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "80b255b1f5ebde745643d79f9beded7bc0748a64278dc1bf747761dd0a8177e4",
+      "input_properties": [
+        "commentsIncluded",
+        "documentId",
+        "suggestionsViewMode"
+      ],
+      "name": "read_doc",
+      "output_schema_sha256": "f0060427ea108e53402981ff363e3b63c067f1bdb84f284434bbfa64ca8aa830",
+      "required": [
+        "documentId"
+      ],
+      "schema_sha256": "5a47fe1c2588d5b63a4c4bd5ab946554c1960fb5fad2e30ae7464c273c8d332b",
+      "title": "Reads a document."
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "7c9d7f00dfba6865f671e812da15be8b48482b3d1b07babe65bdfdd1cc92dce6",
+      "input_properties": [
+        "documentId",
+        "requests",
+        "writeControl",
+        "writeControl.requiredRevisionId",
+        "writeControl.targetRevisionId",
+        "writeControl.writeMode"
+      ],
+      "name": "update_doc",
+      "output_schema_sha256": "67e3395646e72c85595b793bd8b7bbdf9749f99b2a4a0f51623d52526e45c5c3",
+      "required": [
+        "documentId"
+      ],
+      "schema_sha256": "ba5ce16bd85690edbff27de39a44b0069cc2001af358fe04206b37fcff08bd78",
+      "title": "Update document content"
+    }
+  ],
+  "url": "https://docsmcp.googleapis.com/mcp/v1"
+}

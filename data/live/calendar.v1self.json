@@ -1,0 +1,245 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "calendar",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 8,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "0019c64535968c300ad928cb934fd2c35994bb9e0a9866ada01b32b163a9bbef",
+      "input_properties": [
+        "addGoogleMeetUrl",
+        "allDay",
+        "attachments",
+        "attendeeEmails",
+        "attendees",
+        "availability",
+        "calendarId",
+        "colorId",
+        "description",
+        "endTime",
+        "eventType",
+        "googleMeetUrl",
+        "guestPermissions",
+        "guestPermissions.guestsCanInviteOthers",
+        "guestPermissions.guestsCanModify",
+        "guestPermissions.guestsCanSeeGuests",
+        "location",
+        "notificationLevel",
+        "overrideReminders",
+        "recurrenceData",
+        "startTime",
+        "summary",
+        "timeZone",
+        "useDefaultReminders",
+        "visibility",
+        "workingLocationProperties",
+        "workingLocationProperties.customLocationLabel",
+        "workingLocationProperties.officeLocation",
+        "workingLocationProperties.timeZone",
+        "workingLocationProperties.type"
+      ],
+      "name": "create_event",
+      "output_schema_sha256": "445790b4ad67328c87691e1fc6c14c0e9b387dfcbf863ab0123ecde218c38f82",
+      "required": [
+        "endTime",
+        "startTime",
+        "summary"
+      ],
+      "schema_sha256": "cdceb6e545d41a95b3db59fbd492113d96b8dfc9ef5b02086582f0b726aec581",
+      "title": "Creates a calendar event."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "9c5abd63166e702a2ca9c8c554d6abad47d55bd5652b8f311ddb261680e0b688",
+      "input_properties": [
+        "calendarId",
+        "eventId"
+      ],
+      "name": "get_event",
+      "output_schema_sha256": "445790b4ad67328c87691e1fc6c14c0e9b387dfcbf863ab0123ecde218c38f82",
+      "required": [
+        "eventId"
+      ],
+      "schema_sha256": "fe19d6bd627e80acfcdf5e61d7498d4d14c7ee1c987d83873443eac3aa943eca",
+      "title": "Returns a single event on the specified calendar."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "cdbce6f3cc06b45e42308dd5aee09bea547ab566c9b2b4d5aca06a6d23ec492b",
+      "input_properties": [
+        "pageSize",
+        "pageToken"
+      ],
+      "name": "list_calendars",
+      "output_schema_sha256": "9eda41b89476f1830fe6acc76716a3b4e6f4b0fce27043fe7a9deb68881bb06b",
+      "required": [],
+      "schema_sha256": "0aa955dcf5c241e9f4a2538a132a026d8e15d02a1b2c2d6560e742f262b57d41",
+      "title": "Returns the calendars this user owns or has subscribed to (their calendar list)."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "1f10df36b34081ba59664b6cd4c4954774a15bdc48827711e619a1b165a12a92",
+      "input_properties": [
+        "calendarId",
+        "endTime",
+        "eventType",
+        "eventTypeFilter",
+        "fullText",
+        "orderBy",
+        "pageSize",
+        "pageToken",
+        "startTime",
+        "timeZone"
+      ],
+      "name": "list_events",
+      "output_schema_sha256": "1644d84f95dde76e0ef3663a546e7800b13ddfd92ac5c255bd66c26600d4ebef",
+      "required": [],
+      "schema_sha256": "4f027091b90afb63365fcfec6e3fb7877ff5ae76adcb2f749392bce1cd1e5792",
+      "title": "Lists calendar events in a given calendar."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "2457c3aabb1af771899a542f87bb6161cc394f09b5e8ee3a197ee1536c35f0ff",
+      "input_properties": [
+        "calendarId",
+        "eventId",
+        "notificationLevel",
+        "responseComment",
+        "responseStatus"
+      ],
+      "name": "respond_to_event",
+      "output_schema_sha256": "445790b4ad67328c87691e1fc6c14c0e9b387dfcbf863ab0123ecde218c38f82",
+      "required": [
+        "eventId",
+        "responseStatus"
+      ],
+      "schema_sha256": "bf66c04ca95f2693c3f1c81524e6e214c27068d001bf322fa6b3e31e89b91b15",
+      "title": "Responds to an event."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "b993ad28d51afb87801b524ff6b5517c50dc26a558a6433bfef3eb07c2f2dc1f",
+      "input_properties": [
+        "pageSize",
+        "pageToken",
+        "query"
+      ],
+      "name": "search_events",
+      "output_schema_sha256": "a5b2056357b2bd5be65acf2b62a91e4788ce929b8c513c3332ba0f82377709cf",
+      "required": [
+        "query"
+      ],
+      "schema_sha256": "39a3ae899673cf70ca89940c5cac9c1f3a61172ef34fb13c6d8db8532cefff8c",
+      "title": "Searches for events on the user's primary calendar."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "913c811ae2d6495b0ab229a0111ed81e2f1ecd7abc7a6d1afd1d9dff6e5b2434",
+      "input_properties": [
+        "attendeeEmails",
+        "durationMinutes",
+        "endTime",
+        "preferences",
+        "preferences.endHour",
+        "preferences.excludeWeekends",
+        "preferences.pageSize",
+        "preferences.startHour",
+        "startTime",
+        "timeZone"
+      ],
+      "name": "suggest_time",
+      "output_schema_sha256": "6f8283316008b9bc09244afb71c5c436b81c06f6c4e7c23979c42e9e1450a8dc",
+      "required": [
+        "attendeeEmails",
+        "endTime",
+        "startTime"
+      ],
+      "schema_sha256": "de20fdc91daba3d7725169eff7c6e34907987edf6013d5f3bae652278cf250fb",
+      "title": "Suggests time periods across one or more calendars."
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "bb46129e9177a145f4b647176b8c5368fbcc978ad9cef9d5c87075f65dcbe6a7",
+      "input_properties": [
+        "addGoogleMeetUrl",
+        "addedAttachments",
+        "addedAttendeeEmails",
+        "addedAttendees",
+        "allDay",
+        "availability",
+        "calendarId",
+        "colorId",
+        "description",
+        "endTime",
+        "eventId",
+        "googleMeetUrl",
+        "guestPermissions",
+        "guestPermissions.guestsCanInviteOthers",
+        "guestPermissions.guestsCanModify",
+        "guestPermissions.guestsCanSeeGuests",
+        "location",
+        "notificationLevel",
+        "overrideReminders",
+        "removedAttachmentFileUrls",
+        "removedAttendeeEmails",
+        "startTime",
+        "summary",
+        "timeZone",
+        "useDefaultReminders",
+        "visibility"
+      ],
+      "name": "update_event",
+      "output_schema_sha256": "445790b4ad67328c87691e1fc6c14c0e9b387dfcbf863ab0123ecde218c38f82",
+      "required": [
+        "eventId"
+      ],
+      "schema_sha256": "b8682a8aba9b934996d08bef5f40414e091613ac1d26a82502025ea67054a76b",
+      "title": "Updates a calendar event."
+    }
+  ],
+  "url": "https://calendarmcp.googleapis.com/mcp/v1self"
+}

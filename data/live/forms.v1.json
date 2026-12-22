@@ -1,0 +1,11 @@
+{
+  "endpoint": "v1",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 404,
+  "product": "forms",
+  "schema": 1,
+  "status": "absent",
+  "tool_count": 0,
+  "tools": [],
+  "url": "https://formsmcp.googleapis.com/mcp/v1"
+}

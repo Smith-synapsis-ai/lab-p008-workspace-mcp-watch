@@ -1,0 +1,538 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "gmail",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 25,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "111751f8d9bd33b3fd7ffe2db6154d83fb0b194375ed4afab6cc0ec679bbfe64",
+      "input_properties": [
+        "attachments",
+        "bcc",
+        "body",
+        "cc",
+        "htmlBody",
+        "includeSignature",
+        "replyToMessageId",
+        "subject",
+        "to"
+      ],
+      "name": "create_draft",
+      "output_schema_sha256": "80bc73ddb23c8e02f1e98694c1bd1a6abecd185524f7ac2b8bb44efff9249ff8",
+      "required": [],
+      "schema_sha256": "509495e855d3d6b5ebba09d49e20bdb616fc14fddf762faefff356f3a9fe03bb",
+      "title": "Create draft email"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "06d5b23968e590b0dc9b3038631274328d0baf67be6f5618df7875f12523d0fc",
+      "input_properties": [
+        "action",
+        "action.addLabelIds",
+        "action.removeLabelIds",
+        "criteria",
+        "criteria.containWords",
+        "criteria.doesNotContainWords",
+        "criteria.from",
+        "criteria.hasAttachment",
+        "criteria.query",
+        "criteria.size",
+        "criteria.sizeComparison",
+        "criteria.subject",
+        "criteria.to"
+      ],
+      "name": "create_filter",
+      "output_schema_sha256": "d736472a75966e9aa7b75843749fbe58c5e2f38c1e1deeba0a44ab952046da9e",
+      "required": [
+        "action",
+        "criteria"
+      ],
+      "schema_sha256": "4247bdf7aa44d9e2138cc9d650134e21cbe4fe85cff78e63a40f831b76a2362e",
+      "title": "Create filter"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "697e176a6e45d3096c71043413f34fe1c0181b838729ec457073428c5778f25e",
+      "input_properties": [
+        "autoCreateParentLabels",
+        "color",
+        "color.backgroundColor",
+        "color.textColor",
+        "colorPreset",
+        "displayName",
+        "labelListVisibility",
+        "messageListVisibility"
+      ],
+      "name": "create_label",
+      "output_schema_sha256": "ad55807b3dbaba253eaf3bc4c52f9ba6ef807a524529746d8892d3a0632abc58",
+      "required": [
+        "displayName"
+      ],
+      "schema_sha256": "47366cba5e182f117e6500e260a27ed18774f455b7f0b7c1bcc35560ec42a363",
+      "title": "Create label"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "8c44c899c84fb62b7396e605dd6d292c554b6f260aec47e6a61140a0bc34a3f8",
+      "input_properties": [
+        "draftId",
+        "messageFormat"
+      ],
+      "name": "get_draft",
+      "output_schema_sha256": "80bc73ddb23c8e02f1e98694c1bd1a6abecd185524f7ac2b8bb44efff9249ff8",
+      "required": [
+        "draftId"
+      ],
+      "schema_sha256": "a3da1eef3420cb5e0859e8577360a64bed35fca8196713e3dacda154dc0632e0",
+      "title": "Get draft email"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "c0b7c1baeddfa360f759ac628c7a495c02fb19df5638cb5b8a5a102203dcd5bb",
+      "input_properties": [
+        "messageFormat",
+        "messageId"
+      ],
+      "name": "get_message",
+      "output_schema_sha256": "df4cc71f542926473af077ac6b259ede0c549b9528c4233c5c4320cb4eb8ab76",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "80f7c4459ba36751f012b23c1e81087a21e7e40f639cffde9e0bce36c6cd343f",
+      "title": "Get email message"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "d30a3990fc296ebc6984c88190662c0f95ab1930527f21d4fd5f51e3efcd30ff",
+      "input_properties": [
+        "messageFormat",
+        "threadId"
+      ],
+      "name": "get_thread",
+      "output_schema_sha256": "b5b1238231456680d362a6b892dd3842d36568adbc786081129e82f9d42553c3",
+      "required": [
+        "threadId"
+      ],
+      "schema_sha256": "0a3e61fce7b7c49fc974bceb6090d109ca28efbf93b9e9578895b69bcc11468a",
+      "title": "Get email thread"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "b0cdf6cc38172503e647749ed945301dc111f7af065b7f5d436f6901aea28727",
+      "input_properties": [
+        "labelIds",
+        "messageId"
+      ],
+      "name": "label_message",
+      "output_schema_sha256": "49adcbc54fe25ad8e79a9bf3f57b33d41df073170672a3720f7d57a237b009cd",
+      "required": [
+        "labelIds",
+        "messageId"
+      ],
+      "schema_sha256": "07d0552a53a1f1ef2755058b24fcec9696b5ba7852fe31356c17edd5dee9250c",
+      "title": "Add labels to message"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "8bf0f760c017957bfcd57109618fa74ce1366e42523c32a9634bb675a7b657c9",
+      "input_properties": [
+        "labelIds",
+        "threadId"
+      ],
+      "name": "label_thread",
+      "output_schema_sha256": "6198408adcb09282532182bf2b56f85c2301c3fe230815ee328822685c4cd6eb",
+      "required": [
+        "labelIds",
+        "threadId"
+      ],
+      "schema_sha256": "4f36c2b2e34fb0557f5248f8a2ed0e98917e03e0cd49854614a4fa87c6e8bdaa",
+      "title": "Add labels to thread"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "6ba0af4cc94a5ee345121af7337a7301ff35f80715d58637a377b0d6407482ee",
+      "input_properties": [
+        "pageSize",
+        "pageToken",
+        "query",
+        "view"
+      ],
+      "name": "list_drafts",
+      "output_schema_sha256": "874df512ddaac7cfb67ed16fb5087645b136ff1bba2614b24926ccf233c073c0",
+      "required": [],
+      "schema_sha256": "ec700e2f0861f1daa45cae22d662c9548e585e109402deb391aa1b7eeeefc2c3",
+      "title": "List draft emails"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "0cdcb3a0e14b99247dfb4d63f1b332000f74949bb5a8ca6ae239757703b89eaf",
+      "input_properties": [
+        "pageSize",
+        "pageToken"
+      ],
+      "name": "list_filters",
+      "output_schema_sha256": "bdafa9f26aa7707cfa60121eb5fea0995bc57d49c80a1b9f3345b8bf73510e1b",
+      "required": [],
+      "schema_sha256": "975c5c14e69601b20452df84d6d793a7b55233f83c4df0264e6ff35aae54d771",
+      "title": "List filters"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "f01fe96658a7f627581aec76c4d53f11c6a0cf919c778fa84a96a02c443f1f9e",
+      "input_properties": [],
+      "name": "list_labels",
+      "output_schema_sha256": "1f80720278d8c10e547aee38538aed1166964fb12b4e10314b103603198254c6",
+      "required": [],
+      "schema_sha256": "3cd519ba2fe46610940a0cf23f4b8fc07b6fd1baea2fdefc287ec489780302ae",
+      "title": "List labels"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "7bf745f96df1f28441ccaf01fe5669ab8ea3e11308d2f897bb95d25df91476fb",
+      "input_properties": [
+        "messageId"
+      ],
+      "name": "mark_message_spam",
+      "output_schema_sha256": "7c04ca51778f2575008a39d5219bd4cdc3aec966677ff81c0b3c742eec9bcaec",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "caa2d9b7aab06a9e6e6c7150eba3f325d1451b2617a7dbafc1824b205712ae2d",
+      "title": "Mark message as Spam"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "5ce2082801251ddbd118de9685928b999ce28b0448adc71c4ebe11080b0d4486",
+      "input_properties": [
+        "threadId"
+      ],
+      "name": "mark_thread_spam",
+      "output_schema_sha256": "3c3b76adfc5f11e9fd0b90419628e96f766095ac10e48843ed23b3d764ecf6bf",
+      "required": [
+        "threadId"
+      ],
+      "schema_sha256": "b48ed5488e23b5fabaceb39ea720d8fefbdb166978d69c55829efdf3d07a375f",
+      "title": "Mark thread as Spam"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "4d4b80bb8ffa77e6f6afdcd37cd39074f65bf5d726747088827ed7219ea0281b",
+      "input_properties": [
+        "includeTrash",
+        "pageSize",
+        "pageToken",
+        "query",
+        "view"
+      ],
+      "name": "search_threads",
+      "output_schema_sha256": "1553baaa18c6f8da658c4ac18f15332909267b113030664ea3a54f607ce49133",
+      "required": [],
+      "schema_sha256": "682b26b765b7de1541bc6bd04b4a64b7fe1c55b05a6a9c4ec699c2e0cf794cfd",
+      "title": "Search email threads"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "9e4bf4db1d470f1e0ccc0178838b5aa1ec72e70f6829f76ba1c792d3350569dd",
+      "input_properties": [
+        "messageId"
+      ],
+      "name": "trash_message",
+      "output_schema_sha256": "5088ae5f52ed16f31da49bb58668e1db14aa796c0acadfa9613ec068ae444fd4",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "18e642b078cc9d9df34e467d60fef54b7a7b93419ae1fefcb7210dc689bc2f0b",
+      "title": "Move message to Trash"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "e0b29f8827632371c1b37974d3d167460fd3db7c39e8eca0bb616dae2765a17f",
+      "input_properties": [
+        "threadId"
+      ],
+      "name": "trash_thread",
+      "output_schema_sha256": "0295af77144a5043ed27b3fc33240c02d045ab9491c6bfca1b1c51de5b2ee597",
+      "required": [
+        "threadId"
+      ],
+      "schema_sha256": "2220586525d61080c8b7405251ae754feaac21951b948df9a975b2facb9604fc",
+      "title": "Move thread to Trash"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "7eb06056a98978824f2eb37c9f507a57c2141b670b37caa47d1e4f025a1e5ab8",
+      "input_properties": [
+        "labelIds",
+        "messageId"
+      ],
+      "name": "unlabel_message",
+      "output_schema_sha256": "df2dabbf7a193ae74e3c795e77ff68e84d4e8cbc8d668c9ea8767a49a4977e92",
+      "required": [
+        "labelIds",
+        "messageId"
+      ],
+      "schema_sha256": "f22801c22e5a85ef584841e87eac01972cfafa8a8c426d0e49bf6360a42ba84b",
+      "title": "Remove labels from message"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "a07216b9cde2ade49a90af543b4f2caface2309946afcefe2263c7f95e54d9b3",
+      "input_properties": [
+        "labelIds",
+        "threadId"
+      ],
+      "name": "unlabel_thread",
+      "output_schema_sha256": "cdc64155fd0110baa333d76d0f3b09dcc93233ee0912fe0b3dc904b2034ac8c7",
+      "required": [
+        "labelIds",
+        "threadId"
+      ],
+      "schema_sha256": "5692f9ddcc8d59456c9393b88da9863de37d5d4774fc1bdbd9fc8c499e1ac7fa",
+      "title": "Remove labels from thread"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "e6f64c0e121240c3f422aaa72bc39840ae97fa7a4bd42e0e85ede99e214d79af",
+      "input_properties": [
+        "messageId"
+      ],
+      "name": "unmark_message_spam",
+      "output_schema_sha256": "9867647c4f86e556c7f2724ca729bb4186284d1bd76e5bc172906289858f1833",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "5f22a126fd64b4dd5f9092920876fd21e14ad9b415eb8ee820eb5339411a293e",
+      "title": "Unmark message as Spam"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "7f395a5de51a0fb9e6ef78781fc5e1b87a97f39a1956dbd78a88129ab183b2c3",
+      "input_properties": [
+        "threadId"
+      ],
+      "name": "unmark_thread_spam",
+      "output_schema_sha256": "d74694170fe3a869832ccb21d32db61d12a96e9cd97b6ba6b6f0de1c9f34dc36",
+      "required": [
+        "threadId"
+      ],
+      "schema_sha256": "bbca109a9df305d3509af727bb2506881ebe683ae448be91632d1740c32e3f60",
+      "title": "Unmark thread as Spam"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "3d1216e5bc01405598ecf4d3fc3c54f9c1992518071ff6c6e1ac85b85be6821c",
+      "input_properties": [
+        "messageId"
+      ],
+      "name": "untrash_message",
+      "output_schema_sha256": "38168a1f3159c9b958d5db324dfd807f8b85c1635e522a9bfb355ff8545ff2df",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "7863a82fad4d1266cc6b27acc294a7bf0f995f0c4eac552b537357bfa0869b8e",
+      "title": "Remove message from Trash"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "d2cffde649a0b9a6310d2523b8bf1a9962b39e4c4c3c0a5a4feea17e518fb224",
+      "input_properties": [
+        "threadId"
+      ],
+      "name": "untrash_thread",
+      "output_schema_sha256": "82e2ec6fa6bf4f3a0493aa55bf4cce2d9136681c76178fde6d9c899d63658e59",
+      "required": [
+        "threadId"
+      ],
+      "schema_sha256": "0981fbdb44ad188974b6592ffede297efb29577e7d73c74138a80a78004f3bd6",
+      "title": "Remove thread from Trash"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "b277d6d3e86ac09ecc09a341c41d0d022177a78a0a3f71376792b6cf9c95c05e",
+      "input_properties": [
+        "attachments",
+        "bcc",
+        "body",
+        "cc",
+        "draftId",
+        "htmlBody",
+        "subject",
+        "to"
+      ],
+      "name": "update_draft",
+      "output_schema_sha256": "80bc73ddb23c8e02f1e98694c1bd1a6abecd185524f7ac2b8bb44efff9249ff8",
+      "required": [
+        "draftId"
+      ],
+      "schema_sha256": "a4f6c91bf3e0bfb7c7d2f60cf872420e17233ef23c67daf4b302f2d8585c7590",
+      "title": "Update draft email"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "9838e60cf7d1f103ada2ebd8135d6a41e3ac7d4fea901ce2b427d83ac04764d5",
+      "input_properties": [
+        "color",
+        "color.backgroundColor",
+        "color.textColor",
+        "colorPreset",
+        "displayName",
+        "labelId",
+        "labelListVisibility",
+        "messageListVisibility"
+      ],
+      "name": "update_label",
+      "output_schema_sha256": "ad55807b3dbaba253eaf3bc4c52f9ba6ef807a524529746d8892d3a0632abc58",
+      "required": [
+        "labelId"
+      ],
+      "schema_sha256": "213b8c131c12259d9b069f738f268d06deb5487db5d2d7b1e79c9845f55e22c3",
+      "title": "Update label"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "a09cd7f2e67376fac3c6e68c1820fdc4370d9d68037a30e2c7f3e109db8bd132",
+      "input_properties": [
+        "addLabelIds",
+        "messageId",
+        "removeLabelIds"
+      ],
+      "name": "update_message_labels",
+      "output_schema_sha256": "9f3027d92f54f8a824f32cad6b5946c8b8c6ee63cced9c4f60605c2dbf085de3",
+      "required": [
+        "messageId"
+      ],
+      "schema_sha256": "fd5314f497692e03e47f3306927a06e0c6079807376035156d7e070d573d089f",
+      "title": "Modify message labels"
+    }
+  ],
+  "url": "https://gmailmcp.googleapis.com/mcp/v1self"
+}

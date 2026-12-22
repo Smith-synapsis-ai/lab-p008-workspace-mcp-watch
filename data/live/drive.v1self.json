@@ -1,0 +1,282 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "drive",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 12,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "7eb0f30d5552b0e0663d555f189a74fc11ded86fdaac5c1fef888429b6981c29",
+      "input_properties": [
+        "fileId",
+        "parentId",
+        "pregeneratedId",
+        "title"
+      ],
+      "name": "copy_file",
+      "output_schema_sha256": "2ad185b55f264047790d185c0ce1e4f4826c018058a8a0aa1d8f013d32b95527",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "9ca06d0447b56f7547f4d6e71b56c6d2b11918ef431c1782b978f5dc13e583f7",
+      "title": "Copy file"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "64b442a5f5720df6dc9534832fd0980a1d2be68d54429daad4def296da188cce",
+      "input_properties": [
+        "addAppProperties",
+        "base64Content",
+        "content",
+        "contentMimeType",
+        "disableConversionToGoogleType",
+        "inheritedPermissionsDisabled",
+        "mimeType",
+        "parentId",
+        "pregeneratedId",
+        "textContent",
+        "title"
+      ],
+      "name": "create_file",
+      "output_schema_sha256": "2ad185b55f264047790d185c0ce1e4f4826c018058a8a0aa1d8f013d32b95527",
+      "required": [
+        "title"
+      ],
+      "schema_sha256": "7041ef21a0bf6e4eb5aea76c6af477802d008fe2026b4400e54f57cabaf1a219",
+      "title": "Create file"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "e586275c551ed5256bbdf2a9e8520be8388b4edbe3df7977c857f462600cb893",
+      "input_properties": [
+        "exportMimeType",
+        "fileId",
+        "revisionId"
+      ],
+      "name": "download_file_content",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "e7388c8ae41f130fac66db6da25c01ca7f40f775bdbac04c7bc0339a96b31652",
+      "title": "Download file content"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "c77a01d2da1d35199de2c784ac185e5edfbcd62acbc593e07fefe2bbc2f4a6ea",
+      "input_properties": [
+        "excludeContentSnippets",
+        "fileId",
+        "includeExternalityState",
+        "includeRichMetadata",
+        "snippetVerbosity"
+      ],
+      "name": "get_file_metadata",
+      "output_schema_sha256": "2ad185b55f264047790d185c0ce1e4f4826c018058a8a0aa1d8f013d32b95527",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "7710f74d3ad87c7a943c21d52e67d28368970b9329b7bbd0dbd73a5682aad913",
+      "title": "Get file metadata"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "826bb8d77c560b22525b5a3d7b96c7fb442666da1745a44763d4a36ab9701706",
+      "input_properties": [
+        "fileId"
+      ],
+      "name": "get_file_permissions",
+      "output_schema_sha256": "3a588faba921c9185e693d865efacb5765f2e159e6fe4e34f4f6f71a5af0a905",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "2e52b48bfb5d96f02040112b330feb5169f6f051d6e2aaea7715c16444ec56f1",
+      "title": "Get file permissions"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "27239c190567d32b1795102cfd54c7fa7a0470df8ae132c7e38edc8e5702d4e0",
+      "input_properties": [
+        "sharedDriveId"
+      ],
+      "name": "get_shared_drive_metadata",
+      "output_schema_sha256": "3b23752497ff360e3cd5c5fc554d42b15533c4066e2137fce0d06517466ee6c7",
+      "required": [
+        "sharedDriveId"
+      ],
+      "schema_sha256": "c7cd81cd46fb38a5ebeb6efd9d8b4bff0e8fd9f7d00411e8753af2f3671633fc",
+      "title": "Get shared drive metadata"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "3d238600545f8606411ac83b86265a23500657299aeead816b9702868851bc29",
+      "input_properties": [
+        "fileId"
+      ],
+      "name": "list_file_revisions",
+      "output_schema_sha256": "bfd69ce2604692abed32c175c194f99ae97d84d99ff1e6111256b6acc5a9dda3",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "0dad597741bf247784194b4d3ff477c2b68261e0b37570dd19cc529a5b4dc5a3",
+      "title": "List file revisions"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "4d00223e67e13d2e3b41acd3409053b085872fd22734ff4a2027ceeecfb49c95",
+      "input_properties": [
+        "excludeContentSnippets",
+        "includeExternalityState",
+        "orderBy",
+        "pageSize",
+        "pageToken",
+        "snippetVerbosity"
+      ],
+      "name": "list_recent_files",
+      "output_schema_sha256": "f55b6c1282c1f550ddbd4758cb336c69360756bbd4f49d7c5bb0d7a2c6d70277",
+      "required": [],
+      "schema_sha256": "7a12f742586280774ee2ebbf52f0699cb53cf0709ab75e6bd3c0b32e7259198c",
+      "title": "List recent files"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "37d3d5fdf1509d45185998f12824d19c551de87d93988a6d293235ccb7c21639",
+      "input_properties": [
+        "fileId",
+        "includeComments"
+      ],
+      "name": "read_file_content",
+      "output_schema_sha256": "3dbe9564bca914eba87c749ca14d62c93638a72725e6fece5828d0b8a0a9f6c1",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "d29f146399ea20fdc39f426d6a7f05d032073dcb4bf3512b7ad926cb23422578",
+      "title": "Read file content"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "b8520abf30ffadd2194d64026895c283646059ccd37b05b3ff259c48fd8011b0",
+      "input_properties": [
+        "excludeContentSnippets",
+        "includeExternalityState",
+        "includeRichMetadata",
+        "orderBy",
+        "pageSize",
+        "pageToken",
+        "query",
+        "snippetVerbosity"
+      ],
+      "name": "search_files",
+      "output_schema_sha256": "067d6dbbfd165f0d6ae27937975892be8d5cd27464fbd6dff5ac6cc248dbebe2",
+      "required": [],
+      "schema_sha256": "d1a39df2c3a3b94994866f5c55922709f4d45ca51c44ba56f76173c375594d62",
+      "title": "Search files"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "e06b8f29886fdc0646aeadec38e5c1f1805c0f8912d4a2410b819d22bb940431",
+      "input_properties": [
+        "fileId"
+      ],
+      "name": "trash_file",
+      "output_schema_sha256": "f63660fb088939e0f339337899de9afa18df97a31012eee10c8975b007b38ef7",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "5f4bc3db529a0ae5eefdb22445570f334e235b5eff885ecbc624a6f113e68820",
+      "title": "Trash file"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description_sha256": "c420ce054c551e34bdc1df8acc634de1ea2745164692086aa1e1cd5222d4a2aa",
+      "input_properties": [
+        "description",
+        "downloadRestriction",
+        "downloadRestriction.restrictedReader",
+        "downloadRestriction.restrictedWriter",
+        "etag",
+        "fileId",
+        "folderColorRgb",
+        "inheritedPermissionsDisabled",
+        "parentId",
+        "readOnly",
+        "readOnlyReason",
+        "removeAppProperties",
+        "starred",
+        "title",
+        "upsertAppProperties",
+        "writersCanShare"
+      ],
+      "name": "update_file",
+      "output_schema_sha256": "2ad185b55f264047790d185c0ce1e4f4826c018058a8a0aa1d8f013d32b95527",
+      "required": [
+        "fileId"
+      ],
+      "schema_sha256": "603593adfad7dc4405b3ae14165244281e8664efe1ba1dd1a57b47d5545d933b",
+      "title": "Update file"
+    }
+  ],
+  "url": "https://drivemcp.googleapis.com/mcp/v1self"
+}

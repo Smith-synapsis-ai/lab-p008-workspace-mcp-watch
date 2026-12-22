@@ -42,6 +42,15 @@ def describe(row: dict) -> str:
     return f"{where}: tool `{tool}` {label}{extra}"
 
 
+def describe_baseline(detail: str) -> str:
+    facts = dict(part.split("=", 1) for part in detail.split() if "=" in part)
+    if facts.get("status") == "absent":
+        return "no such endpoint (HTTP 404)"
+    if facts.get("status") == "empty":
+        return "answers, lists 0 tools"
+    return f"{facts.get('tools', '?')} tools"
+
+
 def build(rows: list[dict]) -> str:
     ET.register_namespace("", ATOM)
     q = lambda name: f"{{{ATOM}}}{name}"
@@ -87,7 +96,7 @@ def build(rows: list[dict]) -> str:
     if started:
         first = [r for r in baseline if r["date"] == started]
         lines = [f"First snapshot of {len(first)} endpoints:"]
-        lines += [f"{common.PRODUCT_NAMES.get(r['product'], r['product'])} {r['endpoint']}: {r['detail']}"
+        lines += [f"{common.PRODUCT_NAMES.get(r['product'], r['product'])} {r['endpoint']}: {describe_baseline(r['detail'])}"
                   for r in first]
         entry("watch-started", started, f"{started}: Watch started", lines)
 

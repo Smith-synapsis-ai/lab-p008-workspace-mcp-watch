@@ -1,0 +1,33 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "search",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 1,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "81d115bbc281419c035715eddb00ec08bf6910141c23adbbc014b1a6150c48cb",
+      "input_properties": [
+        "pageSize",
+        "pageToken",
+        "query"
+      ],
+      "name": "search_corpus",
+      "output_schema_sha256": "18921da539cd17682614622ef3fd85ad49977340b71baafa8e932875542cd2e5",
+      "required": [
+        "query"
+      ],
+      "schema_sha256": "24505ab8f9922c572505082ce2220d317eaf70a0b3f90da0b2d88a0441a5d58d",
+      "title": "Search Workspace Corpora"
+    }
+  ],
+  "url": "https://workspacemcp.googleapis.com/mcp/v1self"
+}

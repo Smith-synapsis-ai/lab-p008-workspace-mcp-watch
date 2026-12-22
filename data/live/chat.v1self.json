@@ -1,0 +1,190 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "chat",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 8,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "975b12726eba14ec561fb2a472b66dabfe15377791c181a4f4f66cffb94a4606",
+      "input_properties": [
+        "conversationId",
+        "threadId"
+      ],
+      "name": "get_notification_settings",
+      "output_schema_sha256": "0180e95422aa609bd9230eeb2f0b509de3c296349c0b3b0a536c021a4c88a045",
+      "required": [],
+      "schema_sha256": "906efe64e6722bdd31bc4010051716135b296c980334e24893bd2c66397e5953",
+      "title": "Get Space Notification Settings"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "8d85282d013a138f54f17d8131b160c73865fb1f5007e3ee65d605cb7ad90b5c",
+      "input_properties": [
+        "conversationId",
+        "includeGroups",
+        "membershipFilter",
+        "pageSize",
+        "pageToken"
+      ],
+      "name": "list_memberships",
+      "output_schema_sha256": "882bb7198f4a278059979e376debee7be91c3e3659cfba8dc096d59cb1e86155",
+      "required": [
+        "conversationId"
+      ],
+      "schema_sha256": "d73b6c996fa5233dac3a096c844c4b0273a880b16a91848daca265961facec04",
+      "title": "Lists memberships in a Google Chat conversation"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "4615859bca7f45bc10e16f4f8c50b268329a17e9b99b8c57df2b9f984ffe4da5",
+      "input_properties": [
+        "conversationId",
+        "endTime",
+        "pageSize",
+        "pageToken",
+        "startTime",
+        "threadId"
+      ],
+      "name": "list_messages",
+      "output_schema_sha256": "c0ca943dbf989767c9e3d9ca4ecd500121b74609ae8ae33b24cbf0a07d24a99c",
+      "required": [
+        "conversationId"
+      ],
+      "schema_sha256": "9e040badc4e5d95673971eb7ea1fc21ff159904b1a8cbf6cc2427e83e7111a98",
+      "title": null
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "e281bc561ad8d9c03725bd5af9788df1666a987f4f51caa6fcce78367d372ead",
+      "input_properties": [
+        "conversationIds",
+        "threadIds"
+      ],
+      "name": "mark_as_read",
+      "output_schema_sha256": "f301170c9e74eafe662a918f833086683d99e17ee522da7bc0b9caaf9d4109d2",
+      "required": [],
+      "schema_sha256": "b0ae4e2208d892234e36bf2e3cf9b8daa96cf5926aa29f565a4232d3c146ff11",
+      "title": "Marks conversations and threads as read"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "fc21843a4dda488baf0466f65728816f84d7c8ff6f1a15e32b23ed236d446730",
+      "input_properties": [
+        "conversationId",
+        "lastReadTime",
+        "threadId"
+      ],
+      "name": "mark_as_unread",
+      "output_schema_sha256": "ce3a414be727b077d6bd1793a3b1aa8b7f8b42128d3ffb9b0a25295c77009a4a",
+      "required": [
+        "lastReadTime"
+      ],
+      "schema_sha256": "1454286fedb4a482cdb3e8dc9a722cfa716441419fb36dc70c84f716d7be4291",
+      "title": "Mark a conversation or thread as unread"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description_sha256": "87fc4897c1c7159d6c4261d9bb7ac7e673efedd73b3fe4fd31cf6124cf0f9b00",
+      "input_properties": [
+        "discoverableSpaces",
+        "pageSize",
+        "pageToken",
+        "participants",
+        "pendingInvites",
+        "spaceNameQuery"
+      ],
+      "name": "search_conversations",
+      "output_schema_sha256": "d397ac6860a2b18acb73a636590780dfa03d71ffc4f4f1a4b9e136277a6da4b5",
+      "required": [],
+      "schema_sha256": "59fc941d4b0d49a05e1a127e8e73eb03a4afce0f421051c2e403acaff2925eaa",
+      "title": null
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "d5b1bf2cf214c50d32443b592cb318225fdea7a91a2cf54d94d1d57c6ef3b818",
+      "input_properties": [
+        "pageSize",
+        "pageToken",
+        "searchParameters",
+        "searchParameters.conversationId",
+        "searchParameters.conversationTypes",
+        "searchParameters.endTime",
+        "searchParameters.hasAttachment",
+        "searchParameters.hasLink",
+        "searchParameters.isUnread",
+        "searchParameters.keywords",
+        "searchParameters.mentionsMe",
+        "searchParameters.sender",
+        "searchParameters.spaceDisplayNames",
+        "searchParameters.startTime"
+      ],
+      "name": "search_messages",
+      "output_schema_sha256": "3ab96c3e9792c16652b48fe468c04f2a7e8df720dfc3980ca5d41b3f26946f98",
+      "required": [
+        "searchParameters"
+      ],
+      "schema_sha256": "76928c46a8dcdb62e8c9849c4782e07db527638a7642bdc1bea5f6c44777d298",
+      "title": null
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "9d8dce95738b4dc68ddc04de975eedbaa31b15139e1c43606cd192e50e94559f",
+      "input_properties": [
+        "conversationId",
+        "followState",
+        "muteSetting",
+        "notificationSetting",
+        "threadId"
+      ],
+      "name": "update_notification_settings",
+      "output_schema_sha256": "0180e95422aa609bd9230eeb2f0b509de3c296349c0b3b0a536c021a4c88a045",
+      "required": [],
+      "schema_sha256": "d2d1460a5ee9d79168d7e8f2bf07458d0b9e04c81c341ef372fd0191a2a1e741",
+      "title": "Update Space Notification Settings"
+    }
+  ],
+  "url": "https://chatmcp.googleapis.com/mcp/v1self"
+}

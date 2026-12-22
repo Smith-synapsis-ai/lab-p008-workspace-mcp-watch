@@ -1,0 +1,261 @@
+{
+  "endpoint": "v1self",
+  "fetched_at": "2026-12-22T05:57:50Z",
+  "http_status": 200,
+  "product": "tasks",
+  "schema": 1,
+  "status": "ok",
+  "tool_count": 11,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "355b62fe0b51671ae56b59e31760634257d1c20b44fa4095cb46346f40cf934b",
+      "input_properties": [
+        "taskId"
+      ],
+      "name": "complete_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "999988f83251cda990c381520ae83f3cc4622357f3bcc1685ed6275cf2222b30",
+      "title": "Complete task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "0266a4fdf7e25e0eb41d4091fd0ea5d126242260503ee9d3f2264d85b3ae3cc8",
+      "input_properties": [
+        "attachments",
+        "deadlineDate",
+        "description",
+        "precedingTaskId",
+        "recurrenceRule",
+        "recurrenceRule.countLimit",
+        "recurrenceRule.dailySchedule",
+        "recurrenceRule.endDate",
+        "recurrenceRule.interval",
+        "recurrenceRule.monthlySchedule",
+        "recurrenceRule.weeklySchedule",
+        "recurrenceRule.yearlySchedule",
+        "scheduledDate",
+        "scheduledTime",
+        "starred",
+        "taskListId",
+        "timeZone",
+        "title"
+      ],
+      "name": "create_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [],
+      "schema_sha256": "47b1d37f7e246a7b660e768caf9f80a4d82bc817a969ed16a853841426bc21d3",
+      "title": "Create task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "3dc2d57e45f1ff77f7e6faaf7aa0758b02a3257ab0f16b65b6d6748421f9ecd9",
+      "input_properties": [
+        "title"
+      ],
+      "name": "create_task_list",
+      "output_schema_sha256": "25dea28fdb72cd24584a0d078d0cb0e7ca3c97c2c9bfa79a5153d9d45592a34f",
+      "required": [
+        "title"
+      ],
+      "schema_sha256": "064e16cd48386373570fbc08fe844013de4cdebce0c654c28d18d9e5965a65af",
+      "title": "Create task list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "8a149137b92d843a799fb1c00f0621fc62da08c62b5f05febb8e10585348defc",
+      "input_properties": [
+        "taskId"
+      ],
+      "name": "get_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "5afd7298ac9839c97d4714d2a4a6972ebb2cbfb049d23efd1804349f220bb4f1",
+      "title": "Get task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "b9dec58a5396f9f3bada4f59ab2b9ecf1053246a6e6cc00ce9f8a2980708fd06",
+      "input_properties": [
+        "pageSize"
+      ],
+      "name": "list_task_lists",
+      "output_schema_sha256": "30ce0a85ba2940d864f8ada5205320c2d944787ace19409fe76336828ca6fe99",
+      "required": [],
+      "schema_sha256": "715cf38a80830b3d5c08150baae16cddfa3cec693b506471362f651e2f108b5a",
+      "title": "List task lists"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description_sha256": "ed750d1e1358046ff38eae26e8f7881ba49a0741fa14b19c63ee812fb696d95f",
+      "input_properties": [
+        "filter",
+        "filter.includeDeleted",
+        "filter.starred",
+        "filter.state",
+        "filter.taskListId",
+        "filter.timeFilter",
+        "pageSize",
+        "pageToken"
+      ],
+      "name": "list_tasks",
+      "output_schema_sha256": "cde93c3a2d4dc481e238caf703423b54c3b0596ce0756a2fcc306dbb675bbbde",
+      "required": [],
+      "schema_sha256": "113ae1f5f70248bfc71624d567413afdfc21a1c6507b4ee8fdd939857e03e0cc",
+      "title": "List tasks"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "4d72f934b3cc0bd762dfef2fc77c441c9f5aacfd1a603d28d52b4dd769ce2592",
+      "input_properties": [
+        "destinationTaskListId",
+        "precedingTaskId",
+        "taskId"
+      ],
+      "name": "move_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "2791cd2a1f230c1ee1cd792058a22a914da173e2372882bd58ed02900272bfe7",
+      "title": "Move task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "6d21abafa27840ac549c9e275aeb57623a3e539c4df6f392537e69cb7ede46b8",
+      "input_properties": [
+        "taskId"
+      ],
+      "name": "uncomplete_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "4f3ac20d6d4a1e5de667e9f18c1c08b612683cc93b9a485e3dc4032468290ff1",
+      "title": "Uncomplete task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "341998e00aaf6063aae15628706ef9be5822d423e20468e12324aaf315e70c44",
+      "input_properties": [
+        "taskId"
+      ],
+      "name": "undelete_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "65de988e7e676d2aeee38ca3cea7263087722fe9566ab35951c83f1df0c0efa1",
+      "title": "Restore deleted task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "949fbf78dcbe40a9b1020acd9378edcf034e4f4acdca19978e979afa6bb9d4ab",
+      "input_properties": [
+        "addedAttachments",
+        "deadlineDate",
+        "description",
+        "recurrenceRule",
+        "recurrenceRule.countLimit",
+        "recurrenceRule.dailySchedule",
+        "recurrenceRule.endDate",
+        "recurrenceRule.interval",
+        "recurrenceRule.monthlySchedule",
+        "recurrenceRule.weeklySchedule",
+        "recurrenceRule.yearlySchedule",
+        "removedAttachmentIds",
+        "scheduledDate",
+        "scheduledTime",
+        "starred",
+        "taskId",
+        "timeZone",
+        "title",
+        "updateSeries"
+      ],
+      "name": "update_task",
+      "output_schema_sha256": "99a67151c47f532411eca3cdaafe009d67ea81a9cfc7f3766b4ed933f4007c8e",
+      "required": [
+        "taskId"
+      ],
+      "schema_sha256": "5aae7cfea817c227da0eca8c657be1e1fc20f7275176e63d12c1f9750041876f",
+      "title": "Update task"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description_sha256": "77e4677150a6049a8ff2c8288eac0cfe819cefe1578ce05c15fd0e62acfca697",
+      "input_properties": [
+        "taskListId",
+        "title"
+      ],
+      "name": "update_task_list",
+      "output_schema_sha256": "25dea28fdb72cd24584a0d078d0cb0e7ca3c97c2c9bfa79a5153d9d45592a34f",
+      "required": [
+        "taskListId",
+        "title"
+      ],
+      "schema_sha256": "22bf3c1271ffe069f1ffb502198c3bc55cc6c4988f96bc7d043e27951366040f",
+      "title": "Update task list"
+    }
+  ],
+  "url": "https://tasksmcp.googleapis.com/mcp/v1self"
+}

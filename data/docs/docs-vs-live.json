@@ -1,0 +1,239 @@
+{
+  "compared": [
+    {
+      "docs_count": 30,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 30,
+      "live_status": "ok",
+      "product": "gmail"
+    },
+    {
+      "docs_count": 25,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 25,
+      "live_status": "ok",
+      "product": "gmail"
+    },
+    {
+      "docs_count": 18,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 18,
+      "live_status": "ok",
+      "product": "drive"
+    },
+    {
+      "docs_count": 12,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 12,
+      "live_status": "ok",
+      "product": "drive"
+    },
+    {
+      "docs_count": 9,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 9,
+      "live_status": "ok",
+      "product": "calendar"
+    },
+    {
+      "docs_count": 8,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 8,
+      "live_status": "ok",
+      "product": "calendar"
+    },
+    {
+      "docs_count": 14,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 14,
+      "live_status": "ok",
+      "product": "chat"
+    },
+    {
+      "docs_count": 8,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 8,
+      "live_status": "ok",
+      "product": "chat"
+    },
+    {
+      "docs_count": 9,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 9,
+      "live_status": "ok",
+      "product": "sheets"
+    },
+    {
+      "docs_count": 9,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 9,
+      "live_status": "ok",
+      "product": "sheets"
+    },
+    {
+      "docs_count": 2,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 2,
+      "live_status": "ok",
+      "product": "docs"
+    },
+    {
+      "docs_count": 2,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 2,
+      "live_status": "ok",
+      "product": "docs"
+    },
+    {
+      "docs_count": 4,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 4,
+      "live_status": "ok",
+      "product": "slides"
+    },
+    {
+      "docs_count": 4,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 4,
+      "live_status": "ok",
+      "product": "slides"
+    },
+    {
+      "docs_count": 12,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 12,
+      "live_status": "ok",
+      "product": "tasks"
+    },
+    {
+      "docs_count": 11,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 11,
+      "live_status": "ok",
+      "product": "tasks"
+    },
+    {
+      "docs_count": 3,
+      "endpoint": "v1",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 3,
+      "live_status": "ok",
+      "product": "people"
+    },
+    {
+      "docs_count": 0,
+      "endpoint": "v1self",
+      "in_docs_not_live": [],
+      "in_live_not_docs": [],
+      "live_count": 0,
+      "live_status": "absent",
+      "product": "people"
+    }
+  ],
+  "differences": 0,
+  "docs_fetched_at": "2026-12-22T05:57:58Z",
+  "docs_page_last_updated": "2026-12-17",
+  "docs_products_not_probed": [],
+  "docs_url": "https://developers.google.com/workspace/guides/mcp-server-tools",
+  "live_fetched_at": "2026-12-22T05:57:50Z",
+  "not_on_page": [
+    {
+      "endpoint": "v1",
+      "live_status": "empty",
+      "live_tools": [],
+      "product": "classroom"
+    },
+    {
+      "endpoint": "v1self",
+      "live_status": "absent",
+      "live_tools": [],
+      "product": "classroom"
+    },
+    {
+      "endpoint": "v1",
+      "live_status": "ok",
+      "live_tools": [
+        "search_corpus"
+      ],
+      "product": "search"
+    },
+    {
+      "endpoint": "v1self",
+      "live_status": "ok",
+      "live_tools": [
+        "search_corpus"
+      ],
+      "product": "search"
+    },
+    {
+      "endpoint": "v1",
+      "live_status": "empty",
+      "live_tools": [],
+      "product": "keep"
+    },
+    {
+      "endpoint": "v1self",
+      "live_status": "empty",
+      "live_tools": [],
+      "product": "keep"
+    },
+    {
+      "endpoint": "v1",
+      "live_status": "empty",
+      "live_tools": [],
+      "product": "meet"
+    },
+    {
+      "endpoint": "v1self",
+      "live_status": "absent",
+      "live_tools": [],
+      "product": "meet"
+    },
+    {
+      "endpoint": "v1",
+      "live_status": "absent",
+      "live_tools": [],
+      "product": "forms"
+    },
+    {
+      "endpoint": "v1self",
+      "live_status": "absent",
+      "live_tools": [],
+      "product": "forms"
+    }
+  ],
+  "schema": 1
+}
