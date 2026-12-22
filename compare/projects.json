@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "slug": "google-workspace-mcp",
+      "name": "google_workspace_mcp",
+      "repo": "taylorwilsdon/google_workspace_mcp",
+      "exclude": ["tests"],
+      "not_in_map": ["Apps Script API", "Custom Search API"]
+    }
+  ]
+}

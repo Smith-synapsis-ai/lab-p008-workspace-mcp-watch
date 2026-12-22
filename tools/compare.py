@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Scan open-source projects for Workspace REST calls and write data/compare/<slug>.json.
+
+    python3 tools/compare.py                       every project in compare/projects.json
+    python3 tools/compare.py --only <slug>
+    python3 tools/compare.py --checkout <dir>      use this checkout instead of a fresh clone (one project)
+
+To add a project, add an entry to compare/projects.json:
+    slug, name, repo   the page's folder, the name on the page, owner/name on GitHub
+    exclude            folders or files that are not part of the product, such as tests
+    not_in_map         optional: Google APIs the project calls that our map does not cover
+
+For each project: a shallow clone of the default branch, scanner/cli.mjs over it, and one entry per
+REST method with the statuses and notes of data/coverage.json and every call site. In Python code,
+each call site also gets the MCP tools whose code leads to it (see ToolMap). The project's code is
+read, never run. A file is rewritten only when something other than the time of the check changed.
+Standard library only, plus git and node.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCANNER = ROOT / "scanner" / "cli.mjs"
+# Test code that is not in a folder named in `exclude`.
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|testdata)/|(^|/)(test_[^/]*|conftest)\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$")
+# Our own notes name Google's policy with these words; such a gap is a rule, not a tool that may come later.
+POLICY = "permanent deletion is blocked for third-party agents"
+RANK = {"high": 0, "medium": 1, "low": 2}
+
+
+# ------------------------------------------------------------------ which MCP tool leads to a line
+
+class ToolMap:
+    """Maps a line of Python code to the MCP tools whose code leads to it.
+
+    A tool is a function registered with a decorator named `tool` (`@server.tool`, `@mcp.tool(...)`),
+    or passed to one (`server.tool(...)(function)`), also inside a factory that names its tools with an f-string.
+    A helper is linked to a tool only through names that resolve: the same module, an import from
+    another module of the project, or a method of a project class that the same code names.
+    What does not resolve is left out, so a line can have no tool; it never gets a guessed one.
+    """
+
+    def __init__(self, root: Path, files):
+        self.modules, self.spans, self.refs, self.tools, self.classes = {}, {}, {}, {}, {}
+        self.pending = []                                              # links to add once every class is known
+        for path in files:
+            try:
+                tree = ast.parse((root / path).read_text(encoding="utf-8"))
+            except (SyntaxError, ValueError, OSError, RecursionError):
+                continue
+            name = path[:-3].replace("/", ".")
+            self.modules[name.removesuffix(".__init__")] = (path, tree)
+        self.names = {m: self._top_level(m, tree) for m, (_, tree) in self.modules.items()}
+        for m, (path, tree) in self.modules.items():
+            self._read(m, path, tree)
+        for node, names, attrs, owner, near in self.pending:
+            self.refs.setdefault(node, set()).update(self._link(names, attrs, owner, near))
+        for m, (path, tree) in self.modules.items():
+            self._factories(m, path, tree)
+        self.reached = {}
+        for tool, starts in self.tools.items():
+            seen, todo = set(), list(starts)
+            while todo:
+                node = todo.pop()
+                if node not in seen:
+                    seen.add(node)
+                    todo += self.refs.get(node, ())
+            for node in seen:
+                self.reached.setdefault(node, set()).add(tool)
+
+    def at(self, path: str, line: int) -> dict:
+        """{'tools': [...], 'function': enclosing function or None, 'direct': the call is in the tool's own function}"""
+        spans = [s for s in self.spans.get(path, []) if s[0] <= line <= s[1]]
+        if not spans:
+            return {"tools": [], "function": None, "direct": False}
+        _, _, node, label = max(spans, key=lambda s: s[0])
+        return {"tools": sorted(self.reached.get(node, ())), "function": label, "direct": any(node in s for s in self.tools.values())}
+
+    # -- names
+
+    def _top_level(self, module, tree):
+        """name -> node, for what the module defines or imports from the project."""
+        out = {}
+        package = module.split(".")[:-1] if not self.modules[module][0].endswith("__init__.py") else module.split(".")
+        for st in ast.walk(tree):
+            if isinstance(st, ast.ImportFrom):
+                base = ".".join((package[:len(package) - st.level + 1] if st.level else []) + ([st.module] if st.module else []))
+                for a in st.names:
+                    full = f"{base}.{a.name}" if base else a.name
+                    if full in self.modules:
+                        out[a.asname or a.name] = ("module", full)
+                    elif base in self.modules:
+                        out[a.asname or a.name] = (base, a.name)
+            elif isinstance(st, ast.Import):
+                for a in st.names:
+                    if a.name in self.modules and (a.asname or "." not in a.name):
+                        out[a.asname or a.name] = ("module", a.name)
+        for st in tree.body:
+            for name in self._defined(st):
+                out[name] = (module, name)
+        return out
+
+    @staticmethod
+    def _defined(st):
+        if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return [st.name]
+        targets = st.targets if isinstance(st, ast.Assign) else [st.target] if isinstance(st, ast.AnnAssign) else []
+        return [t.id for t in targets if isinstance(t, ast.Name)]
+
+    def _resolve(self, node, hops=6):
+        """Follow re-exports: `from .helpers import x` in a package's __init__."""
+        while hops and node[0] in self.names:
+            nxt = self.names[node[0]].get(node[1])
+            if not nxt or nxt == node or nxt[0] == "module":
+                break
+            node, hops = nxt, hops - 1
+        return node
+
+    def _refs(self, module, tree, local=frozenset()):
+        """(nodes, attribute names) that this code uses. `local` names are parameters or variables, not functions."""
+        names, out, attrs = self.names[module], set(), set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in names and n.id not in local and names[n.id][0] != "module":
+                out.add(self._resolve(names[n.id]))
+            elif isinstance(n, ast.Attribute):
+                target = names.get(n.value.id) if isinstance(n.value, ast.Name) and n.value.id not in local else None
+                if target and target[0] == "module":
+                    out.add(self._resolve((target[1], n.attr)))
+                else:
+                    attrs.add(n.attr)
+        return out, attrs
+
+    # -- definitions
+
+    def _read(self, module, path, tree):
+        for st in tree.body:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                self._function(module, path, st, (module, st.name), st.name)
+            elif isinstance(st, ast.ClassDef):
+                node = (module, st.name)
+                methods = [s for s in st.body if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef))]
+                self.classes[node] = {m.name for m in methods}
+                whole = self._refs(module, st)[0]                      # classes that any method of this class names
+                for m in methods:
+                    self._function(module, path, m, (module, f"{st.name}.{m.name}"), f"{st.name}.{m.name}", owner=node, near=whole)
+                self.refs[node] = {(module, f"{st.name}.__init__")} if "__init__" in self.classes[node] else set()
+            else:
+                for name in self._defined(st):
+                    self.pending.append(((module, name), *self._refs(module, st), None, frozenset()))
+                value = getattr(st, "value", None)                     # server.tool(...)(function) at the top level
+                for func, given in self._registrations(value):
+                    if func in self.names[module]:
+                        self.tools.setdefault(given or func, set()).add(self._resolve(self.names[module][func]))
+
+    def _function(self, module, path, fn, node, label, owner=None, near=frozenset()):
+        self.spans.setdefault(path, []).append((min([fn.lineno] + [d.lineno for d in fn.decorator_list]), fn.end_lineno, node, label))
+        self.pending.append((node, *self._refs(module, fn, self._locals(fn)), owner, near))
+        name = self._tool_name(fn)
+        if name:
+            self.tools.setdefault(name, set()).add(node)
+
+    @staticmethod
+    def _locals(fn):
+        a = fn.args
+        names = {x.arg for x in a.args + a.posonlyargs + a.kwonlyargs + [a.vararg, a.kwarg] if x}
+        inner = {n.name for n in ast.walk(fn) if n is not fn and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        return frozenset(names | inner | {n.id for n in ast.walk(fn) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)})
+
+    def _link(self, out, attrs, owner=None, near=frozenset()):
+        """Add the methods: `x.save()` counts for a class of the project that this code (or its class) names."""
+        links = set(out)
+        for cls in {n for n in set(out) | set(near) if n in self.classes} | ({owner} if owner else set()):
+            links |= {(cls[0], f"{cls[1]}.{a}") for a in attrs & self.classes[cls]}
+        return links
+
+    @staticmethod
+    def _tool_name(fn):
+        for d in fn.decorator_list:
+            call = d if isinstance(d, ast.Call) else None
+            target = call.func if call else d
+            if isinstance(target, ast.Attribute) and target.attr == "tool":
+                return ToolMap._given_name(call) or fn.name
+        return None
+
+    @staticmethod
+    def _given_name(call):
+        if call:
+            for value in [k.value for k in call.keywords if k.arg == "name"] + call.args[:1]:
+                if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    return value.value
+        return None
+
+    @staticmethod
+    def _registrations(tree):
+        """(function name, tool name or None) for each `x.tool(...)(function)`."""
+        for n in ast.walk(tree) if tree is not None else ():
+            if (isinstance(n, ast.Call) and isinstance(n.func, ast.Call) and isinstance(n.func.func, ast.Attribute) and n.func.func.attr == "tool"
+                    and n.args and isinstance(n.args[0], ast.Name)):
+                yield n.args[0].id, ToolMap._given_name(n.func)
+
+    # -- factories: def make_tools(app): ...; f.__name__ = f"list_{app}"; server.tool()(f)
+
+    def _factories(self, module, path, tree):
+        for fn in [s for s in tree.body if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+            given = dict(self._registrations(fn))
+            if not given:
+                continue
+            nested = [n for n in ast.walk(fn) if n is not fn and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in given]
+            params = [a.arg for a in fn.args.posonlyargs + fn.args.args]
+            strings = {t.id: s.value for s in ast.walk(fn) if isinstance(s, ast.Assign) for t in s.targets if isinstance(t, ast.Name)}
+            renamed = {t.value.id: s.value for s in ast.walk(fn) if isinstance(s, ast.Assign) for t in s.targets
+                       if isinstance(t, ast.Attribute) and t.attr == "__name__" and isinstance(t.value, ast.Name)}
+            for user, (_, other) in self.modules.items():
+                for call in [n for n in ast.walk(other) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                             and self._resolve(self.names[user].get(n.func.id, ("", ""))) == (module, fn.name)]:
+                    bound = dict(zip(params, call.args)) | {k.arg: k.value for k in call.keywords if k.arg}
+                    values = {k: v.value for k, v in bound.items() if isinstance(v, ast.Constant)}
+                    passed = set().union(*(self._link(*self._refs(user, v)) for v in bound.values())) if bound else set()
+                    for func, name in given.items():
+                        name = name or self._text(renamed.get(func), values, strings) or (func if func not in renamed else None)
+                        if not name:
+                            continue
+                        for n in (x for x in nested if x.name == func):
+                            node = (module, f"{fn.name}.{func}@{n.lineno}")
+                            self.refs[node] = self._link(*self._refs(module, n, self._locals(n) | set(params)))
+                            if not any(s[2] == node for s in self.spans.get(path, [])):
+                                self.spans.setdefault(path, []).append((n.lineno, n.end_lineno, node, func))
+                            self.tools.setdefault(name, set()).add(node)
+                        self.tools.setdefault(name, set()).update(passed)
+
+    @staticmethod
+    def _text(expr, values, strings, hops=4):
+        """The string that `expr` has when the factory is called with `values`, or None."""
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            return expr.value
+        if isinstance(expr, ast.Name) and hops:
+            return values.get(expr.id) or ToolMap._text(strings.get(expr.id), values, strings, hops - 1)
+        if isinstance(expr, ast.JoinedStr):
+            parts = [ToolMap._text(p.value if isinstance(p, ast.FormattedValue) else p, values, strings, hops) for p in expr.values]
+            return None if None in parts else "".join(parts)
+        return None
+
+
+# ------------------------------------------------------------------ one project
+
+def run(*cmd, **kw) -> str:
+    return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, text=True, timeout=600, **kw).stdout
+
+
+def scan(checkout: Path, exclude, coverage: Path) -> dict:
+    args = [a for name in exclude for a in ("--exclude", name)]
+    result = json.loads(run("node", SCANNER, "--format", "json", "--coverage", coverage, *args, checkout, cwd=ROOT))
+    prefix = checkout.name + "/"
+    for entry in result["findings"] + result["unmatched"]:
+        entry["file"] = entry["file"].split(prefix, 1)[-1]             # names start inside the project
+    for key in ("findings", "unmatched"):
+        result[key] = [f for f in result[key] if not TEST_FILE.search(f["file"])]
+    return result
+
+
+def counts(methods) -> dict:
+    return {"methods": len(methods), "request_types": sum("#" in m["method_id"] for m in methods), "call_sites": sum(len(m["sites"]) for m in methods),
+            **{ep: {s: sum(m[ep] == s for m in methods) for s in ("covered", "partial", "missing")} for ep in ("v1", "v1self")},
+            "policy": sum(m["policy"] for m in methods)}
+
+
+def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dict:
+    coverage = json.loads(coverage_file.read_text(encoding="utf-8"))
+    known = {m["method_id"]: m for m in coverage["methods"]}
+    result = scan(checkout, project.get("exclude", []), coverage_file)
+    skip = set(project.get("exclude", []))
+    files = [p.relative_to(checkout).as_posix() for p in sorted(checkout.rglob("*.py")) if p.is_file() and not p.is_symlink()]
+    tool_map = ToolMap(checkout, [p for p in files if not skip & set(p.split("/")) and not TEST_FILE.search(p)])
+
+    def site(f):
+        where = tool_map.at(f["file"], f["line"])
+        return {"file": f["file"], "line": f["line"], "call": f["call"], "confidence": f["confidence"], "why": f["why"],
+                "function": where["function"], "in_tool": where["direct"], "project_tools": where["tools"]}
+
+    by_id = {}
+    for f in result["findings"]:
+        if f["method_id"]:
+            by_id.setdefault(f["method_id"], []).append(site(f))
+    methods = []
+    for mid, sites in sorted(by_id.items()):
+        m = known[mid]
+        sites.sort(key=lambda s: (s["file"], s["line"], s["call"]))
+        methods.append({
+            "method_id": mid, "product": m["product"], "http_method": m["http_method"], "summary": m["summary"], "rest_doc": m["rest_doc"],
+            "v1": m["status_v1"], "v1self": m["status_v1self"], "google_tools": m["tools"], "note": m["note"], "note_v1self": m["note_v1self"],
+            "policy": POLICY in (m["note"] or "").lower(),
+            "confidence": min((s["confidence"] for s in sites), key=RANK.get),
+            "project_tools": sorted({t for s in sites for t in s["project_tools"]}), "sites": sites})
+    if not methods:
+        raise RuntimeError("the scan found no Workspace call; did the project move its code?")
+    sha, when = run("git", "-C", checkout, "log", "-1", "--format=%H %ct").split()
+    return {
+        "schema": 1,
+        "project": {k: project[k] for k in ("slug", "name", "repo")} | {"url": f"https://github.com/{project['repo']}", "not_in_map": project.get("not_in_map", [])},
+        "commit": sha, "commit_date": stamp(datetime.fromtimestamp(int(when), timezone.utc)), "checked_at": now,
+        "coverage_checked": coverage["live_fetched_at"], "excluded": project.get("exclude", []), "files_read": result["files"],
+        "project_tools_found": len(tool_map.tools), "counts": counts(methods), "methods": methods,
+        "ambiguous": [site(f) | {"candidates": f["candidates"]} for f in result["findings"] if not f["method_id"]],
+        "unmatched_urls": result["unmatched"],
+    }
+
+
+def stamp(t: datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write(path: Path, new: dict) -> bool:
+    """Write unless only the time of the check changed."""
+    if path.exists():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        if old | {"checked_at": None} == new | {"checked_at": None}:
+            return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return True
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--projects", type=Path, default=ROOT / "compare" / "projects.json")
+    ap.add_argument("--coverage", type=Path, default=ROOT / "data" / "coverage.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "compare")
+    ap.add_argument("--only", help="slug of one project")
+    ap.add_argument("--checkout", type=Path, help="use this checkout; needs --only when there are more projects")
+    args = ap.parse_args(argv)
+    projects = [p for p in json.loads(args.projects.read_text(encoding="utf-8"))["projects"] if args.only in (None, p["slug"])]
+    if not projects or (args.checkout and len(projects) > 1):
+        ap.error("name one project with --only")
+    done = 0
+    for p in projects:
+        try:
+            if not (re.fullmatch(r"[a-z0-9-]+", p["slug"]) and re.fullmatch(r"[\w.-]+/[\w.-]+", p["repo"])):
+                raise RuntimeError("slug or repo is not in the expected form")
+            with tempfile.TemporaryDirectory() as tmp:
+                checkout = args.checkout or Path(tmp) / "src"
+                if not args.checkout:
+                    run("git", "clone", "--quiet", "--depth", "1", f"https://github.com/{p['repo']}.git", checkout)
+                data = compare(p, checkout.resolve(), args.coverage.resolve(), stamp(datetime.now(timezone.utc)))
+            changed = write(args.out / f"{p['slug']}.json", data)
+        except (RuntimeError, KeyError, ValueError, OSError, subprocess.SubprocessError) as e:
+            # The page keeps the last good data and shows its dates.
+            print(f"::warning::compare {p['slug']}: {e} {getattr(e, 'stderr', '') or ''}".replace("\n", " "))
+            continue
+        done += 1
+        c = data["counts"]
+        print(f"{p['slug']} {data['commit'][:7]}: {c['methods']} methods; v1 {c['v1']}; v1self {c['v1self']}; {'written' if changed else 'no change'}")
+    return 0 if done else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
