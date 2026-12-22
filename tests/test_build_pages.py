@@ -134,12 +134,12 @@ def test_sitemap_lists_every_page_with_the_day_of_the_live_check(built):
     assert {u.find("s:lastmod", ns).text for u in urls} == {day}
 
 
-def test_scan_page_is_in_the_sitemap_only_when_it_exists(site):
+def test_scan_page_is_linked_and_in_the_sitemap_only_when_it_exists(site):
     shutil.rmtree(site.out / "scan", ignore_errors=True)
-    assert "scan/" not in site.build().paths
+    assert "scan/" not in site.build().paths and "Scan your code" not in site.html()
     (site.out / "scan").mkdir()
     (site.out / "scan" / "index.html").write_text("x")
-    assert "scan/" in site.build().paths
+    assert "scan/" in site.build().paths and site.html().count('<a href="scan/">Scan your code</a>') == 2
 
 
 class Links(HTMLParser):
@@ -169,8 +169,6 @@ def test_every_internal_link_resolves(built):
                 continue
             target = url.geturl().removeprefix(bp.BASE).split("#")[0].split("?")[0]
             file = built.out / target
-            if target == "scan/" and not file.exists():
-                continue                                  # built by another workstream
             if not (file / "index.html" if target.endswith("/") or not target else file).is_file():
                 broken.append((path, link))
             fragment = unquote(url.fragment)

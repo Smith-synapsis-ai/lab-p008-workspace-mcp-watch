@@ -22,7 +22,7 @@ a { color: var(--link); }
 code, pre { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 :not(pre) > code { overflow-wrap: anywhere; }
 pre { background: var(--soft); border: 1px solid var(--line); padding: .6rem .8rem; overflow-x: auto; border-radius: 6px; }
-h1 { font-size: 1.8rem; margin: 1.4rem 0 .3rem; }
+h1 { font-size: 1.8rem; margin: 1.4rem 0 .3rem; overflow-wrap: anywhere; }
 h2 { font-size: 1.25rem; margin: 2rem 0 .6rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
 h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
 .lead { font-size: 1.05rem; max-width: 60rem; margin: .2rem 0; }
@@ -60,6 +60,7 @@ tbody th { font-weight: 600; }
   .methods th:nth-child(1) { width: 33%; } .methods th:nth-child(2) { width: 10%; } .methods th:nth-child(3) { width: 10%; } .methods th:nth-child(4) { width: 17%; }
   .diff th:nth-child(1) { width: 16%; } .diff th:nth-child(2) { width: 54%; }
   .tools th, .tools td { overflow-wrap: anywhere; }
+  .inputs th:nth-child(1) { width: 24%; } .inputs th:nth-child(2) { width: 10%; } .inputs th:nth-child(3) { width: 33%; }
   .answers th, .answers td, .methods th, .methods td, .diff td { overflow-wrap: anywhere; }
 }
 .summary td, .summary th { white-space: nowrap; }
@@ -78,12 +79,12 @@ tr.hit th, tr.hit td { background: var(--callout); }
 nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .8rem 0; }
 .warn { background: var(--partial-bg); color: var(--partial-fg); padding: .5rem .8rem; border-radius: 6px; }
 blockquote { margin: .6rem 0; padding: 0 1rem; border-left: 4px solid var(--line); }
-section > p, section li, header p { max-width: 60rem; }
+section > p, section li, header p, main > p, main > ol { max-width: 60rem; }
 button { font: inherit; color: var(--fg); background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; cursor: pointer; }
 .empty { padding: 1rem; background: var(--soft); border-radius: 6px; }
 .facts li { margin: .3rem 0; }
 .links { columns: 22rem 2; column-gap: 2rem; padding-left: 1.2rem; }
-.links li { margin: .25rem 0; break-inside: avoid; }
+.links li { margin: 0; padding: .15rem 0; break-inside: avoid; }
 footer { margin-top: 3rem; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
 [hidden] { display: none !important; }
 

@@ -405,15 +405,19 @@ def lead_32021(f):
 
 
 def more_32021(f):
-    return [f"Google documents the error as `MissingRequiredClientCapability`: \"If a client calls a tool in a way that requires user approval on either endpoint without declaring form "
+    return ["The full message is: \"Action could not be completed. This action requires user confirmation, which this client does not support. Use a client that supports form elicitation to perform this action.\"",
+            f"Google documents it as `MissingRequiredClientCapability`: \"If a client calls a tool in a way that requires user approval on either endpoint without declaring form "
             f"elicitation support, the server blocks the call\" ([approvals page]({ELICIT}), {QUOTED}).",
-            "What to do, in this order. (1) If you use a ready-made app, look for an update: the app has to support MCP form elicitation. (2) If a gateway or proxy sits between your app and "
-            "Google, check that it passes the elicitation capability on; several projects found the fault there. (3) If you write the client, declare `elicitation` with `form` in the "
-            "capabilities you send with each call (`io.modelcontextprotocol/clientCapabilities` in `params._meta`), show the form, then send the call again with the user's choice. (4) If no person is there to approve, use `/mcp/v1self` and "
-            "only calls that need no approval, or ask the Workspace administrator to allow the category.",
+            "What to do, in this order:",
+            ["If you use a ready-made app, look for an update: the app has to support MCP form elicitation.",
+             "If a gateway or proxy sits between your app and Google, check that it passes the elicitation capability on; several projects found the fault there.",
+             "If you write the client, declare `elicitation` with `form` in the "
+            "capabilities you send with each call (`io.modelcontextprotocol/clientCapabilities` in `params._meta`), show the form, then send the call again with the user's choice.",
+             "If no person is there to approve, use `/mcp/v1self` and "
+            "only calls that need no approval, or ask the Workspace administrator to allow the category."],
             "Calls that need approval by default, from the same page: messages and invitations to other people, sharing, edits to shared files, and every move to the trash. "
             "Creating a draft or editing your own unshared file needs none. In a Workspace account, reading items from outside the organization needs approval too.",
-            "The tools below are listed on one endpoint only. Google says `/mcp/v1self` \"omits tools that always require approval under default policy, and exposes only tools that are useful without form elicitation\"."]
+            "The tools below are listed on one endpoint only. Google's words on `/mcp/v1self`: \"Omits tools that always require approval under default policy, and exposes only tools that are useful without form elicitation\"."]
 
 
 def lead_dpp(f):
@@ -754,7 +758,7 @@ def product_page(f, p, questions) -> str:
     mine = [q for q in questions if p in q["products"] or q.get("all")]
     body.append("<h2>Common questions</h2><ul class=\"links\">" + "".join(f'<li><a href="../../q/{q["slug"]}/">{esc(q["q"])}</a></li>' for q in mine) + "</ul>")
     if n["v1"] or n["v1self"]:
-        body.append(f"<h2>The {esc(short)} tools, with their inputs</h2>" + table("tools", ["Tool", "Endpoints", "Inputs", "REST methods it covers"], tool_rows(f, p)))
+        body.append(f"<h2>The {esc(short)} tools, with their inputs</h2>" + table("tools inputs", ["Tool", "Endpoints", "Inputs", "REST methods it covers"], tool_rows(f, p)))
     if total:
         body.append(f"<h2>Every {esc(api)} method</h2><p>Covered: a tool does the same operation for the common case. Partial: a tool does part of it, or Google asks for an approval that "
                     "<code>v1self</code> apps cannot show. Missing: no tool does it. These are counts of methods, not of how much people use them. "
@@ -818,7 +822,7 @@ def question_page(f, q, questions) -> str:
         body.append(f'<p class="warn">{prose(failed)}</p>')
     if "parts" in q:
         body.append("<h2>The evidence</h2>" + table("answers", ["Action", "v1", "v1self", "Tool", "Detail"], question_rows(f, q)))
-    paragraphs = "".join(f"<p>{prose(x)}</p>" for x in q["more"](f))
+    paragraphs = "".join("<ol>" + "".join(f"<li>{prose(i)}</li>" for i in x) + "</ol>" if isinstance(x, list) else f"<p>{prose(x)}</p>" for x in q["more"](f))
     if "parts" not in q:
         body.append((f"<h2>Details</h2>{paragraphs}" if q["slug"] != "google-workspace-mcp-server-tools-list" else "") + f"<h2>{esc(q['table_h'])}</h2>" + q["table"](f))
         if q["slug"] == "google-workspace-mcp-server-tools-list":
@@ -869,7 +873,10 @@ def home_summary(f) -> str:
     return table("summary", ["Product", "Tools on v1", "Tools on v1self", "REST methods", "Coverage on v1", "Coverage on v1self"], rows)
 
 
-def home(f, text: str, questions) -> str:
+def home(f, text: str, questions, scan: bool) -> str:
+    # The scanner is a separate page; link to it only when it is part of this site.
+    text = fill(text, "scannav", '<a href="scan/">Scan your code</a> ' if scan else "")
+    text = fill(text, "scan", ' Have code that calls the REST APIs? <a href="scan/">Scan your code</a> to see which of its calls have a tool.' if scan else "")
     text = fill(text, "jsonld", "\n" + jsonld(main_dataset(f)) + "\n")
     text = fill(text, "checked", f'<time datetime="{esc(f.fetched)}">{day(f.fetched)}</time>')
     text = fill(text, "summary", home_summary(f))
@@ -887,8 +894,9 @@ def build(data: Path, out: Path) -> list[str]:
     f = Facts(data)
     pages = {f"products/{p}/": product_page(f, p, QUESTIONS) for p in f.products}
     pages.update({f"q/{q['slug']}/": question_page(f, q, QUESTIONS) for q in QUESTIONS})
-    index = home(f, (out / "index.html").read_text(encoding="utf-8"), QUESTIONS)
-    paths = [""] + list(pages) + (["scan/"] if (out / "scan" / "index.html").exists() else [])
+    scan = (out / "scan" / "index.html").exists()
+    index = home(f, (out / "index.html").read_text(encoding="utf-8"), QUESTIONS, scan)
+    paths = [""] + list(pages) + (["scan/"] if scan else [])
     for path, text in pages.items():
         (out / path).mkdir(parents=True, exist_ok=True)
         (out / path / "index.html").write_text(text, encoding="utf-8")
