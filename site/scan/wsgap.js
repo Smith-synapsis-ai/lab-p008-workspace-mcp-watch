@@ -599,37 +599,94 @@ function baseUses(lx, name, after) {
 
 // ---------- batchUpdate request types ----------
 
+// Is the name at `pos`, which a colon follows, the key of an object? A tool, a variable or a type can
+// have the name of a request type too: case "addSheet": · const deleteRange: Range = … ·
+// interface R { insertText: Text } · if name == "insertText": · copy ? "deleteText" : "insertText"
+function keyTest(lx, close) {
+  const { code, lang } = lx;
+  const before = (i) => { // the code before `i`, over a long comment too
+    let end = i; while (end > 0 && /\s/.test(code[end - 1])) end--;
+    return code.slice(Math.max(0, end - 300), end) + (end < i ? " " : "");
+  };
+  let opener = null; // for each position, the bracket it is in
+  const around = (pos) => {
+    if (!opener) {
+      opener = new Int32Array(code.length + 1);
+      const stack = [], pair = { ")": "(", "]": "[", "}": "{" };
+      for (let i = 0; i < code.length; i++) {
+        const c = code[i];
+        if (pair[c]) { const at = stack.findLastIndex((o) => code[o] === pair[c]); if (at >= 0) stack.length = at; }
+        opener[i] = stack.length ? stack[stack.length - 1] : -1;
+        if (c === "(" || c === "[" || c === "{") stack.push(i);
+      }
+    }
+    return opener[pos];
+  };
+  // `{` of a type: nothing in it is a value
+  const inType = (open) => {
+    for (let o = open, first = true; o >= 0; o = around(o), first = false) {
+      if (code[o] !== "{") continue;
+      const head = before(o);
+      if (/\binterface\s+[\w$][^;{}()=]*$/.test(head) || /\btype\s+[\w$]+\s*(?:<[^{}=]*>)?\s*=[^;{}()]*$/.test(head) || (first && /\bclass\b[^;{}()]*$/.test(head))
+        || /\b(?:const|let|var)\s+[\w$]+\s*:[^=;{}()]*$/.test(head)
+        || (around(o) >= 0 && code[around(o)] === "(" && /[(,]\s*[\w$]+\??\s*:\s*$/.test(head))) return true;
+    }
+    return false;
+  };
+  // const insertText: Text = …; requests: [{ insertText }]. The declaration stands for the request.
+  const shorthand = (name) => {
+    for (const m of code.matchAll(new RegExp(`[{,]\\s*(${name})\\s*(?=[,}])`, "g"))) {
+      const open = around(m.index + m[0].length - 1);
+      if (open < 0 || code[open] !== "{" || !close.has(open)) continue;
+      const taken = /\b(?:import|export)\s*(?:type\s*)?$/.test(before(open)) || /^\}\s*(?:from\b|=(?!=)|\)\s*=>)/.test(code.slice(close.get(open), close.get(open) + 80));
+      if (!taken) return true;
+    }
+    return false;
+  };
+  return (name, pos) => {
+    const head = before(pos), last = /(\S)\s*$/.exec(head)?.[1] ?? "";
+    if (/\bcase\s+(?:["'][^"'\n]*["']\s*,\s*)*$/.test(head) || last === "?") return false;
+    if (lang === "js" || lang === "any") {
+      if (/\b(?:const|let|var)\s+$/.test(head)) return shorthand(name);
+      if (last === "{" || last === ",") { const open = around(pos); if (open >= 0 && code[open] === "{" && inType(open)) return false; }
+    }
+    if (lang !== "js" && lang !== "py") return true; // named arguments, or a snippet without its brackets
+    return last === "{" || (last === "," && code[around(pos)] === "{");
+  };
+}
+
 function requestTypes(lx, ctx, calls) {
-  const { index, hints, projectHints, pathProduct } = ctx, found = [];
+  const { index, hints, projectHints, pathProduct } = ctx, found = [], other = [], isKey = keyTest(lx, ctx.close);
   const inFile = new Set(calls.flatMap((c) => c.methods).filter((m) => /batchUpdate$/.test(m.method_id)).map((m) => m.product));
   const tests = [
     [(m) => inFile.has(m.product), "high", "a batchUpdate call in the same file"],
     [(m) => hints.has(m.product), "medium", "the file uses this API"],
     [(m) => projectHints.has(m.product), "low", "another file in this project uses this API"],
   ];
-  const consider = (name, pos, shown, strong) => {
+  const consider = (name, pos, shown, strong, key = true) => {
     for (const [test, level, reason] of tests) {
       let methods = index.requests.get(name.toLowerCase()).methods.filter(test), why = reason;
       if (!methods.length) continue;
       const byPath = methods.length > 1 ? methods.filter((m) => m.product === pathProduct) : [];
       if (byPath.length) { methods = byPath; why += ", and the file's path names it"; }
+      if (!key) { other.push({ pos, name: shown }); return; }
       const confidence = level === "high" && (!strong || methods.length > 1 || byPath.length) ? "medium" : level;
       found.push({ via: "request", pos, start: pos, call: shown, methods, confidence, why });
       return;
     }
   };
   const names = [...index.requests.values()].map((r) => r.name);
-  if (!names.length) return found;
+  if (!names.length) return { found, other };
   const keys = names.join("|"), cap = names.map((n) => n[0].toUpperCase() + n.slice(1)).join("|");
   // {"addSheet": {…}}: the quoted word must be a whole string, not part of a sentence
   const ends = new Map(lx.strings.map(([a, b]) => [a, b]));
-  for (const m of lx.text.matchAll(new RegExp(`(["'])(${keys})\\1\\s*(?::|=>)\\s*(\\S)`, "g"))) {
-    if (ends.get(m.index + 1) === m.index + 1 + m[2].length) consider(m[2], m.index, m[2], /[{\[]/.test(m[3]));
+  for (const m of lx.text.matchAll(new RegExp(`(["'])(${keys})\\1\\s*(:|=>)\\s*(\\S)`, "g"))) {
+    if (ends.get(m.index + 1) === m.index + 1 + m[2].length) consider(m[2], m.index, m[2], /[{\[]/.test(m[4]), m[3] === "=>" || isKey(m[2], m.index));
   }
-  for (const m of lx.code.matchAll(new RegExp(`(?<![\\w$.])(${keys})\\s*:\\s*(\\S)`, "g"))) consider(m[1], m.index, m[1], m[2] === "{");
+  for (const m of lx.code.matchAll(new RegExp(`(?<![\\w$.])(${keys})\\s*:\\s*(\\S)`, "g"))) consider(m[1], m.index, m[1], m[2] === "{", isKey(m[1], m.index));
   for (const m of lx.code.matchAll(new RegExp(`(?<![\\w$.])(${cap})\\s*(?::\\s*&|=\\s*new\\b)`, "g"))) consider(m[1], m.index, m[1], true); // Go, C#
   for (const m of lx.code.matchAll(new RegExp(`\\.set(${cap})\\s*\\(`, "g"))) consider(m[1], m.index + 1, "set" + m[1], true); // Java
-  return found;
+  return { found, other };
 }
 
 // ---------- public API ----------
@@ -643,7 +700,8 @@ export function scanSource(source, name, index, options = {}) {
   const ctx = { index, close: matchParens(lx.code), hints: productHints(lx.text), google: usesGoogleClient(lx.text),
     projectHints: options.projectHints || new Set(), pathProduct: productFromName(name || ""), bindings: collectBindings(lx) };
   const urls = urlCalls(lx, ctx), all = [...clientCalls(lx, ctx), ...urls.found];
-  all.push(...requestTypes(lx, ctx, all));
+  const requests = requestTypes(lx, ctx, all);
+  all.push(...requests.found);
   const starts = [0]; for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) starts.push(i + 1);
   const lineOf = (pos) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo + 1; };
   const seen = new Set(), findings = [];
@@ -653,6 +711,8 @@ export function scanSource(source, name, index, options = {}) {
     seen.add(key);
   }
   return { file, language: lx.lang, findings,
+    // names of a request type that are something else here: a tool, a variable, a type
+    not_requests: requests.other.sort((a, b) => a.pos - b.pos).map((o) => ({ file, line: lineOf(o.pos), name: o.name })),
     unmatched: urls.unmatched.map((u) => ({ file, line: lineOf(u.pos), url: u.url.replace(/[?#].*$/, "").replace(/\u0001/g, "{…}") })) };
 }
 
@@ -668,13 +728,13 @@ function toFinding(f, file, line) {
 
 /** Scan many files: [{name, text}]. Products seen in one file help to judge the others. */
 export function scanFiles(files, coverage) {
-  const index = coverage.byId ? coverage : buildIndex(coverage), projectHints = new Set(), findings = [], unmatched = [];
+  const index = coverage.byId ? coverage : buildIndex(coverage), projectHints = new Set(), findings = [], unmatched = [], not_requests = [];
   for (const f of files) for (const p of productHints(f.text)) projectHints.add(p);
   for (const f of files) {
     const r = scanSource(f.text, f.name, index, { projectHints });
-    findings.push(...r.findings); unmatched.push(...r.unmatched);
+    findings.push(...r.findings); unmatched.push(...r.unmatched); not_requests.push(...r.not_requests);
   }
-  return { checked: index.checked, files: files.length, summary: summarize(findings), findings, unmatched };
+  return { checked: index.checked, files: files.length, summary: summarize(findings), findings, unmatched, not_requests };
 }
 
 export function summarize(findings) {
