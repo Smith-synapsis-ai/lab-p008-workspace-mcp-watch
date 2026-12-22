@@ -60,7 +60,7 @@ python3 -m http.server -d _site
 Which Workspace REST calls does your own code make, and which MCP tool replaces each one? Paste the code on [the scanner page](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/scan/), where it stays in your browser, or scan a folder (Node.js 18 or later, and git):
 
 ```
-npx -y github:Smith-synapsis-ai/lab-p008-workspace-mcp-watch path/to/project
+npx -y --allow-git=root github:Smith-synapsis-ai/lab-p008-workspace-mcp-watch path/to/project
 ```
 
 It reads files on your computer only. Example output on 22 December 2026:
