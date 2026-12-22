@@ -190,6 +190,24 @@ function matchParens(code) {
   return close;
 }
 
+// A function: position -> the bracket it is in, or -1. It reads the file when it is first asked.
+function brackets(code) {
+  let opener = null;
+  return (pos) => {
+    if (!opener) {
+      opener = new Int32Array(code.length + 1);
+      const stack = [], pair = { ")": "(", "]": "[", "}": "{" };
+      for (let i = 0; i < code.length; i++) {
+        const c = code[i];
+        if (pair[c]) { const at = stack.findLastIndex((o) => code[o] === pair[c]); if (at >= 0) stack.length = at; }
+        opener[i] = stack.length ? stack[stack.length - 1] : -1;
+        if (c === "(" || c === "[" || c === "{") stack.push(i);
+      }
+    }
+    return opener[pos];
+  };
+}
+
 // ---------- what the file says about which API it uses ----------
 
 const words = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -539,18 +557,43 @@ function verbOfOptions(lx, close, name, pos) {
   return /\bmethod\b|\.\.\./.test(body) || new RegExp(`${name.replace(/\$/g, "\\$")}\\.method`).test(lx.code) ? null : "GET";
 }
 
+const NEAR_BASE = { level: "low", why: "a path next to a Workspace base URL" };
+
+// api.call(this, "POST", "/gmail/v1/users/me/messages/send"): a helper in another file adds the host.
+// this.request("GET", "threads"), where the same file builds `${host}/gmail/v1/users/me/${path}`.
+const API_PATH = /^\/?(?:(gmail)\/v1|(drive)\/v[23]|(calendar)\/v3|(tasks)\/v1|v4\/(spreadsheets))(?=[/:?\u0001]|$)/;
+const V1_PATH = /^\/?v1\/(documents|presentations|people|contactGroups|otherContacts|forms|spaces|notes)(?=[/:?\u0001]|$)/;
+const V1_PRODUCT = { documents: "docs", presentations: "slides", people: "people", contactGroups: "people", otherContacts: "people", forms: "forms", spaces: "chat", notes: "keep" };
+
+function verbAndPath(lx, ctx, report) {
+  const { text, code, strings } = lx, starts = new Set(strings.map(([a]) => a));
+  const base = /\/(gmail\/v1\/users\/(?:me|\$\{[^}`]*\})|drive\/v3|calendar\/v3|tasks\/v1|v4\/spreadsheets)\/?\$?\{[^}`"']*\}["'`]/.exec(text);
+  for (const m of text.matchAll(/(["'`])(GET|POST|PUT|PATCH|DELETE)\1\s*,\s*(?:[A-Za-z_$][\w$.]*)?(["'`])/g)) {
+    const at = m.index + m[0].length;
+    if (!starts.has(m.index + 1) || !starts.has(at) || code[ctx.around(m.index)] !== "(") continue; // the arguments of a call
+    const { url } = readUrl(lx, at);
+    if (/^[a-z]+:/i.test(url)) continue;
+    const own = API_PATH.exec(url), v1 = V1_PATH.exec(url);
+    if (own) report(at, m[2], url, asProduct(own.slice(1).find(Boolean)) || "sheets", "medium", true);
+    else if (v1) { // many servers have a /v1/documents of their own
+      const product = V1_PRODUCT[v1[1]], here = ctx.hints.has(product) || ctx.pathProduct === product;
+      if (here || ctx.projectHints.has(product)) report(at, m[2], url, product, here ? "medium" : "low", false);
+    } else if (base) report(at, m[2], base[1].replace(/\$?\{.*/, HOLE) + "/" + url.replace(/^\//, ""), asProduct(base[1].split("/")[0]) || "sheets", "medium", false);
+  }
+}
+
 function urlCalls(lx, ctx) {
   const { index, close } = ctx, { text } = lx, found = [], unmatched = [], bases = [];
-  const report = (pos, product, path, guess) => {
+  const report = (pos, product, path, guess, given) => {
     const r = matchPath(path, product, index);
     if (!r || r.base) return "skip";
-    const verb = verbNear(lx, close, pos), wanted = r.v2 && verb === "PUT" ? "PATCH" : verb;
+    const verb = given || verbNear(lx, close, pos), wanted = r.v2 && verb === "PUT" ? "PATCH" : verb;
     const methods = verb ? r.methods.filter((m) => m.http_method === wanted) : r.methods;
     if (!methods.length) return "none";
     const shown = path.replace(/[?#].*$/, "").replace(/\u0001/g, "{…}");
     found.push({ via: "url", pos, start: pos, call: (verb ? verb + " " : "") + shown, methods, v2: r.v2,
-      confidence: guess ? "low" : verb && !r.v2 ? "high" : "medium",
-      why: guess ? "a path next to a Workspace base URL" : verb ? "REST URL and HTTP verb" : "REST URL; the HTTP verb was not visible" });
+      confidence: guess ? guess.level : verb && !r.v2 ? "high" : "medium",
+      why: guess ? guess.why : verb ? "REST URL and HTTP verb" : "REST URL; the HTTP verb was not visible" });
     return "ok";
   };
   const join = (path, rest) => path.replace(/\/$/, "") + rest;
@@ -569,12 +612,16 @@ function urlCalls(lx, ctx) {
     }
     if (report(m.index, product, path) === "none") unmatched.push({ pos: m.index, url: m[1] + ".googleapis.com" + path });
   }
+  verbAndPath(lx, ctx, (at, verb, path, product, level, sure) => {
+    const answer = report(at, product, path, { level, why: "an HTTP verb and the path of an API method, without the host" }, verb);
+    if (answer === "none" && sure) unmatched.push({ pos: at, url: path });
+  });
   // request("/messages/send") next to BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
   for (const [a, , q] of bases.length ? lx.strings : []) {
     if (text[a] !== "/" || text[a - 1] !== q || !/[(,]\s*[frFR$@]*$/.test(text.slice(Math.max(0, a - 12), a - 1))) continue;
     if (/(?:app|router|server)\.\w+\(\s*["'`]$/.test(text.slice(Math.max(0, a - 40), a))) continue; // the app's own route
     const { url } = readUrl(lx, a);
-    for (const { product, path } of bases) if (report(a, product, join(path, url), true) === "ok") break;
+    for (const { product, path } of bases) if (report(a, product, join(path, url), NEAR_BASE) === "ok") break;
   }
   return { found, unmatched };
 }
@@ -602,25 +649,11 @@ function baseUses(lx, name, after) {
 // Is the name at `pos`, which a colon follows, the key of an object? A tool, a variable or a type can
 // have the name of a request type too: case "addSheet": · const deleteRange: Range = … ·
 // interface R { insertText: Text } · if name == "insertText": · copy ? "deleteText" : "insertText"
-function keyTest(lx, close) {
+function keyTest(lx, close, around) {
   const { code, lang } = lx;
   const before = (i) => { // the code before `i`, over a long comment too
     let end = i; while (end > 0 && /\s/.test(code[end - 1])) end--;
     return code.slice(Math.max(0, end - 300), end) + (end < i ? " " : "");
-  };
-  let opener = null; // for each position, the bracket it is in
-  const around = (pos) => {
-    if (!opener) {
-      opener = new Int32Array(code.length + 1);
-      const stack = [], pair = { ")": "(", "]": "[", "}": "{" };
-      for (let i = 0; i < code.length; i++) {
-        const c = code[i];
-        if (pair[c]) { const at = stack.findLastIndex((o) => code[o] === pair[c]); if (at >= 0) stack.length = at; }
-        opener[i] = stack.length ? stack[stack.length - 1] : -1;
-        if (c === "(" || c === "[" || c === "{") stack.push(i);
-      }
-    }
-    return opener[pos];
   };
   // `{` of a type: nothing in it is a value
   const inType = (open) => {
@@ -656,7 +689,7 @@ function keyTest(lx, close) {
 }
 
 function requestTypes(lx, ctx, calls) {
-  const { index, hints, projectHints, pathProduct } = ctx, found = [], other = [], isKey = keyTest(lx, ctx.close);
+  const { index, hints, projectHints, pathProduct } = ctx, found = [], other = [], isKey = keyTest(lx, ctx.close, ctx.around);
   const inFile = new Set(calls.flatMap((c) => c.methods).filter((m) => /batchUpdate$/.test(m.method_id)).map((m) => m.product));
   const tests = [
     [(m) => inFile.has(m.product), "high", "a batchUpdate call in the same file"],
@@ -697,7 +730,7 @@ function requestTypes(lx, ctx, calls) {
  */
 export function scanSource(source, name, index, options = {}) {
   const src = String(source).replace(/\r\n?/g, "\n"), file = name || "pasted code", lx = lex(src, languageOf(name, src));
-  const ctx = { index, close: matchParens(lx.code), hints: productHints(lx.text), google: usesGoogleClient(lx.text),
+  const ctx = { index, close: matchParens(lx.code), around: brackets(lx.code), hints: productHints(lx.text), google: usesGoogleClient(lx.text),
     projectHints: options.projectHints || new Set(), pathProduct: productFromName(name || ""), bindings: collectBindings(lx) };
   const urls = urlCalls(lx, ctx), all = [...clientCalls(lx, ctx), ...urls.found];
   const requests = requestTypes(lx, ctx, all);
