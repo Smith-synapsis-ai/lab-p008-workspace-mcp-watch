@@ -400,9 +400,10 @@ function decide(entries, key, bound, seg, ctx, calledStyle) {
     }
     if (!rec.byName) return null; // another product's client, so not this call
   }
-  const hinted = entries.filter((e) => hints.has(e.m.product));
+  const parts = key.split("."), hinted = entries.filter((e) => hints.has(e.m.product));
+  // users.messages.send exists in one API only; with called resources, as in users().messages(), that settles it.
+  if (parts.length >= 3 && entries.length === 1 && calledStyle) return pack(entries, "high", "only this API has the method");
   if (hinted.length) return pack(hinted, "medium", "the file uses this API");
-  const parts = key.split(".");
   if (parts.length >= 3 || DISTINCT.has(parts[0]) || key === "users.getprofile") return pack(entries, "medium", "the method name is distinctive");
   const inProject = entries.filter((e) => projectHints.has(e.m.product));
   const byPath = inProject.filter((e) => e.m.product === pathProduct);

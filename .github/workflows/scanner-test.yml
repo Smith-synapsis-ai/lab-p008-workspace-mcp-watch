@@ -30,5 +30,6 @@ jobs:
         run: |
           file=$(npm pack --silent)
           mkdir "$RUNNER_TEMP/clean" && cd "$RUNNER_TEMP/clean"
-          npx -y "$GITHUB_WORKSPACE/$file" "$GITHUB_WORKSPACE/scanner/test/fixtures" | tee out.txt
+          npx -y --package="file:$GITHUB_WORKSPACE/$file" workspace-mcp-gap "$GITHUB_WORKSPACE/scanner/test/fixtures" > out.txt
+          cat out.txt
           grep -q "gmail.users.messages.send" out.txt

@@ -60,6 +60,9 @@ async function* walk(target, exclude) {
   }
 }
 
+// Outside the current folder, names start at the scanned folder: the folders above it say nothing about the code.
+const outside = (file) => /^\.\.|^[A-Za-z]:|^\//.test(path.relative(process.cwd(), file));
+
 async function readCoverage(from) {
   try {
     if (!/^https?:\/\//.test(from)) return JSON.parse(await readFile(from, "utf8"));
@@ -100,7 +103,7 @@ async function main() {
       const real = path.resolve(file);
       if (seen.has(real)) continue;
       seen.add(real);
-      const name = path.relative(process.cwd(), real).startsWith("..") ? file : path.relative(process.cwd(), real);
+      const name = outside(real) ? path.join(path.basename(path.resolve(target)), path.relative(target, file)) : path.relative(process.cwd(), real);
       if ((await stat(file)).size > MAX) { skipped.push(name); continue; }
       const text = await readFile(file, "utf8");
       if (!text.includes("\0")) files.push({ name, text });

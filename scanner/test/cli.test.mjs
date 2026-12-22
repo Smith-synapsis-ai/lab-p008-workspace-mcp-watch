@@ -27,6 +27,11 @@ test("walks a folder and skips what it should", () => {
   assert.deepEqual(out.skipped_over_1mb, [path.join("app", "big.js")]);
 });
 
+test("folders above the scanned one stay out of the names", () => {
+  const r = spawnSync(process.execPath, [CLI, path.join(dir, "app"), "--format", "json"], { encoding: "utf8", cwd: path.dirname(CLI) });
+  assert.equal(JSON.parse(r.stdout).findings[0].file, path.join("app", "send.js"));
+});
+
 test("table and Markdown", () => {
   assert.match(run("app").stdout, /send\.js:1 +gmail\.users\.messages\.send/);
   assert.match(run("app", "--format=markdown").stdout, /^\| app\/send\.js:1 \|/m);
