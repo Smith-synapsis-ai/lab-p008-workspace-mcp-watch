@@ -265,7 +265,7 @@ docs.documents.batchUpdate:
   status: partial
   tools:
     - {tool: update_doc, endpoints: [v1, v1self]}
-  note: "Sets background, margins, page size and header/footer margins. The description's field list leaves out page orientation (`flipPageOrientation`), pageless mode (`documentFormat`), `pageNumberStart` and the first-page/even-page header and footer switches. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Sets background, margins, page size and header/footer margins. The description's field list leaves out page orientation (`flipPageOrientation`), pageless mode (`documentFormat`), `pageNumberStart` and the first-page/even-page header and footer switches. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_doc description lists `updateDocumentStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "docs.documents.batchUpdate#updateDocumentTabProperties":
   status: covered
@@ -302,7 +302,7 @@ docs.documents.batchUpdate:
   status: partial
   tools:
     - {tool: update_doc, endpoints: [v1, v1self]}
-  note: "Sets columns, margins, direction and section type. The description's field list leaves out `flipPageOrientation`, `pageNumberStart` and `useFirstPageHeaderFooter`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Sets columns, margins, direction and section type. The description's field list leaves out `flipPageOrientation`, `pageNumberStart` and `useFirstPageHeaderFooter`. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_doc description lists `updateSectionStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "docs.documents.batchUpdate#updateTableCellStyle":
   status: covered

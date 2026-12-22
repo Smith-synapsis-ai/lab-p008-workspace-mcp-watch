@@ -21,7 +21,7 @@ sheets.spreadsheets.batchUpdate:
   tools:
     - {tool: update_spreadsheet, endpoints: [v1, v1self]}
   group: charts
-  note: "Adds column, bar, line, combo and scatter charts through `basicChart`, the only chart family the description documents. Pie, histogram, waterfall, treemap, scorecard, bubble, candlestick and org charts are not documented; the description names \"PIE\" as a `basicChart` type, but in REST pie charts use a separate `pieChart` object. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Adds column, bar, line, combo and scatter charts through `basicChart`, the only chart family the description documents. Pie, histogram, waterfall, treemap, scorecard, bubble, candlestick and org charts are not documented; the description names \"PIE\" as a `basicChart` type, but in REST pie charts use a separate `pieChart` object. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_spreadsheet description lists `addChart` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "sheets.spreadsheets.batchUpdate#addCommentReply":
   status: covered
@@ -130,7 +130,7 @@ sheets.spreadsheets.batchUpdate:
   tools:
     - {tool: update_spreadsheet, endpoints: [v1, v1self]}
   group: developer-metadata
-  note: "Adds metadata to a sheet or to the whole spreadsheet. For a single row or column, REST needs `location.dimensionRange`, which the description does not show. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Adds metadata to a sheet or to the whole spreadsheet. For a single row or column, REST needs `location.dimensionRange`, which the description does not show. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_spreadsheet description lists `createDeveloperMetadata` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "sheets.spreadsheets.batchUpdate#cutPaste":
   status: covered
@@ -391,7 +391,7 @@ sheets.spreadsheets.batchUpdate:
   status: partial
   tools:
     - {tool: update_spreadsheet, endpoints: [v1, v1self]}
-  note: "Moves and resizes a chart or image on the grid (`overlayPosition`). Moving it to its own sheet (`newSheet` in REST) is not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Moves and resizes a chart or image on the grid (`overlayPosition`). Moving it to its own sheet (`newSheet` in REST) is not in the description. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateEmbeddedObjectPosition` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "sheets.spreadsheets.batchUpdate#updateFilterView":
   status: covered
@@ -427,7 +427,7 @@ sheets.spreadsheets.batchUpdate:
   status: partial
   tools:
     - {tool: update_spreadsheet, endpoints: [v1, v1self]}
-  note: "Changes title, locale and time zone. The description's field list leaves out `autoRecalc`, `iterativeCalculationSettings`, `spreadsheetTheme` and `importFunctionsExternalUrlAccessAllowed`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Changes title, locale and time zone. The description's field list leaves out `autoRecalc`, `iterativeCalculationSettings`, `spreadsheetTheme` and `importFunctionsExternalUrlAccessAllowed`. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateSpreadsheetProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "sheets.spreadsheets.batchUpdate#updateTable":
   status: covered

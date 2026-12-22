@@ -16,7 +16,7 @@ slides.presentations.batchUpdate:
   tools:
     - {tool: update_presentation, endpoints: [v1, v1self]}
   group: comments
-  note: "Adds a reply. Resolving or reopening the thread (`post.commentAction`) and assigning it (`post.assigneeEmail`) are not in the description, although the Docs and Sheets tools do document them. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Adds a reply. Resolving or reopening the thread (`post.commentAction`) and assigning it (`post.assigneeEmail`) are not in the description, although the Docs and Sheets tools do document them. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_presentation description lists `addCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "slides.presentations.batchUpdate#createImage":
   status: covered
@@ -116,7 +116,7 @@ slides.presentations.batchUpdate:
   tools:
     - {tool: update_presentation, endpoints: [v1, v1self]}
   group: comments
-  note: "Comments on a page, an element or text in a shape. Commenting on table cells (`tableAnchor`, `tableCellTextAnchor`) and assigning the comment (`assigneeEmailAddress`) are not in the description, and it calls the shape field `shapeId` where REST calls it `objectId`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Comments on a page, an element or text in a shape. Commenting on table cells (`tableAnchor`, `tableCellTextAnchor`) and assigning the comment (`assigneeEmailAddress`) are not in the description, and it calls the shape field `shapeId` where REST calls it `objectId`. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_presentation description lists `insertComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "slides.presentations.batchUpdate#insertTableColumns":
   status: covered
@@ -206,7 +206,7 @@ slides.presentations.batchUpdate:
   status: partial
   tools:
     - {tool: update_presentation, endpoints: [v1, v1self]}
-  note: "Sets colour, weight, dash style, arrows and link. Attaching a connector to shapes (`startConnection`, `endConnection`) is not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Sets colour, weight, dash style, arrows and link. Attaching a connector to shapes (`startConnection`, `endConnection`) is not in the description. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_presentation description lists `updateLineProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "slides.presentations.batchUpdate#updatePageElementAltText":
   status: covered
@@ -237,7 +237,7 @@ slides.presentations.batchUpdate:
   status: partial
   tools:
     - {tool: update_presentation, endpoints: [v1, v1self]}
-  note: "Sets fill, outline, shadow and link. Vertical text alignment (`contentAlignment`) and `autofit` are not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  note: "Sets fill, outline, shadow and link. Vertical text alignment (`contentAlignment`) and `autofit` are not in the description. The input schema points to the REST Request reference, so this may still work; not confirmed."
   source: "live tools/list 2026-12-22: update_presentation description lists `updateShapeProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 "slides.presentations.batchUpdate#updateSlideProperties":
   status: covered
