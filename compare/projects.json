@@ -58,7 +58,8 @@
       "repo": "siddsachar/row-bot",
       "kind": "app",
       "about": "a personal AI assistant",
-      "exclude": ["tests", "examples", "scripts"]
+      "exclude": ["tests", "examples", "scripts"],
+      "moved": {"date": "2026-12-22", "url": "https://github.com/siddsachar/row-bot/pull/1625"}
     },
     {
       "slug": "postie-mcp",

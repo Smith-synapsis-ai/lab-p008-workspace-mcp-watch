@@ -513,10 +513,11 @@ def test_a_project_that_moved_keeps_its_last_numbers_with_a_label(site):
     assert f"are the last ones from before the move, from commit {STILL['commit'][:7]}." in text and page.index("last ones from before the move") < page.index("<table")
     assert "<code>gmail</code> &lt;b&gt;and" in page and "newest commit" not in page and "normally once a day" not in page
     assert len(re.findall(r'<tr id="', page)) == n
-    assert "moved to Google's MCP servers on 27 December 2026" in index_row(site) and "1 of the " in text_of(site.html("compare"))
+    moved_before = sum("moved" in d for d in COMPARED)                 # real projects that moved already (Row-Bot, 22 Dec 2026)
+    assert "moved to Google's MCP servers on 27 December 2026" in index_row(site) and f"{moved_before + 1} of the " in text_of(site.html("compare"))
     assert f"{name}: moved to Google's servers on 27 December 2026; before that, " in text_of(site.html())
     rows = re.findall(r'data-label="Project"><a href="([^"]+)/"', site.html("compare"))
-    assert rows[-1] == STILL["project"]["slug"]                        # after the projects that still call the API
+    assert STILL["project"]["slug"] in rows[-(moved_before + 1):]      # after the projects that still call the API
     assert not [p for p in {m["product"] for m in STILL["methods"]} if f"compare/{STILL['project']['slug']}/" in site.html(f"products/{p}")]
 
 
