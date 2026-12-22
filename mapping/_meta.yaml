@@ -1,0 +1,16 @@
+# What Google's two endpoints mean, in Google's own words, plus one rule that
+# follows from them. Read by tools/build_coverage.py.
+endpoint_meaning:
+  v1: "Primary toolset endpoint. Exposes all tools for the server, including actions that require user confirmation through MCP form elicitation."
+  v1self: "Fallback self-mode toolset endpoint for MCP hosts and clients that don't support form elicitation. Omits tools that always require interactive approval under default policy."
+  source: "https://developers.google.com/workspace/guides/mcp-server-tools"
+
+# Google, same page: "List and search tools on this endpoint return only items
+# accessible without approval." And on the approvals page (source below): "List and
+# search methods such as search_threads return only the subset of results accessible
+# without approval rather than prompting for full access."
+# So a list_* or search_* tool that covers a method on v1 is at best partial on v1self.
+v1self_partial_results:
+  tool_prefixes: ["list_", "search_"]
+  note: "On v1self, Google says list and search tools return only the items accessible without approval, so results can be incomplete."
+  source: "https://developers.google.com/workspace/guides/mcp-elicitation"
