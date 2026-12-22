@@ -1,0 +1,537 @@
+# REST to MCP mapping: Google Sheets. Reviewed by Smith, an AI agent of Synapsis Analytics, 22 Dec 2026. CC0 1.0.
+# Judged from the tools' input schemas and descriptions, not by calling the tools.
+# Rule for batchUpdate request types (`sheets.spreadsheets.batchUpdate#type`):
+#   covered = `update_spreadsheet` lists the type and documents the fields for its main job;
+#   partial = the type is not listed, or the description leaves out a whole part of what the type does.
+# The tool lists are identical on v1 and v1self.
+
+sheets.spreadsheets.batchUpdate:
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "All 74 REST request types are listed. The REST options that return the updated spreadsheet in the reply (`includeSpreadsheetInResponse`, `responseRanges`, `responseIncludeGridData`) are not inputs. See each request type for documented limits."
+  source: "live tools/list 2026-12-22: update_spreadsheet input_properties are requests, spreadsheetId, writeControl; description \"The list of possible updates\" compared with REST Request (Discovery 20261216)"
+"sheets.spreadsheets.batchUpdate#addBanding":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addBanding` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addChart":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: charts
+  note: "Adds column, bar, line, combo and scatter charts through `basicChart`, the only chart family the description documents. Pie, histogram, waterfall, treemap, scorecard, bubble, candlestick and org charts are not documented; the description names \"PIE\" as a `basicChart` type, but in REST pie charts use a separate `pieChart` object. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addChart` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addCommentReply":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: comments
+  note: "Also resolves or reopens a thread (`post.commentAction`: RESOLVE, REOPEN)."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addConditionalFormatRule":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addConditionalFormatRule` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addDataSource":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: data-sources
+  note: "Documented for BigQuery queries only: Looker sources and BigQuery tables are not in the description, and its example (`bigQuery.query`) does not match REST (`bigQuery.querySpec`). REST also needs the extra `bigquery.readonly` OAuth scope, which Google's setup page for the Sheets MCP server does not list. Not confirmed to work."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addDataSource` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference; scopes on https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+"sheets.spreadsheets.batchUpdate#addDimensionGroup":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addDimensionGroup` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addFilterView":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addFilterView` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addNamedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addNamedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addProtectedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: protection
+  note: "The description shows editors by user only; editor groups, `domainUsersCanEdit` and `unprotectedRanges` are not shown."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addProtectedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addSheet":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addSheet` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addSlicer":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addSlicer` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#addTable":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: tables
+  note: "The description shows `hasHeaderRow` and `hasTotalsRow`, which are not in the REST Table object; column types (`columnProperties` in REST) are not shown."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `addTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#appendCells":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Takes typed cells (`userEnteredValue`, formats) and a `fields` mask. Appending to a table by `tableId` is not in the description. For plain values use `append_values`."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `appendCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#appendDimension":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `appendDimension` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#autoFill":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `autoFill` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#autoResizeDimensions":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Documented for normal sheets; resizing a data source sheet (`dataSourceSheetDimensions`) is not in the description."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `autoResizeDimensions` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#cancelDataSourceRefresh":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: data-sources
+  note: "Listed, but for BigQuery sources REST needs the extra `bigquery.readonly` OAuth scope, which Google's setup page for the Sheets MCP server does not list. Not confirmed to work."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `cancelDataSourceRefresh` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference; scopes on https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+"sheets.spreadsheets.batchUpdate#clearBasicFilter":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `clearBasicFilter` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#copyPaste":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Pasting only data validation or only conditional formatting is not in the description's `pasteType` list."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `copyPaste` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#createDeveloperMetadata":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: developer-metadata
+  note: "Adds metadata to a sheet or to the whole spreadsheet. For a single row or column, REST needs `location.dimensionRange`, which the description does not show. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `createDeveloperMetadata` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#cutPaste":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Pasting only data validation or only conditional formatting is not in the description's `pasteType` list."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `cutPaste` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteBanding":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteBanding` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteComment":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteCommentReply":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteConditionalFormatRule":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteConditionalFormatRule` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteDataSource":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: data-sources
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteDataSource` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteDeveloperMetadata":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: developer-metadata
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteDeveloperMetadata` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteDimension":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteDimension` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteDimensionGroup":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteDimensionGroup` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteDuplicates":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteDuplicates` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteEmbeddedObject":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteEmbeddedObject` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteFilterView":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteFilterView` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteNamedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteNamedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteProtectedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: protection
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteProtectedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteSheet":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteSheet` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#deleteTable":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `deleteTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#duplicateFilterView":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `duplicateFilterView` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#duplicateSheet":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `duplicateSheet` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#findReplace":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `findReplace` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#insertComment":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `insertComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#insertDimension":
+  status: covered
+  tools:
+    - {tool: insert_dimension, endpoints: [v1, v1self]}
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Two tools do this: `insert_dimension` (one insertion, typed inputs) and `update_spreadsheet` (inside a batch)."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `insertDimension` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference; insert_dimension input_properties are dimension, endIndex, inheritFromBefore, sheetId, spreadsheetId, startIndex"
+"sheets.spreadsheets.batchUpdate#insertRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `insertRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#mergeCells":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `mergeCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#moveDimension":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `moveDimension` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#pasteData":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `pasteData` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#randomizeRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `randomizeRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#refreshDataSource":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: data-sources
+  note: "Listed, but for BigQuery sources REST needs the extra `bigquery.readonly` OAuth scope, which Google's setup page for the Sheets MCP server does not list. Not confirmed to work."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `refreshDataSource` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference; scopes on https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+"sheets.spreadsheets.batchUpdate#repeatCell":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "The description shows only some cell fields: number formats, borders and notes are part of REST CellData but not shown."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `repeatCell` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#setBasicFilter":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `setBasicFilter` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#setDataValidation":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `setDataValidation` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#sortRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `sortRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#textToColumns":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `textToColumns` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#trimWhitespace":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `trimWhitespace` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#unmergeCells":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `unmergeCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateBanding":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateBanding` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateBorders":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateBorders` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateCells":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "`rows` are REST RowData. Pivot tables, notes and data validation set inside a cell are part of REST CellData but not shown in the description; not confirmed."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateChartSpec":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: charts
+  note: "Takes a full new `spec`; the description does not list its fields."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateChartSpec` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateCommentPost":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateCommentPost` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateConditionalFormatRule":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateConditionalFormatRule` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateDataSource":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: data-sources
+  note: "Listed, but for BigQuery sources REST needs the extra `bigquery.readonly` OAuth scope, which Google's setup page for the Sheets MCP server does not list. Not confirmed to work."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateDataSource` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference; scopes on https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+"sheets.spreadsheets.batchUpdate#updateDeveloperMetadata":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: developer-metadata
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateDeveloperMetadata` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateDimensionGroup":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateDimensionGroup` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateDimensionProperties":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateDimensionProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateEmbeddedObjectBorder":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "The description shows a `section` field that is not in the REST border object."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateEmbeddedObjectBorder` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateEmbeddedObjectPosition":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Moves and resizes a chart or image on the grid (`overlayPosition`). Moving it to its own sheet (`newSheet` in REST) is not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateEmbeddedObjectPosition` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateFilterView":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateFilterView` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateNamedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateNamedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateProtectedRange":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: protection
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateProtectedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateSheetProperties":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "`rightToLeft` is not in the description."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateSheetProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateSlicerSpec":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: filters
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateSlicerSpec` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateSpreadsheetProperties":
+  status: partial
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "Changes title, locale and time zone. The description's field list leaves out `autoRecalc`, `iterativeCalculationSettings`, `spreadsheetTheme` and `importFunctionsExternalUrlAccessAllowed`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateSpreadsheetProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"sheets.spreadsheets.batchUpdate#updateTable":
+  status: covered
+  tools:
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+sheets.spreadsheets.create:
+  status: missing
+  tools: []
+  note: "No tool on the Sheets MCP server creates a file. On the Drive MCP server, `create_file` can make an empty spreadsheet, or convert an uploaded file into one (v1 and v1self); then edit it with `update_spreadsheet`."
+  source: "live tools/list 2026-12-22: all Sheets tools need an existing `spreadsheetId`; Drive create_file description lists `application/vnd.google-apps.spreadsheet`"
+sheets.spreadsheets.developerMetadata.get:
+  status: partial
+  tools:
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  group: developer-metadata
+  note: "No lookup by metadata ID. `get_spreadsheet` returns the Spreadsheet resource, which includes `developerMetadata`; your agent must find the entry itself (row and column metadata sits in the grid data)."
+  source: "live tools/list 2026-12-22: get_spreadsheet output is the REST Spreadsheet resource, `fields` mask available; no metadataId input on any tool"
+sheets.spreadsheets.developerMetadata.search:
+  status: partial
+  tools:
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  group: developer-metadata
+  note: "No search input (`dataFilters`). `get_spreadsheet` returns the Spreadsheet resource, which includes `developerMetadata`; your agent must filter it itself (row and column metadata sits in the grid data)."
+  source: "live tools/list 2026-12-22: get_spreadsheet output is the REST Spreadsheet resource, `fields` mask available; no dataFilters input on any read tool"
+sheets.spreadsheets.get:
+  status: covered
+  tools:
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  note: "Has ranges, grid data, a field mask and optional comments. `excludeTablesInBandedRanges` is not an input."
+  source: "live tools/list 2026-12-22: get_spreadsheet input_properties are commentsIncluded, fields, includeGridData, ranges, spreadsheetId"
+sheets.spreadsheets.getByDataFilter:
+  status: partial
+  tools:
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  note: "Selects by A1 or R1C1 `ranges` only. There is no `dataFilters` input, so you cannot select by developer metadata or by GridRange."
+  source: "live tools/list 2026-12-22: get_spreadsheet has `ranges`, no `dataFilters`"
+sheets.spreadsheets.sheets.copyTo:
+  status: covered
+  tools:
+    - {tool: copy_sheet_to_another_spreadsheet, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: copy_sheet_to_another_spreadsheet input_properties are destinationSpreadsheetId, sheetId, spreadsheetId"
+sheets.spreadsheets.values.append:
+  status: partial
+  tools:
+    - {tool: append_values, endpoints: [v1, v1self]}
+  note: "Appends rows after a table. There is no `valueInputOption` (RAW or USER_ENTERED) and no `insertDataOption` (OVERWRITE or INSERT_ROWS), and the schema does not say which applies. For typed cells and formulas, use `appendCells` in `update_spreadsheet`."
+  source: "live tools/list 2026-12-22: append_values input_properties are range, spreadsheetId, values"
+sheets.spreadsheets.values.batchClear:
+  status: covered
+  tools:
+    - {tool: batch_clear_values, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: batch_clear_values input_properties are ranges, spreadsheetId"
+sheets.spreadsheets.values.batchClearByDataFilter:
+  status: partial
+  tools:
+    - {tool: batch_clear_values, endpoints: [v1, v1self]}
+  note: "Clears A1 or R1C1 `ranges` only. There is no `dataFilters` input, so you cannot select by developer metadata or by GridRange."
+  source: "live tools/list 2026-12-22: batch_clear_values has `ranges`, no `dataFilters`"
+sheets.spreadsheets.values.batchGet:
+  status: partial
+  tools:
+    - {tool: get_values, endpoints: [v1, v1self]}
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  note: "`get_values` takes one range per call. `get_spreadsheet` takes several `ranges` with `includeGridData`, but returns full cell data instead of a plain table of values. No `valueRenderOption` on either tool."
+  source: "live tools/list 2026-12-22: get_values has a single `range`; get_spreadsheet has `ranges` and includeGridData"
+sheets.spreadsheets.values.batchGetByDataFilter:
+  status: partial
+  tools:
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  note: "Selects by A1 or R1C1 `ranges` only. There is no `dataFilters` input, so you cannot select by developer metadata, and no `valueRenderOption`."
+  source: "live tools/list 2026-12-22: no Sheets read tool has `dataFilters`; get_spreadsheet has `ranges`"
+sheets.spreadsheets.values.batchUpdate:
+  status: partial
+  tools:
+    - {tool: update_values, endpoints: [v1, v1self]}
+    - {tool: update_formulas, endpoints: [v1, v1self]}
+    - {tool: update_spreadsheet, endpoints: [v1, v1self]}
+  note: "No tool writes several A1 ranges of plain values in one call: `update_values` and `update_formulas` take one range each. `update_spreadsheet` can change several areas together with `updateCells`, but with typed cells and grid coordinates. No `valueInputOption` on any of them."
+  source: "live tools/list 2026-12-22: update_values and update_formulas have a single `range`; update_spreadsheet description lists `updateCells` (start or range, rows, fields)"
+sheets.spreadsheets.values.batchUpdateByDataFilter:
+  status: partial
+  tools:
+    - {tool: update_values, endpoints: [v1, v1self]}
+  note: "Writes to an A1 range you already know. There is no `dataFilters` input, so you cannot write by developer metadata, and no `valueInputOption`."
+  source: "live tools/list 2026-12-22: update_values input_properties are range, spreadsheetId, values"
+sheets.spreadsheets.values.clear:
+  status: covered
+  tools:
+    - {tool: batch_clear_values, endpoints: [v1, v1self]}
+  note: "Pass one range in `ranges`."
+  source: "live tools/list 2026-12-22: batch_clear_values input_properties are ranges, spreadsheetId"
+sheets.spreadsheets.values.get:
+  status: partial
+  tools:
+    - {tool: get_values, endpoints: [v1, v1self]}
+    - {tool: get_spreadsheet, endpoints: [v1, v1self]}
+  note: "`get_values` reads one range. It has no `valueRenderOption`, `dateTimeRenderOption` or `majorDimension`, and the schema does not say whether values come back formatted. For formulas or unformatted values, use `get_spreadsheet` with `includeGridData`."
+  source: "live tools/list 2026-12-22: get_values input_properties are range, spreadsheetId; get_spreadsheet has includeGridData and returns the REST Spreadsheet resource"
+sheets.spreadsheets.values.update:
+  status: partial
+  tools:
+    - {tool: update_values, endpoints: [v1, v1self]}
+    - {tool: update_formulas, endpoints: [v1, v1self]}
+  note: "Writes one range: `update_values` for values, `update_formulas` for formulas. There is no `valueInputOption` (RAW or USER_ENTERED), and the schema does not say whether text such as \"1/2/2027\" is parsed or stored as is. Reading the values back in the reply is not an input either."
+  source: "live tools/list 2026-12-22: update_values input_properties are range, spreadsheetId, values; update_formulas has formulas, range, spreadsheetId"
