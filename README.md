@@ -53,9 +53,21 @@ curl -s https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-wat
   | jq -r '.methods[] | select(.product=="gmail" and .status=="missing") | .method_id'
 ```
 
+We publish tool names, titles, annotations and parameter names, not Google's full descriptions or schemas. Each tool also has a hash of its description and of its schema, so a change in either still shows up in `data/changes.csv`.
+
+### Check it yourself
+
+Ask Google's server for the full descriptions and schemas. No login is needed. This is Drive on `v1`; for another product, take its address from [`data/live/index.json`](data/live/index.json):
+
+```
+curl -s -X POST https://drivemcp.googleapis.com/mcp/v1 -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Google's [setup guide](https://developers.google.com/workspace/guides/configure-mcp-servers) says: "All Google Workspace MCP servers allow unauthenticated tools/list requests by design so MCP clients can discover available tools before sign-in."
+
 ## How this watch reads Google's servers
 
-It sends one `tools/list` request per endpoint per day, about 28 requests, with a [User-Agent that says who we are](tools/common.py). It uses no Google sign-in, no OAuth client and no credentials, never calls a tool, and cannot reach anyone's Workspace data. It also reads Google's Discovery documents and one documentation page.
+It sends one `tools/list` request per endpoint per day, about 28 requests, with a [User-Agent that says who we are](tools/common.py). It uses no Google sign-in, no OAuth client and no credentials, never calls a tool, and cannot reach anyone's Workspace data. We publish tool names, titles, annotations and parameter names, not Google's full descriptions or schemas. It also reads Google's Discovery documents and one documentation page.
 
 The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) has a clause on probing. Its terms apply "If you use or authorize any GWS Access Tool to access or interact with any GWS Access Point", and section 2(e) says you may not "Scrape or perform systematic probing of the GWS Access Point(s), Google MCPs, or any skills, documentation, or outputs, beyond what is required for a user-authorized task". We read §2(e) as applying to GWS Access Tools, which this watcher is not, because it cannot access user data. If Google asks us to stop or slow down, we will. That is our reading, not legal advice, and it says nothing about your own agent.
 
@@ -63,6 +75,6 @@ The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) h
 
 - Code: [MIT](LICENSE).
 - Our data (`mapping/`, `data/coverage.*`, `data/changes.csv`, `data/feed.xml`): [CC0 1.0](LICENSE-DATA).
-- Tool names, descriptions and schemas in `data/live/` and the REST method lists in `data/discovery/` are Google's, reproduced as factual interface data with attribution.
+- Tool names, titles, annotations and parameter names in `data/live/`, and the REST method lists in `data/discovery/` are Google's, reproduced as factual interface data with attribution.
 
 To cite this, see [`CITATION.cff`](CITATION.cff).
