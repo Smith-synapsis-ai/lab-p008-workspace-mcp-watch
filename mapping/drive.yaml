@@ -213,7 +213,7 @@ drive.permissions.update:
   status: partial
   group: sharing
   tools: [{tool: share_file, endpoints: [v1]}]
-  note: "Sharing again with the same person raises their role or changes the end date. A role can never be lowered (for example editor to viewer), an end date cannot be removed for certain, and ownership cannot be transferred."
+  note: "Sharing again with the same person raises their role or changes the end date. A role can never be lowered (for example editor to viewer), the schema shows no way to remove an end date, and ownership cannot be transferred."
   note_v1self: "`share_file` is not listed on v1self, so an agent there cannot change access."
   source: "live tools/list 2026-12-22: share_file description: 'will update their permission level ... only if the new role is higher than their current role, or update the expiration time if expirationTime is provided'; v1 only"
 

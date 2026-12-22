@@ -1,0 +1,231 @@
+# Gmail API v1 -> Gmail MCP (gmailmcp.googleapis.com), judged from the live
+# tools/list of 22 Dec 2026 (input schema, output schema, description).
+# covered = the main job of the method works; the note names options that are left out.
+# partial = a documented main use, or data callers commonly depend on, is not there.
+# No tool was called: these judgments come from the schemas, not from test runs.
+
+# --- drafts --------------------------------------------------------------------
+gmail.users.drafts.create:
+  status: covered
+  group: drafts
+  tools: [{tool: create_draft, endpoints: [v1, v1self]}]
+  note: "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs."
+  source: "live tools/list 2026-12-22: create_draft inputs are to, cc, bcc, subject, body, htmlBody, attachments, includeSignature, replyToMessageId"
+gmail.users.drafts.delete: {status: missing, group: permanent-delete, note: "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID."}
+gmail.users.drafts.get:
+  status: partial
+  group: drafts
+  tools: [{tool: get_draft, endpoints: [v1, v1self]}]
+  note: "Returns recipients, subject and body of a draft, but not its attachments. Raw MIME is only available for simple drafts without attachments. This matters because `update_draft` removes attachments you do not send again."
+  source: "live tools/list 2026-12-22: get_draft output has no attachment field; description: RAW for drafts with attachments returns INVALID_ARGUMENT"
+gmail.users.drafts.list:
+  status: covered
+  group: drafts
+  tools: [{tool: list_drafts, endpoints: [v1, v1self]}]
+  note: "Lists drafts, with a Gmail search query. At most 50 per page (REST: 500). Drafts blocked by a security or data-loss policy are left out and counted in `omittedContent`."
+  source: "live tools/list 2026-12-22: list_drafts inputs are query, pageSize, pageToken, view; output has drafts, nextPageToken, omittedContent"
+gmail.users.drafts.send:
+  status: covered
+  group: send
+  tools: [{tool: send_message, endpoints: [v1]}]
+  note: "Pass the `draftId`: the draft is sent as is and all other inputs are ignored."
+  note_v1self: "No tool on v1self sends mail. An agent there can prepare a draft (`create_draft`) for a person to send."
+  source: "live tools/list 2026-12-22: send_message draftId: 'The unique identifier of an existing draft to send'; listed on v1 only"
+gmail.users.drafts.update:
+  status: covered
+  group: drafts
+  tools: [{tool: update_draft, endpoints: [v1, v1self]}]
+  note: "Changes the fields you pass and keeps the rest, where REST replaces the whole draft. Take care: attachments are removed unless you send them again, and a field cannot be emptied (an empty value keeps the old one)."
+  source: "live tools/list 2026-12-22: update_draft description: 'Attachments are NOT merged ... removed unless they are explicitly re-provided'; empty fields 'preserve their existing values'"
+
+# --- mailbox: profile, history, push ------------------------------------------------
+gmail.users.getProfile: {status: missing, note: "No tool returns the account's address, message totals or current history ID."}
+gmail.users.history.list: {status: missing, group: history, note: "No tool lists what changed since a history ID. Messages carry a `historyId` in the output, but no tool takes one as input, so an incremental sync has to search again."}
+gmail.users.stop: {status: missing, group: push-notifications, note: "No tool manages push notifications."}
+gmail.users.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications for new mail."}
+
+# --- labels -----------------------------------------------------------------------------
+gmail.users.labels.create:
+  status: covered
+  group: labels
+  tools: [{tool: create_label, endpoints: [v1, v1self]}]
+  note: "Creates labels, also nested ones, with visibility and a colour chosen from presets (setting hex colours is deprecated in the tool)."
+  source: "live tools/list 2026-12-22: create_label inputs are displayName, colorPreset, color (deprecated), labelListVisibility, messageListVisibility, autoCreateParentLabels"
+gmail.users.labels.delete: {status: missing, group: labels, note: "No tool deletes a label. `create_label` and `update_label` exist, so an agent can make labels it cannot remove."}
+gmail.users.labels.get:
+  status: covered
+  group: labels
+  tools: [{tool: list_labels, endpoints: [v1, v1self]}]
+  note: "`list_labels` returns every label with the same data, including message and unread counts; pick the one you need."
+  source: "live tools/list 2026-12-22: list_labels has no inputs; output labels[] has labelId, name, labelType, colours, visibility, messagesTotal, messagesUnread, threadsTotal, threadsUnread"
+gmail.users.labels.list:
+  status: covered
+  group: labels
+  tools: [{tool: list_labels, endpoints: [v1, v1self]}]
+  note: "Returns all labels with their IDs, colours, visibility and message counts."
+  source: "live tools/list 2026-12-22: list_labels has no inputs; description: 'Lists all labels available in the authenticated user's Gmail account'"
+gmail.users.labels.patch:
+  status: covered
+  group: labels
+  tools: [{tool: update_label, endpoints: [v1, v1self]}]
+  note: "Changes name, colour (from presets) and visibility of a label."
+  source: "live tools/list 2026-12-22: update_label inputs are labelId, displayName, colorPreset, color (deprecated), labelListVisibility, messageListVisibility"
+gmail.users.labels.update:
+  status: covered
+  group: labels
+  tools: [{tool: update_label, endpoints: [v1, v1self]}]
+  note: "Changes name, colour (from presets) and visibility. Pass every field if you want a full replacement, because the tool keeps what you leave out."
+  source: "live tools/list 2026-12-22: update_label inputs are labelId, displayName, colorPreset, color (deprecated), labelListVisibility, messageListVisibility"
+
+# --- messages -----------------------------------------------------------------------------
+gmail.users.messages.attachments.get: {status: missing, note: "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments."}
+gmail.users.messages.batchDelete: {status: missing, group: permanent-delete, note: "No tool deletes mail permanently, and `trash_message` takes one message per call."}
+gmail.users.messages.batchModify:
+  status: partial
+  group: labels
+  tools: [{tool: update_message_labels, endpoints: [v1, v1self]}]
+  note: "One message per call; there is no batch input. Classification labels are not supported either."
+  source: "live tools/list 2026-12-22: update_message_labels takes a single messageId, with addLabelIds and removeLabelIds"
+gmail.users.messages.delete: {status: missing, group: permanent-delete, note: "No tool deletes a message permanently. `trash_message` (v1 and v1self) moves it to the trash."}
+gmail.users.messages.get:
+  status: partial
+  tools: [{tool: get_message, endpoints: [v1, v1self]}]
+  note: "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused."
+  source: "live tools/list 2026-12-22: get_message inputs are messageId, messageFormat; output has no headers or payload field; description: RAW for 'simple body-only messages only', 'Draft messages are not supported'"
+gmail.users.messages.import: {status: missing, group: import, note: "No tool puts a message from elsewhere into the mailbox."}
+gmail.users.messages.insert: {status: missing, group: import, note: "No tool puts a message from elsewhere into the mailbox."}
+gmail.users.messages.list:
+  status: partial
+  tools: [{tool: search_threads, endpoints: [v1, v1self]}]
+  note: "No tool lists single messages. `search_threads` takes the same kind of query but returns threads, each with at most 5 of its messages; read the rest with `get_thread`. Spam is not returned."
+  source: "live tools/list 2026-12-22: search_threads description: 'up to 5 related messages', 'messages beyond the 5-message subset are not returned'"
+gmail.users.messages.modify:
+  status: covered
+  group: labels
+  tools:
+    - {tool: update_message_labels, endpoints: [v1, v1self]}
+    - {tool: label_message, endpoints: [v1, v1self], status: partial}
+    - {tool: unlabel_message, endpoints: [v1, v1self], status: partial}
+    - {tool: mark_message_spam, endpoints: [v1, v1self], status: partial}
+    - {tool: unmark_message_spam, endpoints: [v1, v1self], status: partial}
+  note: "`update_message_labels` adds and removes labels in one call: archive (remove `INBOX`), mark read (remove `UNREAD`), star. Spam has its own tools (`mark_message_spam`, `unmark_message_spam`). Classification labels are not supported."
+  source: "live tools/list 2026-12-22: update_message_labels inputs are messageId, addLabelIds, removeLabelIds; 'TRASH and SPAM cannot be added or removed with this tool'"
+gmail.users.messages.send:
+  status: covered
+  group: send
+  tools:
+    - {tool: send_message, endpoints: [v1]}
+    - {tool: reply, endpoints: [v1], status: partial}
+    - {tool: forward, endpoints: [v1], status: partial}
+  note: "Sends new mail (`send_message`), replies or replies to all (`reply`) and forwards (`forward`), with text or HTML and base64 attachments up to 25 MB in total. Not inputs: raw MIME, custom headers, and a send-as address to send from."
+  note_v1self: "No tool on v1self sends, replies or forwards. An agent there can prepare a draft (`create_draft`, also as a reply) for a person to send."
+  source: "live tools/list 2026-12-22: send_message, reply and forward are listed on v1 only; send_message inputs are to, cc, bcc, subject, body, htmlBody, attachments, draftId, replyThreadId, replyToMessageId, includeSignature"
+gmail.users.messages.trash:
+  status: covered
+  tools: [{tool: trash_message, endpoints: [v1, v1self]}, {tool: apply_sensitive_message_label, endpoints: [v1]}]
+  note: "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`."
+  source: "live tools/list 2026-12-22: trash_message input is messageId; apply_sensitive_message_label inputs are messageId, labelOption (TRASH, SPAM)"
+gmail.users.messages.untrash:
+  status: covered
+  tools: [{tool: untrash_message, endpoints: [v1, v1self]}]
+  note: "Takes the message out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that."
+  source: "live tools/list 2026-12-22: untrash_message input is messageId"
+
+# --- settings: client-side encryption ---------------------------------------------------------
+gmail.users.settings.cse.identities.create: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.identities.delete: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.identities.get: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.identities.list: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.identities.patch: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.create: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.disable: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.enable: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.get: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.list: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+gmail.users.settings.cse.keypairs.obliterate: {status: missing, group: client-side-encryption, note: "No tool manages client-side encryption."}
+
+# --- settings: delegates, filters, forwarding ---------------------------------------------------
+gmail.users.settings.delegates.create: {status: missing, group: settings, note: "No tool reads or changes who can access the mailbox as a delegate."}
+gmail.users.settings.delegates.delete: {status: missing, group: settings, note: "No tool reads or changes who can access the mailbox as a delegate."}
+gmail.users.settings.delegates.get: {status: missing, group: settings, note: "No tool reads or changes who can access the mailbox as a delegate."}
+gmail.users.settings.delegates.list: {status: missing, group: settings, note: "No tool reads or changes who can access the mailbox as a delegate."}
+gmail.users.settings.filters.create:
+  status: partial
+  group: settings
+  tools: [{tool: create_filter, endpoints: [v1, v1self]}]
+  note: "Creates filters that add or remove labels (archive, star, mark read, categorise). A filter that forwards mail is not possible: the action has no `forward` field. Chats cannot be excluded."
+  source: "live tools/list 2026-12-22: create_filter action has addLabelIds, removeLabelIds only (REST FilterAction also has forward); criteria has no excludeChats"
+gmail.users.settings.filters.delete: {status: missing, group: settings, note: "No tool deletes a filter, and none edits one. An agent can create a filter it cannot remove."}
+gmail.users.settings.filters.get:
+  status: partial
+  group: settings
+  tools: [{tool: list_filters, endpoints: [v1, v1self]}]
+  note: "No lookup by ID: page through `list_filters`. Its output has no field for a forwarding address, so a filter that forwards mail does not show that."
+  source: "live tools/list 2026-12-22: list_filters output filters[] has id, criteria, action (addLabelIds, removeLabelIds)"
+gmail.users.settings.filters.list:
+  status: partial
+  group: settings
+  tools: [{tool: list_filters, endpoints: [v1, v1self]}]
+  note: "Lists filters with their criteria and label actions. Its output has no field for a forwarding address, so it is not enough to check a mailbox for filters that forward mail out."
+  source: "live tools/list 2026-12-22: list_filters output filters[] has id, criteria, action (addLabelIds, removeLabelIds); REST FilterAction also has forward"
+gmail.users.settings.forwardingAddresses.create: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.forwardingAddresses.delete: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.forwardingAddresses.get: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.forwardingAddresses.list: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.getAutoForwarding: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.getImap: {status: missing, group: settings, note: "No tool reads or changes IMAP settings."}
+gmail.users.settings.getLanguage: {status: missing, group: settings, note: "No tool reads or changes the display language."}
+gmail.users.settings.getPop: {status: missing, group: settings, note: "No tool reads or changes POP settings."}
+gmail.users.settings.getVacation: {status: missing, group: settings, note: "No tool reads or sets the vacation reply."}
+
+# --- settings: send-as addresses and S/MIME -------------------------------------------------------
+gmail.users.settings.sendAs.create: {status: missing, group: settings, note: "No tool manages send-as addresses or signatures."}
+gmail.users.settings.sendAs.delete: {status: missing, group: settings, note: "No tool manages send-as addresses or signatures."}
+gmail.users.settings.sendAs.get: {status: missing, group: settings, note: "No tool reads send-as addresses or signatures. `includeSignature` adds the user's signature to a mail without showing it to the agent first."}
+gmail.users.settings.sendAs.list: {status: missing, group: settings, note: "No tool lists send-as addresses, and the send and draft tools have no input to choose one."}
+gmail.users.settings.sendAs.patch: {status: missing, group: settings, note: "No tool manages send-as addresses or signatures."}
+gmail.users.settings.sendAs.smimeInfo.delete: {status: missing, group: settings, note: "No tool manages S/MIME certificates."}
+gmail.users.settings.sendAs.smimeInfo.get: {status: missing, group: settings, note: "No tool manages S/MIME certificates."}
+gmail.users.settings.sendAs.smimeInfo.insert: {status: missing, group: settings, note: "No tool manages S/MIME certificates."}
+gmail.users.settings.sendAs.smimeInfo.list: {status: missing, group: settings, note: "No tool manages S/MIME certificates."}
+gmail.users.settings.sendAs.smimeInfo.setDefault: {status: missing, group: settings, note: "No tool manages S/MIME certificates."}
+gmail.users.settings.sendAs.update: {status: missing, group: settings, note: "No tool manages send-as addresses or signatures."}
+gmail.users.settings.sendAs.verify: {status: missing, group: settings, note: "No tool manages send-as addresses or signatures."}
+gmail.users.settings.updateAutoForwarding: {status: missing, group: settings, note: "No tool reads or changes forwarding. The `forward` tool forwards one message."}
+gmail.users.settings.updateImap: {status: missing, group: settings, note: "No tool reads or changes IMAP settings."}
+gmail.users.settings.updateLanguage: {status: missing, group: settings, note: "No tool reads or changes the display language."}
+gmail.users.settings.updatePop: {status: missing, group: settings, note: "No tool reads or changes POP settings."}
+gmail.users.settings.updateVacation: {status: missing, group: settings, note: "No tool reads or sets the vacation reply."}
+
+# --- threads --------------------------------------------------------------------------------------
+gmail.users.threads.delete: {status: missing, group: permanent-delete, note: "No tool deletes a thread permanently. `trash_thread` (v1 and v1self) moves it to the trash."}
+gmail.users.threads.get:
+  status: partial
+  tools: [{tool: get_thread, endpoints: [v1, v1self]}]
+  note: "Reads all messages of a thread with sender, recipients, subject, date, labels, body and attachment names. Drafts in the thread are left out, and other headers (for example `Message-ID`, `Reply-To`) and the MIME structure are not returned."
+  source: "live tools/list 2026-12-22: get_thread inputs are threadId, messageFormat (no RAW); description: 'Draft messages within a thread are omitted'; output messages have no headers or payload field"
+gmail.users.threads.list:
+  status: covered
+  tools: [{tool: search_threads, endpoints: [v1, v1self]}]
+  note: "Searches with Gmail query syntax. At most 50 per page (REST: 500). Trash can be included, spam cannot. Filter by label name in the query (`label:`), not by label ID."
+  source: "live tools/list 2026-12-22: search_threads inputs are query, pageSize, pageToken, includeTrash, view; query text: spam and suspicious mail 'are still filtered out for security'"
+gmail.users.threads.modify:
+  status: covered
+  group: labels
+  tools:
+    - {tool: label_thread, endpoints: [v1, v1self]}
+    - {tool: unlabel_thread, endpoints: [v1, v1self]}
+    - {tool: mark_thread_spam, endpoints: [v1, v1self], status: partial}
+    - {tool: unmark_thread_spam, endpoints: [v1, v1self], status: partial}
+  note: "`label_thread` adds labels and `unlabel_thread` removes them, so doing both takes two calls. Spam has its own tools (`mark_thread_spam`, `unmark_thread_spam`)."
+  source: "live tools/list 2026-12-22: label_thread and unlabel_thread inputs are threadId, labelIds"
+gmail.users.threads.trash:
+  status: covered
+  tools: [{tool: trash_thread, endpoints: [v1, v1self]}, {tool: apply_sensitive_thread_label, endpoints: [v1]}]
+  note: "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`."
+  source: "live tools/list 2026-12-22: trash_thread input is threadId; apply_sensitive_thread_label inputs are threadId, labelOption (TRASH, SPAM)"
+gmail.users.threads.untrash:
+  status: covered
+  tools: [{tool: untrash_thread, endpoints: [v1, v1self]}]
+  note: "Takes the thread out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that."
+  source: "live tools/list 2026-12-22: untrash_thread input is threadId"

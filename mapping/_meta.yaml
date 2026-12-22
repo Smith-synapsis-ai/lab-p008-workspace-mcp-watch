@@ -4,6 +4,8 @@ endpoint_meaning:
   v1: "Primary toolset endpoint. Exposes all tools for the server, including actions that require user confirmation through MCP form elicitation."
   v1self: "Fallback self-mode toolset endpoint for MCP hosts and clients that don't support form elicitation. Omits tools that always require interactive approval under default policy."
   source: "https://developers.google.com/workspace/guides/mcp-server-tools"
+  v1self_caveat: "Specific calls might still require form elicitation depending on policy and target resources."
+  v1self_caveat_source: "https://developers.google.com/workspace/guides/mcp-elicitation"
 
 # Google, same page: "List and search tools on this endpoint return only items
 # accessible without approval." And on the approvals page (source below): "List and
