@@ -15,6 +15,8 @@ combines them with what the servers list today:
     method is `missing` on that endpoint;
   * a mapped tool that has disappeared everywhere makes the method `missing`,
     with an automatic note and a warning. That is a real change, not an error;
+  * a mapped tool may live on another product's server (`product: docs`), e.g.
+    comments on a Doc are written by the Docs server but are a Drive REST method;
   * list_* and search_* tools are capped at `partial` on v1self, because Google
     says they return only a subset of the results there (mapping/_meta.yaml).
 
@@ -50,7 +52,7 @@ PRODUCTS = {
 }
 
 METHOD_KEYS = {"status", "tools", "note", "note_v1self", "source", "group"}
-TOOL_KEYS = {"tool", "endpoints", "status"}
+TOOL_KEYS = {"tool", "product", "endpoints", "status"}
 UNMAPPED_KEY = "_unmapped_tools"
 
 DOCS = "https://developers.google.com/"
@@ -161,9 +163,12 @@ def mapping_problems(entries: dict) -> list[str]:
                 continue
             if set(t) - TOOL_KEYS:
                 bad.append(f"{mid}: tool {t['tool']}: unknown keys {sorted(set(t) - TOOL_KEYS)}")
-            if t["tool"] in names:
+            if "product" in t and t["product"] not in PRODUCTS:
+                bad.append(f"{mid}: tool {t['tool']}: unknown product {t['product']!r}")
+            key = (t.get("product"), t["tool"])
+            if key in names:
                 bad.append(f"{mid}: tool {t['tool']} is listed twice")
-            names.add(t["tool"])
+            names.add(key)
             eps = t.get("endpoints")
             if eps is not None and (not isinstance(eps, list) or not eps or set(eps) - set(ENDPOINTS)):
                 bad.append(f"{mid}: tool {t['tool']}: endpoints must be a list of v1 / v1self")
@@ -258,10 +263,10 @@ def judge(product: str, mid: str, entry: dict, live: dict, limit_rule: dict, war
     capped = False
     tools_out, gone = [], []
     for t in entry.get("tools") or []:
-        name, t_status = t["tool"], t.get("status", reviewed)
+        name, server, t_status = t["tool"], t.get("product", product), t.get("status", reviewed)
         listed = []
         for ep in ENDPOINTS:
-            live_tools = live["endpoints"][(product, ep)]["tools"]
+            live_tools = live["endpoints"][(server, ep)]["tools"]
             if live_tools is None:                       # never fetched: trust the review
                 present = ep in (t.get("endpoints") or [])
             else:
@@ -278,7 +283,7 @@ def judge(product: str, mid: str, entry: dict, live: dict, limit_rule: dict, war
                 s, capped = "partial", True
             per_ep[ep].append(s)
         if listed:
-            tools_out.append({"name": name, "endpoints": listed})
+            tools_out.append({"name": name, "product": server, "endpoints": listed})
         else:
             gone.append(name)
             warn("tool_gone", product, mid, name, None, f"{name} is not listed by any endpoint today")
@@ -321,6 +326,8 @@ def build(discovery_dir: str, live: dict, mapping_dir: str, removed_ids: set[str
                          "tool": tool, "endpoint": endpoint, "message": message})
 
     errors, products, methods, tools_out, unmapped = [], [], [], [], []
+    maps_to: dict[tuple[str, str], list[str]] = {}
+    explanations: dict[str, dict | None] = {}            # None: the product has no mapping file yet
     totals = count_block()
     totals.update(tools_v1=0, tools_v1self=0)
 
@@ -334,6 +341,7 @@ def build(discovery_dir: str, live: dict, mapping_dir: str, removed_ids: set[str
             errors.append(str(exc))
             continue
         explained = entries.pop(UNMAPPED_KEY, None) or {}
+        explanations[product] = explained if has_mapping else None
         rest = load_json(os.path.join(discovery_dir, f"{api}.json"))["methods"] if api else []
         rest_ids = {m["id"] for m in rest}
         for mid in [i for i in entries if i not in rest_ids]:
@@ -350,7 +358,6 @@ def build(discovery_dir: str, live: dict, mapping_dir: str, removed_ids: set[str
                      + ("using the last good tool list" if eps[ep]["tools"] is not None
                         else "using the endpoints written in the mapping"))
         block = count_block()
-        maps_to: dict[str, list[str]] = {}
         if not has_mapping:
             warn("mapping_missing", product, None, None, None, f"mapping/{product}.yaml does not exist yet")
             block["rest_methods"] = len(rest)
@@ -369,26 +376,7 @@ def build(discovery_dir: str, live: dict, mapping_dir: str, removed_ids: set[str
                 methods.append(row)
                 add_counts(block, row)
                 for t in row["tools"]:
-                    maps_to.setdefault(t["name"], []).append(m["id"])
-        names = sorted(set(eps["v1"]["tools"] or {}) | set(eps["v1self"]["tools"] or {}))
-        for name in names:
-            listed = [ep for ep in ENDPOINTS if name in (eps[ep]["tools"] or {})]
-            t = eps[listed[0]]["tools"][name]
-            ann = t.get("annotations") or {}
-            tools_out.append({"product": product, "name": name,
-                              "title": t.get("title") or ann.get("title") or name, "endpoints": listed,
-                              "read_only": ann.get("readOnlyHint"), "destructive": ann.get("destructiveHint"),
-                              "maps_to": maps_to.get(name, [])})
-            if not maps_to.get(name) and has_mapping:
-                why = explained.get(name)
-                unmapped.append({"product": product, "name": name, "endpoints": listed, "explanation": why})
-                if not why:
-                    warn("unmapped_tool", product, None, name, None,
-                         f"no REST method maps to {name} and the mapping does not explain why")
-        for name in explained:
-            if name not in names and any(eps[ep]["tools"] is not None for ep in ENDPOINTS):
-                warn("tool_gone", product, None, name, None,
-                     f"{name} is explained under {UNMAPPED_KEY} but no endpoint lists it today")
+                    maps_to.setdefault((t["product"], t["name"]), []).append(m["id"])
         summary = {"product": product, "api": " ".join(api_info) if api_info else None,
                    "tools_v1": len(eps["v1"]["tools"] or {}), "tools_v1self": len(eps["v1self"]["tools"] or {}),
                    "mcp_status": eps["v1"]["status"], "mcp_status_v1self": eps["v1self"]["status"],
@@ -400,6 +388,27 @@ def build(discovery_dir: str, live: dict, mapping_dir: str, removed_ids: set[str
 
     if errors:
         raise MappingError("\n".join(errors))
+    for product, explained in explanations.items():      # second pass: a tool can serve another product
+        eps = {ep: live["endpoints"][(product, ep)] for ep in ENDPOINTS}
+        names = sorted(set(eps["v1"]["tools"] or {}) | set(eps["v1self"]["tools"] or {}))
+        for name in names:
+            listed = [ep for ep in ENDPOINTS if name in (eps[ep]["tools"] or {})]
+            t = eps[listed[0]]["tools"][name]
+            ann = t.get("annotations") or {}
+            tools_out.append({"product": product, "name": name,
+                              "title": t.get("title") or ann.get("title") or name, "endpoints": listed,
+                              "read_only": ann.get("readOnlyHint"), "destructive": ann.get("destructiveHint"),
+                              "maps_to": maps_to.get((product, name), [])})
+            if not maps_to.get((product, name)) and explained is not None:
+                why = explained.get(name)
+                unmapped.append({"product": product, "name": name, "endpoints": listed, "explanation": why})
+                if not why:
+                    warn("unmapped_tool", product, None, name, None,
+                         f"no REST method maps to {name} and the mapping does not explain why")
+        for name in explained or {}:
+            if name not in names and any(eps[ep]["tools"] is not None for ep in ENDPOINTS):
+                warn("tool_gone", product, None, name, None,
+                     f"{name} is explained under {UNMAPPED_KEY} but no endpoint lists it today")
     coverage = {
         "schema": 1, "built_at": built_at, "live_fetched_at": live["fetched_at"],
         "endpoint_meaning": meta.get("endpoint_meaning") or {},
@@ -421,7 +430,8 @@ def to_csv(coverage: dict) -> str:
     w.writeheader()
     for m in coverage["methods"]:
         row = {k: ("" if m[k] is None else m[k]) for k in CSV_FIELDS}
-        row["tools"] = "; ".join(f"{t['name']} [{' '.join(t['endpoints'])}]" for t in m["tools"])
+        row["tools"] = "; ".join(("" if t["product"] == m["product"] else t["product"] + ":")
+                                 + f"{t['name']} [{' '.join(t['endpoints'])}]" for t in m["tools"])
         w.writerow(row)
     return buf.getvalue()
 

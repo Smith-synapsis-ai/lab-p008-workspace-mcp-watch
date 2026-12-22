@@ -50,11 +50,13 @@ def check(product: str, mapping_dir: str, discovery_dir: str, live: dict) -> tup
     used = set()
     for mid, e in entries.items():
         for t in e.get("tools") or []:
-            used.add(t["tool"])
-            if t["tool"] not in all_tools:
-                errors.append(f"{mid}: no endpoint lists a tool called {t['tool']}")
+            server = t.get("product", product)
+            if server == product:
+                used.add(t["tool"])
+            listed = [ep for ep in bc.ENDPOINTS if t["tool"] in (live["endpoints"][(server, ep)]["tools"] or {})]
+            if not listed:
+                errors.append(f"{mid}: no {server} endpoint lists a tool called {t['tool']}")
                 continue
-            listed = [ep for ep in bc.ENDPOINTS if t["tool"] in (per_ep[ep] or {})]
             if t.get("endpoints") is not None and set(t["endpoints"]) != set(listed):
                 errors.append(f"{mid}: {t['tool']} is listed on {listed}, not {t['endpoints']}")
     for name in sorted(all_tools - used - set(explained)):
