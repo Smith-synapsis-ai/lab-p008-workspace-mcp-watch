@@ -1,0 +1,649 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/row-bot/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "row-bot",
+  "name": "Row-Bot",
+  "repo": "siddsachar/row-bot",
+  "url": "https://github.com/siddsachar/row-bot",
+  "not_in_map": [],
+  "kind": "app",
+  "about": "a personal AI assistant"
+ },
+ "commit": "a7f480de0520b3f8679c47bb083355add4ea2212",
+ "commit_date": "2026-12-22T18:57:16Z",
+ "checked_at": "2026-12-22T18:59:07Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "tests",
+  "examples",
+  "scripts"
+ ],
+ "files_read": 2214,
+ "project_tools_found": 0,
+ "counts": {
+  "methods": 14,
+  "request_types": 0,
+  "call_sites": 23,
+  "v1": {
+   "covered": 6,
+   "partial": 6,
+   "missing": 2
+  },
+  "v1self": {
+   "covered": 2,
+   "partial": 8,
+   "missing": 4
+  },
+  "policy": 0
+ },
+ "methods": [
+  {
+   "method_id": "calendar.calendarList.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns the calendars on the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "Lists the user's calendars with ID, title, description and time zone. Not returned: access role (can I write to it?), the primary flag, colours, default reminders. No filter by access role, no hidden or deleted entries, no sync token.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 203,
+     "call": "service.calendarList().list(",
+     "confidence": "medium",
+     "why": "the method name is distinctive",
+     "function": "GoogleCalendarSource.events",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 882,
+     "call": "service.calendarList().list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._search_events",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.calendars.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns metadata for a calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "No dedicated tool. `list_events` with a `calendarId` also returns that calendar's title, description and time zone; `list_calendars` returns the same for calendars on the user's list. Location, data owner and conference settings are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 862,
+     "call": "service.calendars().get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._get_current_datetime",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.delete",
+   "product": "calendar",
+   "http_method": "DELETE",
+   "summary": "Deletes an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/delete",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "delete_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests.",
+   "note_v1self": "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 1090,
+     "call": "service.events().delete(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._delete_calendar_event",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns an event based on its Google Calendar ID.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Reads one event by ID, including attendees, recurrence rules and conference links. Extended properties and the iCalendar UID are not in the output.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 213,
+     "call": "self._service().events().get(",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": "GoogleCalendarSource.event",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 480,
+     "call": "service.events().get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "_current",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 712,
+     "call": "service.events().get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._fetch_created_event",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 969,
+     "call": "service.events().get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._update_calendar_event",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.insert",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`).",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 775,
+     "call": "service.events().insert(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._create_event_unlocked",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns events on the specified calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_events",
+     "product": "calendar"
+    }
+   ],
+   "note": "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 205,
+     "call": "service.events().list(",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": "GoogleCalendarSource.events",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 896,
+     "call": "service.events().list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._search_events",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.move",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Moves an event to another calendar, i.e.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/move",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool moves an event to another calendar. `update_event` has a `calendarId`, but it says which calendar holds the event, not where to move it.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 1059,
+     "call": "service.events().move(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._move_calendar_event",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.update",
+   "product": "calendar",
+   "http_method": "PUT",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes only the fields you pass; it cannot replace the whole event. It also has no input for the recurrence rule, the event status, extended properties or event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/calendar_tool.py",
+     "line": 1024,
+     "call": "service.events().update(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarTool._update_calendar_event",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a draft with the `DRAFT` label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/gmail_tool.py",
+     "line": 214,
+     "call": "build_api_resource().users().drafts().create(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_make_custom_draft",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.getProfile",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the current user's Gmail profile.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool returns the account's address, message totals or current history ID.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 152,
+     "call": "service.users().getProfile(",
+     "confidence": "medium",
+     "why": "the method name is distinctive",
+     "function": "GmailSource._scan",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/tools/gmail_tool.py",
+     "line": 475,
+     "call": "service.users().messages().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_read_message",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "reply",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "forward",
+     "product": "gmail"
+    }
+   ],
+   "note": "Sends new mail (`send_message`), replies or replies to all (`reply`) and forwards (`forward`), with text or HTML and base64 attachments up to 25 MB in total. Not inputs: raw MIME, custom headers, and a send-as address to send from.",
+   "note_v1self": "No tool on v1self sends, replies or forwards. An agent there can prepare a draft (`create_draft`, also as a reply) for a person to send.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/send.py",
+     "line": 134,
+     "call": "registry.get_tool(…)._build_api_resource().users().messages().send(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_gmail",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/gmail_tool.py",
+     "line": 184,
+     "call": "build_api_resource().users().messages().send(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_make_custom_send",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads all messages of a thread with sender, recipients, subject, date, labels, body and attachment names. Drafts in the thread are left out, and other headers (for example `Message-ID`, `Reply-To`) and the MIME structure are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 146,
+     "call": "service.users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailSource._threads",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 173,
+     "call": "self._service().users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailSource.still_last",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/gmail_tool.py",
+     "line": 495,
+     "call": "service.users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_search_gmail",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/row_bot/tools/gmail_tool.py",
+     "line": 505,
+     "call": "service.users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "_get_gmail_thread",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the threads in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "Searches with Gmail query syntax. At most 50 per page (REST: 500). Trash can be included, spam cannot. Filter by label name in the query (`label:`), not by label ID.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/row_bot/proactive/sources.py",
+     "line": 145,
+     "call": "service.users().threads().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailSource._threads",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}
