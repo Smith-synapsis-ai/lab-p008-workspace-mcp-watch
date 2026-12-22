@@ -46,6 +46,7 @@ Besides the [main page](https://smith-synapsis-ai.github.io/lab-p008-workspace-m
 - [`/mcp/v1` or `/mcp/v1self`?](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/google-workspace-mcp-v1-vs-v1self/)
 - [The full list of tools](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/q/google-workspace-mcp-server-tools-list/)
 - [Every Gmail tool and Gmail API method](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/products/gmail/)
+- [Which of google_workspace_mcp's Google API calls have a tool on Google's servers?](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/google-workspace-mcp/)
 
 [`tools/build_pages.py`](tools/build_pages.py) writes them, and the sitemap, at every deploy. The answers are computed from the data, so a "yes" becomes a "no" on the day Google removes a tool. To see them locally:
 
@@ -87,6 +88,10 @@ It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, 
 
 This is pattern matching, not a compiler. It misses calls whose method or URL is built at run time, Ruby method names, the `google-apps-chat` and `google-apps-meet` libraries, and Apps Script's built-in `GmailApp` and `DriveApp`. The scanner is one file without dependencies, [`site/scan/wsgap.js`](site/scan/wsgap.js); `npm test` runs its tests.
 
+## Open-source projects, call by call
+
+[`compare/projects.json`](compare/projects.json) lists open-source projects that call the Workspace REST APIs. [`tools/compare.py`](tools/compare.py) scans the code of each one after the daily check, without its tests and without running it, and writes [`data/compare/`](data/compare): each REST method the code calls, its status on `v1` and `v1self`, our note, the lines of code, and, for Python, the project's own MCP tools that lead there. To add a project, add an entry to the list.
+
 ## Use the data
 
 ```
@@ -124,7 +129,7 @@ The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) h
 ## Licences
 
 - Code: [MIT](LICENSE).
-- Our data (`mapping/`, `data/coverage.*`, `data/changes.csv`, `data/feed.xml`): [CC0 1.0](LICENSE-DATA).
+- Our data (`mapping/`, `data/coverage.*`, `data/compare/`, `data/changes.csv`, `data/feed.xml`): [CC0 1.0](LICENSE-DATA).
 - Tool names, titles, annotations and parameter names in `data/live/`, and the REST method lists in `data/discovery/` are Google's, reproduced as factual interface data with attribution.
 
 To cite this, see [`CITATION.cff`](CITATION.cff).

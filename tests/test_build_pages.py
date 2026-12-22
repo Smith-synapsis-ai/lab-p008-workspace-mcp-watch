@@ -80,6 +80,7 @@ def test_every_product_and_question_has_a_page_linked_from_the_main_page(built):
     products = {e["product"] for e in json.loads((ROOT / "data/live/index.json").read_text())["endpoints"]}
     products |= {m["product"] for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]}
     want = {f"products/{p}/" for p in products} | {f"q/{q['slug']}/" for q in bp.QUESTIONS}
+    want |= {f"compare/{p.stem}/" for p in (ROOT / "data/compare").glob("*.json")}
     assert want == set(built.paths) - {"", "scan/"}
     for path in want:
         assert f'<a href="{path}">' in built.html(), path
@@ -362,6 +363,84 @@ def test_no_text_on_a_page_matches_the_hash_of_a_live_description(built):
                 continue
             for text in (text_of(block), text_of(block).rstrip("."), text_of(block) + "."):
                 assert hashlib.sha256(text.encode()).hexdigest() not in hashes, (path, text)
+
+
+# ------------------------------------------------------------ one project, call by call
+
+COMPARED = [json.loads(p.read_text()) for p in sorted((ROOT / "data/compare").glob("*.json"))]
+each_project = pytest.mark.parametrize("d", COMPARED, ids=lambda d: d["project"]["slug"])
+
+
+def sections(page):
+    """h2 id -> its html, for the three lists of methods."""
+    parts = re.split(r'<h2 id="(\w[\w-]*)">', page)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+@each_project
+def test_compare_page_counts_and_lists_equal_the_data(built, d):
+    page, n = built.html(f"compare/{d['project']['slug']}"), len(d["methods"])
+    want = {e: {s: [m["method_id"] for m in d["methods"] if m[e] == s] for s in ("covered", "partial", "missing")} for e in bp.EPS}
+    lead = text_of(re.search(r'<p class="lead">(.*?)</p>', page, re.S)[1])
+    v1, own = ({s: len(ids) for s, ids in want[e].items()} for e in bp.EPS)
+    assert f"calls {n} different" in lead
+    assert f"have a tool for {v1['covered']} of them, a tool that does part of the job for {v1['partial']}, and no tool for {v1['missing']}." in lead
+    assert lead.endswith(f"the numbers are {own['covered']}, {own['partial']} and {own['missing']}.")
+    for status, ids in want["v1"].items():
+        assert sorted(re.findall(r'<tr id="([^"]+)">', sections(page)[status])) == sorted(ids), status
+    for m in d["methods"]:
+        row = text_of(re.search(rf'<tr id="{re.escape(m["method_id"])}">.*?</tr>', page, re.S)[0])
+        if m["v1"] != "covered":
+            assert text_of(bp.prose(m["note"] or "No tool does this")) in row, m["method_id"]
+        assert not m["project_tools"] or m["project_tools"][0] in row
+    assert d["commit"][:7] in page and bp.day(d["commit_date"]) in text_of(page) and bp.day(d["coverage_checked"]) in text_of(page)
+
+
+@each_project
+def test_compare_data_agrees_with_itself_and_has_no_test_code(d):
+    import compare
+    assert d["counts"] == compare.counts(d["methods"])
+    assert not [s for m in d["methods"] for s in m["sites"] if compare.TEST_FILE.search(s["file"]) or set(s["file"].split("/")) & set(d["excluded"])]
+    assert all(m["note"] for m in d["methods"] if m["v1"] == "partial")
+
+
+@each_project
+def test_compare_page_makes_no_sweeping_claim(built, d):
+    main = re.search(r'<p class="lead">.*</main>', built.html(f"compare/{d['project']['slug']}"), re.S)[0]
+    prose = re.sub(r"<table.*?</table>|<pre.*?</pre>|<nav.*?</nav>", " ", main, flags=re.S)
+    prose = text_of(re.sub(r"</(?:p|li|h2|h3|summary)>", ". ", prose))
+    assert not [s for s in re.split(r"(?<=[.:;?]) ", prose) if re.search(r"\b(only|all|every|each|always|never)\b", s, re.I) and not re.search(r"\d", s)]
+
+
+@each_project
+def test_product_pages_and_home_point_to_the_compared_project(built, d):
+    path = f"compare/{d['project']['slug']}/"
+    for p in {m["product"] for m in d["methods"]}:
+        gone = sum(m["product"] == p and m["v1"] == "missing" for m in d["methods"])
+        page = built.html(f"products/{p}")
+        assert f'href="../../{path}{f"#missing-{p}" if gone else ""}"' in page, p
+        assert not gone or re.search(rf"on v1, {gone} of them (has|have) no tool", text_of(page))
+    assert f"{d['counts']['v1']['missing']} of the {d['counts']['methods']} API methods it calls" in text_of(built.html())
+    rows = (built.out / "data" / "compare" / f"{d['project']['slug']}.csv").read_text().splitlines()
+    assert len(rows) == d["counts"]["methods"] + 1
+
+
+def test_site_builds_without_compared_projects(site):
+    shutil.rmtree(site.out / "data/compare")
+    assert not [p for p in site.build().paths if p.startswith("compare/")]
+    assert "Open-source projects" not in site.html() and "Running " not in text_of(site.html("products/gmail"))
+
+
+def test_names_from_the_scanned_project_are_escaped(site):
+    slug = COMPARED[0]["project"]["slug"]
+
+    def change(d):
+        m = next(m for m in d["methods"] if m["v1"] == "missing")
+        m["project_tools"] = ["<img src=x>"]
+        m["sites"][0]["file"] = 'a"><script>x</script>.py'
+    site.edit(f"compare/{slug}.json", change)
+    page = site.build().html(f"compare/{slug}")
+    assert "<img" not in page and "<script>x" not in page
 
 
 # ------------------------------------------------------------ errors found by a blind fact-check stay fixed

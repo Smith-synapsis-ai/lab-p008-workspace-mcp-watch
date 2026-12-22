@@ -58,6 +58,7 @@ tbody th { font-weight: 600; }
   table.answers, table.methods, table.diff, table.tools { table-layout: fixed; }
   .answers th:nth-child(1) { width: 25%; } .answers th:nth-child(2) { width: 13%; } .answers th:nth-child(3) { width: 13%; } .answers th:nth-child(4) { width: 17%; }
   .methods th:nth-child(1) { width: 33%; } .methods th:nth-child(2) { width: 10%; } .methods th:nth-child(3) { width: 10%; } .methods th:nth-child(4) { width: 17%; }
+  .compare th:nth-child(1) { width: 27%; } .compare th:nth-child(2), .compare th:nth-child(3) { width: 9%; } .compare th:nth-child(4) { width: 25%; }
   .diff th:nth-child(1) { width: 16%; } .diff th:nth-child(2) { width: 54%; }
   .tools th, .tools td { overflow-wrap: anywhere; }
   .inputs th:nth-child(1) { width: 24%; } .inputs th:nth-child(2) { width: 10%; } .inputs th:nth-child(3) { width: 33%; }
