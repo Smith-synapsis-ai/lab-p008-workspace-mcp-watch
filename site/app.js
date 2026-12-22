@@ -47,7 +47,9 @@
       { t: "Rename", tool: "update_file", input: "title" },
       { t: "Move to trash", tool: "trash_file", approval: true },
       { t: "Delete permanently", method: "drive.files.delete" }],
-      after: "If the tool is listed but your call fails with \"The request's OAuth scopes do not allow updating this file\", the limit is the access the app was granted, not a missing tool.",
+      after: ["If a call fails with \"The request's OAuth scopes do not allow updating this file\", look at the access the app was granted; the tool itself is there. Google's ",
+        ["https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file", "page for update_file"], " accepts the full drive scope or drive.file, but its ",
+        ["https://developers.google.com/workspace/drive/api/guides/configure-mcp-server", "setup guide"], " tells developers to add only drive.readonly and drive.file. The drive.file scope reaches only files the app created, or files the user opened with it or shared with it. Checked 22 Dec 2026."],
       asked: [["claude-ai-mcp#1357", "https://github.com/anthropics/claude-ai-mcp/issues/1357"]] },
     { id: "drive-share", q: "Can it share a Drive file?", product: "drive", parts: [
       { t: "Share with a person, group or link", method: "drive.permissions.create" },
@@ -265,7 +267,7 @@
         el("div", { "class": "scroll" }, [el("table", { "class": "answers" }, [
           el("thead", null, [el("tr", null, ["Action", "v1", "v1self", "Tool", "Detail"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
           el("tbody", null, trs)])]),
-        q.after ? el("p", { "class": "small", text: q.after }) : null,
+        q.after ? el("p", { "class": "small" }, q.after.map(function (x) { return Array.isArray(x) ? link(x[0], x[1]) : x; })) : null,
         q.asked.length ? el("p", { "class": "muted small" }, ["Asked in "].concat(commas(q.asked.map(function (a) { return link(a[1], a[0]); })))) : null
       ]);
     }));
