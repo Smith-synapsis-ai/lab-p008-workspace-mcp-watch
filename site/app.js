@@ -77,7 +77,7 @@
       { t: "Add rows at the end", method: "sheets.spreadsheets.values.append" },
       { t: "Write values to a range", method: "sheets.spreadsheets.values.update" },
       { t: "Choose how input is parsed (valueInputOption)", tool: "update_values", input: "valueInputOption" },
-      { t: "Create a new spreadsheet", method: "sheets.spreadsheets.create" }],
+      { t: "Create a new spreadsheet (through the Drive server)", tool: "create_file", product: "drive", say: "The Sheets server has no tool for this; create_file on the Drive server can make an empty spreadsheet." }],
       asked: [["agents#2072", "https://github.com/fazer-ai/agents/issues/2072"]] },
     { id: "tasks", q: "Can it create, delete or restore tasks?", product: "tasks", parts: [
       { t: "Create a task", method: "tasks.tasks.insert" },
@@ -245,7 +245,7 @@
           if (m && m.note) note.push(m.note + " ");
           if (m && m.note_v1self && !part.approval) note.push(m.note_v1self + " ");
         } else {
-          v1 = toolVerdict(q.product, part, "v1"); vs = toolVerdict(q.product, part, "v1self");
+          v1 = toolVerdict(part.product || q.product, part, "v1"); vs = toolVerdict(part.product || q.product, part, "v1self");
           var there = v1.v === "yes" || vs.v === "yes";
           tools = there ? [code(part.tool)] : [];
           if (part.input) note.push(there ? el("span", null, ["Uses the input ", code(part.input), ". "]) :
