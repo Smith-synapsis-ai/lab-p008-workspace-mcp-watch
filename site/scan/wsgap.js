@@ -14,6 +14,10 @@ const LANG = {
 };
 export const EXTENSIONS = Object.keys(LANG);
 
+// Test code, by its path inside the scanned folder. The same rule as TEST_FILE in tools/compare.py.
+const TEST_FILE = /(^|\/)(tests?|__tests__|testdata)\/|(^|\/)(test_[^/]*|conftest)\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$/;
+export const isTestFile = (name) => TEST_FILE.test(name.replaceAll("\\", "/"));
+
 // Words in a variable name that point to a product.
 const NAME_WORDS = {
   gmail: "gmail", drive: "drive", gdrive: "drive", calendar: "calendar", gcal: "calendar", gcalendar: "calendar",
@@ -771,13 +775,15 @@ export function scanFiles(files, coverage) {
 }
 
 export function summarize(findings) {
-  const count = (ep) => {
+  const count = (ep, list = findings) => {
     const c = { covered: 0, partial: 0, missing: 0, unknown: 0, ambiguous: 0 };
-    for (const f of findings) c[Object.hasOwn(c, f[ep]) ? f[ep] : "unknown"]++;
+    for (const f of list) c[Object.hasOwn(c, f[ep]) ? f[ep] : "unknown"]++;
     return c;
   };
   const requests = findings.filter((f) => f.kind === "request").length;
-  return { total: findings.length, calls: findings.length - requests, request_types: requests, v1: count("v1"), v1self: count("v1self") };
+  // Each method once, as on the compare pages; a call that fits more than one method is left out.
+  const each = [...new Map(findings.filter((f) => f.method_id).map((f) => [f.method_id, f])).values()];
+  return { methods: { total: each.length, v1: count("v1", each), v1self: count("v1self", each) }, total: findings.length, calls: findings.length - requests, request_types: requests, v1: count("v1"), v1self: count("v1self") };
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -785,7 +791,9 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function summaryText(s) {
   if (!s.total) return "No Google Workspace REST calls found.";
   const side = (c) => `${c.covered} covered, ${c.partial} partial, ${c.missing} missing` + (c.unknown ? `, ${c.unknown} unknown` : "");
-  let t = plural(s.calls, "call");
+  const m = s.methods;
+  let t = m.total ? `${plural(m.total, "different method")}: ${side(m.v1)} on v1; ${side(m.v1self)} on v1self.\n` : "";
+  t += plural(s.calls, "call");
   if (s.request_types) t += ` and ${plural(s.request_types, "batchUpdate request type")}`;
   t += ` found. On v1: ${side(s.v1)}. On v1self: ${side(s.v1self)}.`;
   if (s.v1.ambiguous) t += ` ${s.v1.ambiguous} could be more than one method; check by hand.`;

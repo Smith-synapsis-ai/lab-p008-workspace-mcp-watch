@@ -85,7 +85,7 @@
     <p><label for="files">Or pick files</label> <input type="file" id="files" multiple disabled></p>
     <p><label for="folder">Or pick a folder</label> <input type="file" id="folder" webkitdirectory multiple disabled></p>
   </div>
-  <p class="muted small">Your browser may say "upload" when you pick a folder. The files are only read on your computer. Folders such as <code>node_modules</code>, <code>vendor</code> and <code>dist</code>, and files over 1 MB, are skipped.</p>
+  <p class="muted small">Your browser may say "upload" when you pick a folder. The files are only read on your computer. Folders such as <code>node_modules</code>, <code>vendor</code> and <code>dist</code>, test files such as <code>tests/</code> and <code>*.test.ts</code>, and files over 1 MB, are skipped. To scan a test file, pick it as a file.</p>
 </section>
 
 <section id="results" aria-labelledby="results-h" hidden>
@@ -109,7 +109,7 @@
     <li><strong>"Covered" means Google lists a tool that does the same operation for the common case, judged from its inputs and description.</strong> A call can still need an OAuth scope or the user's approval. <a href="../#listed-h">More on this</a>.</li>
     <li><code>v1</code> is for apps that can show the user Google's approval form, <code>v1self</code> for apps that cannot. <a href="../#endpoints">Google's wording</a>.</li>
     <li>When a call fits more than one method, the result lists them all and does not choose. "Medium" and "low" mark findings that rest on weaker evidence.</li>
-    <li>It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, and <code>batchUpdate</code> request types. It does not know Ruby method names, the newer <code>google-apps-chat</code> and <code>google-apps-meet</code> libraries, or Apps Script's built-in <code>GmailApp</code> and <code>DriveApp</code>.</li>
+    <li>It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, an HTTP verb with an API path (<code>request("GET", "/gmail/v1/users/me/labels")</code>), and <code>batchUpdate</code> request types. It does not know Ruby method names, the newer <code>google-apps-chat</code> and <code>google-apps-meet</code> libraries, or Apps Script's built-in <code>GmailApp</code> and <code>DriveApp</code>.</li>
   </ul>
 </section>
 
@@ -117,7 +117,7 @@
   <h2 id="command-line">Command line</h2>
   <p>The same scanner, for a whole project or for CI. It needs Node.js 18 or later and git, and reads files on your computer only:</p>
   <pre><code>npx -y --allow-git=root github:Smith-synapsis-ai/lab-p008-workspace-mcp-watch path/to/project</code></pre>
-  <p>Add <code>--format markdown</code> for an issue or a pull request, <code>--format json</code> for a script, or <code>--fail-on missing</code> to stop a build when a call has no tool. <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch#scanner">All options</a>.</p>
+  <p>Add <code>--format markdown</code> for an issue or a pull request, <code>--format json</code> for a script, or <code>--fail-on missing</code> to stop a build when a call has no tool. Test files are skipped unless you add <code>--include-tests</code>. <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch#scanner">All options</a>.</p>
 </section>
 </main>
 

@@ -298,3 +298,9 @@ def test_only_one_folder_and_an_app_without_tools(script):
     assert not any(m["project_tools"] for m in data["methods"]) and data["project_tools_found"] == 0
     assert {s["file"] for m in data["methods"] for s in m["sites"]} == {"src/server.ts", "src/helpers.ts", "src/handler.ts", "src/switch.ts", "src/cells.ts"}
     assert data["project"]["kind"] == "app" and data["project"]["only"] == ["src"]
+
+
+def test_the_scanner_skips_the_same_test_files():
+    source = (ROOT / "site/scan/wsgap.js").read_text(encoding="utf-8")
+    rule = source.split("const TEST_FILE = /", 1)[1].split("$/;", 1)[0] + "$"
+    assert rule.replace("\\/", "/") == compare.TEST_FILE.pattern

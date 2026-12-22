@@ -32,6 +32,32 @@ test("folders above the scanned one stay out of the names", () => {
   assert.equal(JSON.parse(r.stdout).findings[0].file, path.join("app", "send.js"));
 });
 
+test("test files are skipped unless --include-tests is given or they are named", () => {
+  const call = "gmail.users.messages.send({});\n", py = "service.users().messages().send(userId='me')\n";
+  const tests = ["tests/a.js", "src/__tests__/b.ts", "src/c.test.ts", "src/d.spec.mjs", "src/test_e.py", "src/conftest.py", "src/f_test.go"];
+  const code = ["src/latest/a.js", "src/contest.js", "src/testing/b.js", "src/test-helpers.js", "src/attest.py", "src/my_tests.js"]; // names that only look alike
+  for (const f of [...tests, ...code]) put(`mixed/${f}`, f.endsWith(".py") ? py : call);
+  const scan = (...a) => { const r = run(...a, "--format", "json"); return { ...JSON.parse(r.stdout), err: r.stderr }; };
+  const names = (r) => r.findings.map((f) => f.file.split(path.sep).slice(1).join("/")).sort();
+  const plain = scan("mixed"), all = scan("mixed", "--include-tests");
+  assert.deepEqual(names(plain), [...code].sort());
+  assert.equal(plain.skipped_tests, tests.length);
+  assert.match(plain.err, /7 test files skipped \(--include-tests reads them\)/);
+  assert.deepEqual(names(all), [...tests, ...code].sort());
+  assert.equal(all.skipped_tests, 0);
+  assert.equal(scan("mixed/tests").findings.length, 1); // a folder or file that is named is read
+  assert.equal(scan("mixed/src/c.test.ts").findings.length, 1);
+});
+
+test("the summary counts each method once, then the calls", () => {
+  put("twice/a.js", "gmail.users.messages.send({});\ngmail.users.messages.send({});\ngmail.users.history.list({});\n");
+  const r = run("twice"), s = JSON.parse(run("twice", "--format", "json").stdout).summary;
+  assert.match(r.stdout, /^2 different methods: \d covered, \d partial, \d missing on v1; .* on v1self\.\n3 calls found\. On v1: /);
+  assert.equal(s.methods.total, 2);
+  assert.equal(s.methods.v1.covered + s.methods.v1.partial + s.methods.v1.missing, 2);
+  assert.deepEqual([s.total, s.calls, s.request_types], [3, 3, 0]);
+});
+
 test("table and Markdown", () => {
   assert.match(run("app").stdout, /send\.js:1 +gmail\.users\.messages\.send/);
   assert.match(run("app", "--format=markdown").stdout, /^\| app\/send\.js:1 \|/m);

@@ -67,6 +67,7 @@ npx -y --allow-git=root github:Smith-synapsis-ai/lab-p008-workspace-mcp-watch pa
 It reads files on your computer only. Example output on 22 December 2026:
 
 ```
+4 different methods: 2 covered, 1 partial, 1 missing on v1; 0 covered, 1 partial, 3 missing on v1self.
 4 calls found. On v1: 2 covered, 1 partial, 1 missing. On v1self: 0 covered, 1 partial, 3 missing.
 
 WHERE       REST METHOD                V1       V1SELF   MCP TOOL
@@ -81,10 +82,11 @@ agent.py:8  drive.permissions.create   partial  missing  share_file (v1 only)
 | `--format table\|markdown\|json` | Markdown adds our note for each call, ready for an issue or a pull request |
 | `--fail-on missing\|partial` | exit with code 1 if such a call is found, for CI; `partial` includes missing |
 | `--endpoint v1\|v1self` | the endpoint `--fail-on` looks at; default `v1` |
-| `--exclude <name>` | skip folders or files with this name, for example `tests`; can be repeated |
+| `--include-tests` | read test files too; by default `tests/`, `*.test.ts`, `test_*.py` and the like are skipped |
+| `--exclude <name>` | skip folders or files with this name, for example `examples`; can be repeated |
 | `--coverage <file\|url>` | use another `coverage.json` than the copy in the package |
 
-It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, and the `batchUpdate` request types of Sheets, Docs and Slides. When a call fits more than one method, it lists them all and does not choose.
+It knows Google's client libraries for Python, Node.js, Go, Java, .NET and PHP, Apps Script advanced services, raw REST URLs, an HTTP verb with an API path (`request("GET", "/gmail/v1/users/me/labels")`), and the `batchUpdate` request types of Sheets, Docs and Slides. When a call fits more than one method, it lists them all and does not choose.
 
 This is pattern matching, not a compiler. It misses calls whose method or URL is built at run time, Ruby method names, the `google-apps-chat` and `google-apps-meet` libraries, and Apps Script's built-in `GmailApp` and `DriveApp`. The scanner is one file without dependencies, [`site/scan/wsgap.js`](site/scan/wsgap.js); `npm test` runs its tests.
 

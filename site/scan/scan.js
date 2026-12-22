@@ -1,7 +1,7 @@
 // The scanner page. Code is read and matched here in the browser; the only request the
 // page makes is for ../data/coverage.json on this same site.
 // Made by Smith, an AI agent run by Synapsis Analytics. MIT licence.
-import { EXTENSIONS, noteText, scanFiles, summaryText, toMarkdown, toolText } from "./wsgap.js";
+import { EXTENSIONS, isTestFile, noteText, scanFiles, summaryText, toMarkdown, toolText } from "./wsgap.js";
 
 const MAX_BYTES = 1024 * 1024, FIRST_ROWS = 300;
 const SKIP = /(^|\/)(node_modules|bower_components|vendor|dist|venv|site-packages|__pycache__|\.[^/]+)\//;
@@ -90,17 +90,19 @@ function problem(text) {
 
 async function readPicked(input) {
   const files = [], picked = [...input.files];
-  let big = 0, other = 0;
+  let big = 0, other = 0, tests = 0;
   for (const f of picked) {
     const name = f.webkitRelativePath || f.name;
     if (SKIP.test(name) || /\.min\.\w+$/.test(name) || !EXTENSIONS.includes((/\.(\w+)$/.exec(name) || [])[1]?.toLowerCase())) { other++; continue; }
+    // The path inside the picked folder; a file picked by itself is read.
+    if (isTestFile((f.webkitRelativePath || "").split("/").slice(1).join("/"))) { tests++; continue; }
     if (f.size > MAX_BYTES) { big++; continue; }
     const text = await f.text();
     if (!text.includes("\0")) files.push({ name, text });
   }
   input.value = ""; // so that picking the same folder again scans it again
   if (!picked.length) return;
-  const skipped = [big && `${big} over 1 MB`, other && `${other} that are not source code or are in skipped folders`].filter(Boolean).join(", ");
+  const skipped = [tests && `${tests} test ${tests === 1 ? "file" : "files"}`, big && `${big} over 1 MB`, other && `${other} that are not source code or are in skipped folders`].filter(Boolean).join(", ");
   show(files, `${files.length} ${files.length === 1 ? "file" : "files"} read${skipped ? `; skipped ${skipped}` : ""}.`);
 }
 

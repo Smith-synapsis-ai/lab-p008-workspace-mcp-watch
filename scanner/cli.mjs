@@ -5,7 +5,7 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CAVEATS, EXTENSIONS, PAGE, scanFiles, summaryText, toMarkdown, toolText } from "../site/scan/wsgap.js";
+import { CAVEATS, EXTENSIONS, PAGE, isTestFile, scanFiles, summaryText, toMarkdown, toolText } from "../site/scan/wsgap.js";
 
 const SKIP = new Set(["node_modules", "bower_components", "vendor", "dist", "venv", "site-packages", "__pycache__"]);
 const MAX = 1024 * 1024;
@@ -20,6 +20,7 @@ Google's Workspace MCP servers have a tool for it, on v1 and on v1self.
   --fail-on missing|partial      exit with code 1 if such a call is found (partial includes missing)
   --endpoint v1|v1self           the endpoint --fail-on looks at (default: v1)
   --exclude <name>               skip folders or files with this name; can be repeated
+  --include-tests                read test files too (default: skip tests/, *.test.ts, test_*.py and the like)
   --help
 
 Exit codes: 0 done, 1 --fail-on found something, 2 wrong use or unreadable input.
@@ -29,7 +30,7 @@ ${PAGE}scan/
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const o = { paths: [], format: "table", coverage: path.join(HERE, "..", "data", "coverage.json"), failOn: null, endpoint: "v1", exclude: new Set() };
+  const o = { paths: [], format: "table", coverage: path.join(HERE, "..", "data", "coverage.json"), failOn: null, endpoint: "v1", exclude: new Set(), tests: false };
   const choices = { "--format": ["format", ["table", "markdown", "json"]], "--fail-on": ["failOn", ["missing", "partial"]], "--endpoint": ["endpoint", ["v1", "v1self"]] };
   for (let i = 0; i < argv.length; i++) {
     const [flag, ...rest] = argv[i].split("=");
@@ -41,6 +42,7 @@ function parseArgs(argv) {
       o[key] = v;
     } else if (flag === "--coverage") o.coverage = value();
     else if (flag === "--exclude") o.exclude.add(value());
+    else if (argv[i] === "--include-tests") o.tests = true;
     else if (flag.startsWith("-")) throw new UsageError(`unknown option ${flag}`);
     else o.paths.push(argv[i]);
   }
@@ -98,21 +100,24 @@ async function main() {
   const coverage = await readCoverage(o.coverage);
   if (!Array.isArray(coverage.methods)) throw new UsageError(`${o.coverage} is not a coverage.json`);
   const files = [], skipped = [], seen = new Set();
+  let tests = 0;
   for (const target of o.paths) {
     for await (const file of walk(target, o.exclude)) {
       const real = path.resolve(file);
       if (seen.has(real)) continue;
       seen.add(real);
+      // The path inside the folder that was named: a test file or folder that someone names is read.
+      if (!o.tests && isTestFile(path.relative(target, file))) { tests++; continue; }
       const name = outside(real) ? path.join(path.basename(path.resolve(target)), path.relative(target, file)) : path.relative(process.cwd(), real);
       if ((await stat(file)).size > MAX) { skipped.push(name); continue; }
       const text = await readFile(file, "utf8");
       if (!text.includes("\0")) files.push({ name, text });
     }
   }
-  const result = { ...scanFiles(files, coverage), skipped_over_1mb: skipped };
+  const result = { ...scanFiles(files, coverage), skipped_over_1mb: skipped, skipped_tests: tests };
   const print = { json: () => JSON.stringify(result, null, 2) + "\n", markdown: () => toMarkdown(result), table: () => table(result) };
   process.stdout.write(print[o.format]());
-  process.stderr.write(`${files.length} ${files.length === 1 ? "file" : "files"} read${skipped.length ? `, ${skipped.length} over 1 MB skipped: ${skipped.map(clean).join(", ")}` : ""}\n`);
+  process.stderr.write(`${files.length} ${files.length === 1 ? "file" : "files"} read${skipped.length ? `, ${skipped.length} over 1 MB skipped: ${skipped.map(clean).join(", ")}` : ""}${tests ? `, ${tests} test ${tests === 1 ? "file" : "files"} skipped (--include-tests reads them)` : ""}\n`);
   const bad = o.failOn === "partial" ? ["missing", "partial"] : o.failOn ? ["missing"] : [];
   return result.findings.some((f) => bad.includes(f[o.endpoint])) ? 1 : 0;
 }

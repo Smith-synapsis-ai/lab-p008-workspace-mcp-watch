@@ -292,7 +292,7 @@ def scan(checkout: Path, project: dict, coverage: Path) -> dict:
     out = {"findings": [], "unmatched": [], "not_requests": [], "files": 0}
     for folder in project.get("only") or [""]:
         target = checkout / folder
-        result = json.loads(run("node", SCANNER, "--format", "json", "--coverage", coverage, *args, target, cwd=ROOT))
+        result = json.loads(run("node", SCANNER, "--format", "json", "--include-tests", "--coverage", coverage, *args, target, cwd=ROOT))
         out["files"] += result["files"]
         for key in ("findings", "unmatched", "not_requests"):
             for entry in result[key]:                                  # names start inside the project
