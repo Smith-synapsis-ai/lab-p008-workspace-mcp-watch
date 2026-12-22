@@ -57,6 +57,7 @@
 <section id="methods" aria-labelledby="methods-h">
   <h2 id="methods-h">All REST methods</h2>
   <p>On <code>v1self</code>, a method counts as partial when Google says its tool needs the user's approval (moving to the trash, for example), or returns only part of the results. An app that cannot show the approval form gets an error on those calls.</p>
+  <p><strong>Covered on <code>v1self</code> does not mean approval-free.</strong> Google says: “Specific calls might still require form elicitation depending on policy and target resources” (<a href="https://developers.google.com/workspace/guides/mcp-elicitation">Google’s approvals page</a>). Editing a file that is shared with other people is one example: by default Google asks for approval, so a covered Docs, Sheets or Slides edit can still be blocked on a shared file.</p>
   <details>
     <summary>What the statuses mean</summary>
     <dl class="legend">
