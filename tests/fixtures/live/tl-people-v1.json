@@ -1,0 +1,20 @@
+{
+ "id": 1,
+ "jsonrpc": "2.0",
+ "result": {
+  "tools": [
+   {
+    "name": "get_user_profile",
+    "description": "Test text: reads a profile.",
+    "annotations": {
+     "title": "Profile",
+     "readOnlyHint": true
+    },
+    "inputSchema": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ]
+ }
+}

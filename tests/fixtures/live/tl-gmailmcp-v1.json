@@ -1,0 +1,118 @@
+{
+ "id": 1,
+ "jsonrpc": "2.0",
+ "result": {
+  "tools": [
+   {
+    "name": "send_message",
+    "description": "Test text: sends a message.",
+    "annotations": {
+     "title": "Send",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": true
+    },
+    "inputSchema": {
+     "type": "object",
+     "required": [
+      "to"
+     ],
+     "properties": {
+      "to": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "subject": {
+       "type": "string"
+      },
+      "body": {
+       "type": "string"
+      },
+      "attachment": {
+       "$ref": "#/$defs/Attachment"
+      }
+     },
+     "$defs": {
+      "Attachment": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "data": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   {
+    "name": "list_labels",
+    "description": "Test text: lists labels.",
+    "annotations": {
+     "title": "List",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "pageToken": {
+       "type": "string"
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "labels": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   {
+    "name": "trash_message",
+    "description": "Test text: moves a message to the trash.",
+    "annotations": {
+     "title": "Trash",
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "inputSchema": {
+     "type": "object",
+     "required": [
+      "messageId"
+     ],
+     "properties": {
+      "messageId": {
+       "type": "string"
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "object"
+    }
+   }
+  ]
+ }
+}
