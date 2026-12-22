@@ -1,0 +1,342 @@
+# REST to MCP mapping: Google Docs. Reviewed by Smith, an AI agent of Synapsis Analytics, 22 Dec 2026. CC0 1.0.
+# Judged from the tools' input schemas and descriptions, not by calling the tools.
+# Rule for batchUpdate request types (`docs.documents.batchUpdate#type`):
+#   covered = `update_doc` lists the type and documents the fields for its main job;
+#   partial = the type is not listed, or the description leaves out a whole part of what the type does.
+# The tool lists are identical on v1 and v1self.
+
+docs.documents.batchUpdate:
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "The tool lists 46 of the 53 REST request types. Not listed: `deleteComment`, `deleteCommentReply` and the five dropdown requests. The `requests` input accepts any REST Request object, so they may still work; not confirmed. `writeControl` is there, including `writeMode` SUGGEST for suggested edits."
+  source: "live tools/list 2026-12-22: update_doc input `requests` (array of free-form objects), `writeControl.writeMode`; description \"The list of possible updates\" compared with REST Request (Discovery 20261217)"
+"docs.documents.batchUpdate#acceptSuggestion":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: suggestions
+  source: "live tools/list 2026-12-22: update_doc description lists `acceptSuggestion` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#addCommentReply":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: comments
+  note: "Also resolves or reopens a thread (`post.commentAction`: RESOLVE, REOPEN)."
+  source: "live tools/list 2026-12-22: update_doc description lists `addCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#addDocumentTab":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tabs
+  source: "live tools/list 2026-12-22: update_doc description lists `addDocumentTab` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#createDropdownDefinition":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: dropdowns
+  note: "Dropdown requests are not in the description's list of possible updates. The `requests` input accepts any REST Request object, so the call may still work; not confirmed."
+  source: "live tools/list 2026-12-22: `createDropdownDefinition` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#createFooter":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: headers-footers
+  note: "The description also offers type `FIRST_PAGE`, which the REST reference does not list."
+  source: "live tools/list 2026-12-22: update_doc description lists `createFooter` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#createFootnote":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: headers-footers
+  source: "live tools/list 2026-12-22: update_doc description lists `createFootnote` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#createHeader":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: headers-footers
+  note: "The description also offers type `FIRST_PAGE`, which the REST reference does not list."
+  source: "live tools/list 2026-12-22: update_doc description lists `createHeader` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#createNamedRange":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_doc description lists `createNamedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#createParagraphBullets":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `createParagraphBullets` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteComment":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: comments
+  note: "The description's list of possible updates does not include it, while the Sheets and Slides tools do list it. The `requests` input accepts any REST Request object, so the call may still work; not confirmed. `addCommentReply` with RESOLVE closes a thread without deleting it."
+  source: "live tools/list 2026-12-22: `deleteComment` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#deleteCommentReply":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: comments
+  note: "The description's list of possible updates does not include it, while the Sheets and Slides tools do list it. The `requests` input accepts any REST Request object, so the call may still work; not confirmed. `addCommentReply` with RESOLVE closes a thread without deleting it."
+  source: "live tools/list 2026-12-22: `deleteCommentReply` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#deleteContentRange":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteContentRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteDropdownDefinition":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: dropdowns
+  note: "Dropdown requests are not in the description's list of possible updates. The `requests` input accepts any REST Request object, so the call may still work; not confirmed."
+  source: "live tools/list 2026-12-22: `deleteDropdownDefinition` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#deleteFooter":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: headers-footers
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteFooter` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteHeader":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: headers-footers
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteHeader` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteNamedRange":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteNamedRange` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteParagraphBullets":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteParagraphBullets` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deletePositionedObject":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `deletePositionedObject` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteSuggestion":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: suggestions
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteSuggestion` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteTab":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tabs
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteTab` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteTableColumn":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteTableColumn` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#deleteTableRow":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `deleteTableRow` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertComment":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_doc description lists `insertComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertDate":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `insertDate` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertDropdown":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: dropdowns
+  note: "Dropdown requests are not in the description's list of possible updates. The `requests` input accepts any REST Request object, so the call may still work; not confirmed."
+  source: "live tools/list 2026-12-22: `insertDropdown` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#insertInlineImage":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "The image must be at a public URL (`uri`); there is no upload input."
+  source: "live tools/list 2026-12-22: update_doc description lists `insertInlineImage` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertPageBreak":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `insertPageBreak` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertPerson":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `insertPerson` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertRichLink":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `insertRichLink` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertSectionBreak":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `insertSectionBreak` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertTable":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `insertTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertTableColumn":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `insertTableColumn` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertTableRow":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `insertTableRow` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#insertText":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "To add text without knowing the index, use `endOfSegmentLocation`."
+  source: "live tools/list 2026-12-22: update_doc description lists `insertText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#mergeTableCells":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `mergeTableCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#pinTableHeaderRows":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `pinTableHeaderRows` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#rejectSuggestion":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: suggestions
+  source: "live tools/list 2026-12-22: update_doc description lists `rejectSuggestion` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#replaceAllText":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `replaceAllText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#replaceImage":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "The new image must be at a public URL (`uri`)."
+  source: "live tools/list 2026-12-22: update_doc description lists `replaceImage` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#replaceNamedRangeContent":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: named-ranges
+  source: "live tools/list 2026-12-22: update_doc description lists `replaceNamedRangeContent` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#unmergeTableCells":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `unmergeTableCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateCommentPost":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_doc description lists `updateCommentPost` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateDocumentStyle":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "Sets background, margins, page size and header/footer margins. The description's field list leaves out page orientation (`flipPageOrientation`), pageless mode (`documentFormat`), `pageNumberStart` and the first-page/even-page header and footer switches. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_doc description lists `updateDocumentStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateDocumentTabProperties":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tabs
+  source: "live tools/list 2026-12-22: update_doc description lists `updateDocumentTabProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateDropdownDefinitionProperties":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: dropdowns
+  note: "Dropdown requests are not in the description's list of possible updates. The `requests` input accepts any REST Request object, so the call may still work; not confirmed."
+  source: "live tools/list 2026-12-22: `updateDropdownDefinitionProperties` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#updateDropdownProperties":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: dropdowns
+  note: "Dropdown requests are not in the description's list of possible updates. The `requests` input accepts any REST Request object, so the call may still work; not confirmed."
+  source: "live tools/list 2026-12-22: `updateDropdownProperties` is absent from the update_doc description's list of possible updates; `requests` items accept any object"
+"docs.documents.batchUpdate#updateNamedStyle":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "`textStyle` and `paragraphStyle` are accepted as objects; the description does not list their fields."
+  source: "live tools/list 2026-12-22: update_doc description lists `updateNamedStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateParagraphStyle":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_doc description lists `updateParagraphStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateSectionStyle":
+  status: partial
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "Sets columns, margins, direction and section type. The description's field list leaves out `flipPageOrientation`, `pageNumberStart` and `useFirstPageHeaderFooter`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_doc description lists `updateSectionStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateTableCellStyle":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `updateTableCellStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateTableColumnProperties":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_doc description lists `updateTableColumnProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateTableRowStyle":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  group: tables
+  note: "The `tableHeader` flag is not in the description; `pinTableHeaderRows` sets header rows."
+  source: "live tools/list 2026-12-22: update_doc description lists `updateTableRowStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"docs.documents.batchUpdate#updateTextStyle":
+  status: covered
+  tools:
+    - {tool: update_doc, endpoints: [v1, v1self]}
+  note: "Links to a URL or a tab are documented; links to a heading or bookmark (`headingId`, `bookmarkId`) are not in the description."
+  source: "live tools/list 2026-12-22: update_doc description lists `updateTextStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+docs.documents.create:
+  status: missing
+  tools: []
+  note: "No tool on the Docs MCP server creates a file. On the Drive MCP server, `create_file` can make an empty Google Doc, or convert an uploaded file into one (v1 and v1self); then edit it with `update_doc`."
+  source: "live tools/list 2026-12-22: Docs tools are read_doc and update_doc, both need an existing `documentId`; Drive create_file description lists `application/vnd.google-apps.document`"
+docs.documents.get:
+  status: partial
+  tools:
+    - {tool: read_doc, endpoints: [v1, v1self]}
+  note: "Reads the document as JSON, with suggestions view mode and optional comments. There is no `includeTabsContent` input and no field mask, and the schema does not say whether the text of all tabs is returned."
+  source: "live tools/list 2026-12-22: read_doc input_properties are commentsIncluded, documentId, suggestionsViewMode"
