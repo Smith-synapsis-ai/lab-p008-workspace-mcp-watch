@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 /tmp/
+# Google's full tools/list responses: local use only, not republished
+/data/live/raw/

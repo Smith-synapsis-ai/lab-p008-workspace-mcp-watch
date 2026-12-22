@@ -21,8 +21,8 @@ class Lab:
     """A tiny repo: tasks has two REST methods, everything else has none."""
 
     def __init__(self, root, mapping, live, methods=("tasks.a.get", "tasks.a.list"), extra=None):
-        self.disc, self.map, self.raw = root / "discovery", root / "mapping", root / "live" / "raw"
-        for d in (self.disc, self.map, self.raw):
+        self.disc, self.map, self.live = root / "discovery", root / "mapping", root / "live"
+        for d in (self.disc, self.map, self.live):
             d.mkdir(parents=True)
         for info in filter(None, bc.PRODUCTS.values()):
             ids = methods if info[0] == "tasks" else ()
@@ -33,9 +33,8 @@ class Lab:
         for name, text in (extra or {}).items():
             (self.map / f"{name}.yaml").write_text(text)
         for key, tools in live.items():
-            (self.raw / f"{key}.json").write_text(json.dumps({"tools": [
-                {"name": t, "inputSchema": {}, "annotations": {"readOnlyHint": True, "title": t.title()}}
-                for t in tools]}))
+            (self.live / f"{key}.json").write_text(json.dumps({"status": "ok" if tools else "empty", "tools": [
+                {"name": t, "title": t.title(), "annotations": {"readOnlyHint": True}} for t in tools]}))
         self.root = root
 
     def build(self, removed=()):
@@ -181,6 +180,15 @@ def test_error_fetch_keeps_last_good_tools_and_absent_means_no_tools(tmp_path):
     assert (m["status_v1"], m["status_v1self"]) == ("covered", "missing")
     assert "live_data_unavailable" in types(warnings)
     assert lab.build()[0]["live_fetched_at"] == NOW
+
+
+def test_endpoint_that_never_answered_is_unknown_not_missing(tmp_path):
+    """snapshot.py writes a placeholder with 0 tools for it: that is not "no tools"."""
+    lab = Lab(tmp_path, GET + LIST, BOTH)
+    (lab.live / "tasks.v1.json").write_text(json.dumps({"status": "error", "tools": []}))
+    m, warnings = lab.method()
+    assert m["status_v1"] == "covered"            # what the reviewer saw
+    assert "live_data_unavailable" in types(warnings)
 
 
 def run_main(lab, out):

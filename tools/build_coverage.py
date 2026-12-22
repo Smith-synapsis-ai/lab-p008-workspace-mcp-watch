@@ -3,10 +3,13 @@
 
 Inputs
   data/discovery/<api>.json          REST methods (tools/discovery.py)
-  data/live/raw/<product>.<ep>.json  live `tools/list` results (tools/snapshot.py)
-  data/live/index.json               endpoint statuses (optional while developing)
+  data/live/<product>.<ep>.json      last good tool list per endpoint (tools/snapshot.py)
+  data/live/index.json               today's endpoint statuses (optional while developing)
   mapping/<product>.yaml             reviewed judgments, one entry per REST method
   mapping/_meta.yaml                 what the endpoints mean, the v1self list rule
+
+Google's full responses (data/live/raw/) are local-only and never read here: a fresh
+checkout does not have them, and the build must give the same answer there.
 
 The judgments are human-readable and reviewed in mapping/. This script only
 combines them with what the servers list today:
@@ -198,12 +201,15 @@ def load_mapping(path: str) -> dict:
     return entries
 
 
-def load_live(live_dir: str, raw_dir: str | None = None) -> dict:
+def load_live(live_dir: str) -> dict:
     """{"fetched_at", "endpoints": {(product, ep): {"status", "tools": {name: tool} | None}}}.
 
-    `tools` is None when there has never been a good answer (the content is unknown).
+    Tools come from the committed snapshot of each endpoint. When an endpoint fails,
+    snapshot.py leaves its last good snapshot in place and only index.json says `error`,
+    so a bad day does not look like "Google removed every tool".
+    `tools` is None when there has never been a good answer (the content is unknown);
+    snapshot.py then writes a placeholder with status `error`.
     """
-    raw_dir = raw_dir or os.path.join(live_dir, "raw")
     index_path = os.path.join(live_dir, "index.json")
     index = load_json(index_path) if os.path.exists(index_path) else {}
     by_ep = {(e["product"], e["endpoint"]): e for e in index.get("endpoints", [])}
@@ -211,20 +217,19 @@ def load_live(live_dir: str, raw_dir: str | None = None) -> dict:
     for product in PRODUCTS:
         for ep in ENDPOINTS:
             entry = by_ep.get((product, ep))
-            path = os.path.join(raw_dir, f"{product}.{ep}.json")
+            path = os.path.join(live_dir, f"{product}.{ep}.json")
+            snap = load_json(path) if os.path.exists(path) else {"status": "unknown"}
             tools = None
-            if os.path.exists(path):
-                raw = load_json(path)
-                raw = raw.get("result", raw)
-                tools = {t["name"]: t for t in raw.get("tools", [])}
+            if snap["status"] not in ("error", "unknown"):
+                tools = {t["name"]: t for t in snap["tools"]}
             if entry:
                 status = entry["status"]
                 if status in ("absent", "empty"):
                     tools = {}
-            elif tools is not None:
-                status = "ok" if tools else "empty"
+                elif status == "ok" and tools is None:   # snapshot file lost: say so
+                    status = "unknown"
             else:
-                status = "unknown"
+                status = snap["status"]
             out[(product, ep)] = {"status": status, "tools": tools}
     return {"fetched_at": index.get("fetched_at"), "endpoints": out}
 
@@ -469,14 +474,13 @@ def main(argv=None) -> int:
     d = os.path.join(ROOT, "data")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--discovery", default=os.path.join(d, "discovery"))
-    ap.add_argument("--live", default=os.path.join(d, "live"), help="folder with index.json and raw/")
-    ap.add_argument("--live-raw", default=None, help="use this folder of raw tool lists instead of <live>/raw")
+    ap.add_argument("--live", default=os.path.join(d, "live"), help="folder with index.json and the snapshots")
     ap.add_argument("--mapping", default=os.path.join(ROOT, "mapping"))
     ap.add_argument("--rest-changes", default=os.path.join(d, "rest-changes.csv"))
     ap.add_argument("--out", default=d, help="folder for coverage.json, coverage.csv, coverage-warnings.json")
     args = ap.parse_args(argv)
 
-    live = load_live(args.live, args.live_raw)
+    live = load_live(args.live)
     if all(e["tools"] is None for e in live["endpoints"].values()):
         print(f"build_coverage: no live tool lists under {args.live}; nothing written", file=sys.stderr)
         return 2

@@ -7,10 +7,14 @@ design so MCP clients can discover available tools before sign-in"
 (https://developers.google.com/workspace/guides/configure-mcp-servers).
 
 Writes (contract plan-R0008, schema 1):
-  data/live/raw/<product>.<endpoint>.json   JSON-RPC `result` as returned (pages merged)
-  data/live/<product>.<endpoint>.json       normalised snapshot
+  data/live/<product>.<endpoint>.json       normalised snapshot: names, titles, annotations,
+                                            input names, and hashes of the rest
   data/live/index.json                      one entry per probed product x endpoint
   data/changes.csv                          appended change rows
+  data/live/raw/<product>.<endpoint>.json   JSON-RPC `result` as returned (pages merged).
+                                            Local only: in .gitignore, never published, and
+                                            no other script reads it. We do not republish
+                                            Google's descriptions and schemas.
 
 Usage:
   python tools/snapshot.py                  live run (one request per endpoint; one retry on

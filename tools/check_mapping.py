@@ -2,7 +2,7 @@
 """Check one or more mapping files before pushing them.
 
     python tools/check_mapping.py chat
-    python tools/check_mapping.py docs sheets slides --live-raw /path/to/raw
+    python tools/check_mapping.py docs sheets slides
 
 Stricter than the daily build, because a mapping author wants to hear about a
 typo in a tool name, a REST method without an entry, or a tool nobody mapped.
@@ -44,7 +44,7 @@ def check(product: str, mapping_dir: str, discovery_dir: str, live: dict) -> tup
 
     per_ep = {ep: live["endpoints"][(product, ep)]["tools"] for ep in bc.ENDPOINTS}
     if api_info and product not in ("keep", "meet", "forms") and all(t is None for t in per_ep.values()):
-        errors.append(f"no live tool list for {product} (use --live-raw)")
+        errors.append(f"no live tool list for {product} under data/live")
         return errors, None
     all_tools = set().union(*(t or {} for t in per_ep.values()))
     used = set()
@@ -81,14 +81,13 @@ def main(argv=None) -> int:
     ap.add_argument("--mapping", default=os.path.join(bc.ROOT, "mapping"))
     ap.add_argument("--discovery", default=os.path.join(bc.ROOT, "data", "discovery"))
     ap.add_argument("--live", default=os.path.join(bc.ROOT, "data", "live"))
-    ap.add_argument("--live-raw", default=None, help="folder of raw tool lists to use instead of <live>/raw")
     args = ap.parse_args(argv)
     products = args.products or [p for p in bc.PRODUCTS
                                  if os.path.exists(os.path.join(args.mapping, f"{p}.yaml"))]
     unknown = [p for p in products if p not in bc.PRODUCTS]
     if unknown:
         ap.error(f"unknown product {unknown}; known: {', '.join(bc.PRODUCTS)}")
-    live = bc.load_live(args.live, args.live_raw)
+    live = bc.load_live(args.live)
     failed = False
     for product in products:
         errors, block = check(product, args.mapping, args.discovery, live)

@@ -17,7 +17,6 @@ SCHEMA = 1
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 LIVE = DATA / "live"
-RAW = LIVE / "raw"
 DOCS = DATA / "docs"
 CHANGES_CSV = DATA / "changes.csv"
 FEED_XML = DATA / "feed.xml"

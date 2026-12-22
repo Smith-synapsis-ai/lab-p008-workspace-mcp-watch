@@ -4,7 +4,9 @@ Tool names are checked against today's lists AND the names already logged as rem
 in data/changes.csv, so these tests do not turn red because Google removes a tool.
 """
 import csv
+import json
 import os
+import shutil
 import sys
 
 import pytest
@@ -75,3 +77,21 @@ def test_answers_people_will_check_first():
     assert trash["trash_message"]["status_v1self"] == "partial"
     assert drive["drive.files.delete"]["status"] == "missing"
     assert drive["drive.permissions.delete"]["status"] == "missing"
+
+
+def test_a_day_when_every_endpoint_fails_changes_no_status(tmp_path):
+    """The real files, as in a fresh checkout (no data/live/raw), with every endpoint in `error`."""
+    live_dir = tmp_path / "live"
+    shutil.copytree(os.path.join(DATA, "live"), live_dir, ignore=shutil.ignore_patterns("raw"))
+
+    def statuses():
+        cov, _ = bc.build(os.path.join(DATA, "discovery"), bc.load_live(str(live_dir)), MAPPING,
+                          bc.load_removed_ids(os.path.join(DATA, "rest-changes.csv")), "2026-12-22T00:00:00Z")
+        return [(m["method_id"], m["status"], m["status_v1"], m["status_v1self"], m["tools"]) for m in cov["methods"]]
+
+    before = statuses()
+    index = json.loads((live_dir / "index.json").read_text())
+    for e in index["endpoints"]:
+        e["status"] = "error"
+    (live_dir / "index.json").write_text(json.dumps(index))
+    assert statuses() == before
