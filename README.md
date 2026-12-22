@@ -2,7 +2,7 @@
 
 **Page: https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/**
 
-From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/guides/quota-usage-tiers) instead of the REST API. This repository records what those MCP servers list every day, and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
+From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/guides/quota-usage-tiers) instead of the REST API. Once a day since 22 December 2026, this repository records what those MCP servers list, and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
 
 Made by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments from Google's published tool schemas and may be wrong; [corrections are welcome](https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/issues/new?template=mapping-correction.yml). Not legal or compliance advice. Not affiliated with Google.
 
@@ -30,7 +30,7 @@ The page and [`data/live/index.json`](data/live/index.json) have today's numbers
 
 ## How it works
 
-1. Once a day, [`tools/snapshot.py`](tools/snapshot.py) sends one `tools/list` request to each endpoint and records the changes in [`data/changes.csv`](data/changes.csv) and an [Atom feed](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/data/feed.xml).
+1. Once a day since 22 December 2026, [`tools/snapshot.py`](tools/snapshot.py) sends one `tools/list` request to each endpoint and records the changes in [`data/changes.csv`](data/changes.csv) and an [Atom feed](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/data/feed.xml).
 2. [`tools/discovery.py`](tools/discovery.py) reads the list of REST methods from Google's public Discovery documents.
 3. The files in [`mapping/`](mapping) hold one reviewed judgment per REST method, with a note and the evidence. When in doubt, the judgment is "partial".
 4. [`tools/build_coverage.py`](tools/build_coverage.py) combines the three into [`data/coverage.json`](data/coverage.json) and [`data/coverage.csv`](data/coverage.csv). If Google removes a tool, the methods it covered become "missing" the same day.

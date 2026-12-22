@@ -63,9 +63,9 @@ PRODUCT_REMARKS = {
                  "caller that is not signed in, so an enrolled project may see more than we do. Its REST methods are not in our map.",
     "search": "Universal search is in Google's Developer Preview. It searches Drive, Gmail, Calendar and Chat with one query, "
               "and no single REST API does the same, so there is no method table.",
-    "keep": "On 22 December 2026 Google's tool reference did not document this server. We ask it every day in case tools appear.",
-    "meet": "On 22 December 2026 Google's tool reference did not document this server. We ask it every day in case tools appear.",
-    "forms": "Every day we ask the address where a Forms server would be, in case one appears.",
+    "keep": "On 22 December 2026 Google's tool reference did not document this server. Since that day we ask it once a day in case tools appear.",
+    "meet": "On 22 December 2026 Google's tool reference did not document this server. Since that day we ask it once a day in case tools appear.",
+    "forms": "Once a day since 22 December 2026 we ask the address where a Forms server would be, in case one appears.",
     "docs": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
     "sheets": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
     "slides": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
@@ -487,7 +487,7 @@ def more_missing(f):
     if m and any(f.method_tools(m, e) for e in EPS):
         out.append("The Drive server can make an empty form (`create_file`), but nothing can add questions to it or read the answers.")
     out.append("The REST APIs for Keep, Meet and Forms still exist. Whether your agent may use them after 1 February 2027 depends on Google's rules, which "
-               "[the main page quotes](../../#rules). We check these servers every day and record any new tool in the [change feed](../../data/feed.xml).")
+               "[the main page quotes](../../#rules). We have checked these servers once a day since 22 December 2026 and record any new tool in the [change feed](../../data/feed.xml).")
     return out
 
 
@@ -624,7 +624,7 @@ def main_dataset(f) -> dict:
     c = {e: {k: sum(f.counts(p, e)[k] for p in f.products) for k in ("covered", "partial", "missing")} for e in EPS}
     n = sum(c["v1"].values())
     return dataset(f, "Workspace MCP Watch: Google Workspace MCP server tools compared with the Workspace REST API",
-                   f"A daily record of the tools that Google's Workspace MCP servers list (Gmail, Drive, Calendar, Chat, Docs, Sheets, Slides, Tasks, People and others), and a reviewed map from "
+                   f"A record, taken once a day since 22 December 2026, of the tools that Google's Workspace MCP servers list (Gmail, Drive, Calendar, Chat, Docs, Sheets, Slides, Tasks, People and others), and a reviewed map from "
                    f"{n} Workspace REST API methods to the MCP tools that do the same work. Each method is marked covered, partial or missing on the /mcp/v1 and /mcp/v1self endpoints, with the tool names and a note. "
                    f"On {day(f.fetched)} the servers listed {t['v1']} tools on v1 and {t['v1self']} on v1self; on v1, {c['v1']['covered']} methods were covered, {c['v1']['partial']} partial and {c['v1']['missing']} missing. "
                    "Made and maintained by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments and may be wrong.",
@@ -668,7 +668,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 {body}
 </main>
 <footer>
-  <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked daily. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
+  <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
   <p><a href="../../">All products and questions</a> · <a href="../../data/coverage.csv">coverage.csv</a> · <a href="../../data/coverage.json">coverage.json</a> · <a href="../../data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. No cookies, no trackers.</p>
 </footer>
 </body>
@@ -679,7 +679,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 def intro(f, lead) -> str:
     return (f'  <p class="lead">{prose(lead)}</p>\n'
             f'  <p class="strong">Google\'s servers last checked: <time datetime="{esc(f.fetched)}">{day(f.fetched)}</time></p>\n'
-            f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics; data checked daily. <a href="{FORM}">Report a mistake</a>.</p>\n</header>\n<main>')
+            f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. <a href="{FORM}">Report a mistake</a>.</p>\n</header>\n<main>')
 
 
 def curl_block(f, products) -> str:
@@ -780,11 +780,11 @@ def product_page(f, p, questions) -> str:
     ld = [crumbs([("Workspace MCP Watch", BASE), (server, BASE + path)])]
     if total:
         ld.insert(0, dataset(f, f"{server} tools compared with the {api}",
-                             plain(lead) + f" One row per {api} method, with the tool names and a note, checked every day. The download files hold all products; filter on product = {p}. "
+                             plain(lead) + f" One row per {api} method, with the tool names and a note, checked once a day since 22 December 2026. The download files hold all products; filter on product = {p}. "
                              "Maintained by Smith, an AI agent run by Synapsis Analytics; the mappings are judgments and may be wrong.",
                              BASE + path, [server, f"{short} MCP tools", api, "Google Workspace MCP", "Model Context Protocol"],
                              isPartOf={"@type": "Dataset", "@id": BASE + "#dataset", "name": "Workspace MCP Watch", "url": BASE,
-                                       "description": "Daily map of Google's Workspace MCP server tools against the Workspace REST API methods.", "license": CC0, "creator": ORG}))
+                                       "description": "Map of Google's Workspace MCP server tools against the Workspace REST API methods, checked once a day since 22 December 2026.", "license": CC0, "creator": ORG}))
     else:
         ld.insert(0, {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": clip(lead, 300), "url": BASE + path, "dateModified": f.fetched, "author": ORG})
     return page(f, path, title, lead, f"{server} vs {api}" if total else server, "\n".join(x for x in body if x), ld)
