@@ -194,9 +194,9 @@ drive.permissions.create:
   group: sharing
   tools: [{tool: share_file, endpoints: [v1]}]
   note: "Shares a file, folder or shared drive with a person, a group, a Chat space or anyone with the link, with an optional end date. Missing: sharing with a whole domain, making a file discoverable in search, transferring ownership, and choosing whether a notification email goes out or what it says."
-  note_v1self: "`share_file` is not listed on v1self, so an agent there cannot share anything."
+  note_v1self: "`share_file` is not listed on v1self, and no other tool there gives a person, group or link access."
   source: "live tools/list 2026-12-22: share_file inputs are fileId, role (organizer to reader, no owner), and one of emailAddress, chatSpaceId, permissionId ('anyoneWithLink'), plus expirationTime; listed on v1 only"
-drive.permissions.delete: {status: missing, group: sharing, note: "No tool removes someone's access or turns off link sharing. `share_file` can only add access, raise a role or change the end date."}
+drive.permissions.delete: {status: missing, group: sharing, note: "No tool removes one person's access or turns off link sharing. `share_file` can only add access, raise a role or change the end date. The closest is `update_file` with `inheritedPermissionsDisabled`, which cuts off inherited access to a whole folder."}
 drive.permissions.get:
   status: covered
   group: sharing
@@ -214,7 +214,7 @@ drive.permissions.update:
   group: sharing
   tools: [{tool: share_file, endpoints: [v1]}]
   note: "Sharing again with the same person raises their role or changes the end date. A role can never be lowered (for example editor to viewer), the schema shows no way to remove an end date, and ownership cannot be transferred."
-  note_v1self: "`share_file` is not listed on v1self, so an agent there cannot change access."
+  note_v1self: "`share_file` is not listed on v1self, and no other tool there changes a person's role."
   source: "live tools/list 2026-12-22: share_file description: 'will update their permission level ... only if the new role is higher than their current role, or update the expiration time if expirationTime is provided'; v1 only"
 
 # --- revisions ----------------------------------------------------------------------------
