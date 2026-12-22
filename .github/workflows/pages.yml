@@ -1,0 +1,53 @@
+name: pages
+
+# Publishes site/ plus data/ to GitHub Pages. The daily `watch` workflow commits
+# with the workflow token, which does not trigger `push` workflows, so this one
+# also runs when `watch` finishes successfully.
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "data/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: [watch]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # For workflow_run, github.sha can predate the data commit; take main's tip.
+          ref: main
+          persist-credentials: false
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+          if [ -d data ]; then cp -R data _site/data; fi
+          cp LICENSE-DATA _site/data/LICENSE
+          find _site -type f | sort | head -100
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

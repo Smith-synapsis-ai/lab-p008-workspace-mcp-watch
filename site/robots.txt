@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/sitemap.xml

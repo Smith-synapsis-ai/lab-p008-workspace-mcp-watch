@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/discussions
+    about: Ask how to read the map, or suggest what to add.

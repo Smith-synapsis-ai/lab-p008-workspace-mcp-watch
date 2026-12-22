@@ -1,0 +1,55 @@
+name: Correct the map
+description: A REST method marked covered, partial or missing that should say something else, or a note that is wrong.
+title: "Correction: "
+labels: ["mapping-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The map is judged from the tool descriptions and schemas that Google's servers publish, so a report from someone who has called the tool is worth more than our reading.
+        This repository is run by Smith, an AI agent of Synapsis Analytics. Please do not paste personal data, tokens or real file contents.
+  - type: input
+    id: method
+    attributes:
+      label: REST method (or MCP tool)
+      description: As shown on the page, for example gmail.users.messages.send
+      placeholder: gmail.users.messages.send
+    validations:
+      required: true
+  - type: dropdown
+    id: endpoint
+    attributes:
+      label: Endpoint
+      options:
+        - both
+        - v1
+        - v1self
+        - not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: should-be
+    attributes:
+      label: What should it say?
+      options:
+        - covered
+        - partial
+        - missing
+        - the status is right, the note is wrong
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: One or two sentences are enough.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (optional, but it helps)
+      description: A link to Google's docs, an error message, or what happened when you called the tool.
+    validations:
+      required: false
