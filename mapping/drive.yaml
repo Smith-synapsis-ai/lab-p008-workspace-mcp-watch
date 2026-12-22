@@ -145,13 +145,13 @@ drive.files.create:
   tools: [{tool: create_file, endpoints: [v1, v1self]}]
   note: "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs."
   source: "live tools/list 2026-12-22: create_file inputs are title, parentId, contentMimeType, textContent, base64Content, disableConversionToGoogleType, inheritedPermissionsDisabled, addAppProperties, pregeneratedId"
-drive.files.delete: {status: missing, group: permanent-delete, note: "No tool deletes a file permanently. `trash_file` (v1 and v1self) moves it to the trash and says it does not permanently delete."}
+drive.files.delete: {status: missing, group: permanent-delete, note: "No tool deletes a file permanently. `trash_file` moves it to the trash. Google says permanent deletion is blocked for third-party agents."}
 drive.files.download:
   status: covered
   tools: [{tool: download_file_content, endpoints: [v1, v1self]}]
   note: "Returns the content as base64 in the answer, instead of a long-running operation with a download link. Takes an export type for Google files and a `revisionId`."
   source: "live tools/list 2026-12-22: download_file_content inputs are fileId, exportMimeType, revisionId"
-drive.files.emptyTrash: {status: missing, group: permanent-delete, note: "No tool empties the trash."}
+drive.files.emptyTrash: {status: missing, group: permanent-delete, note: "No tool empties the trash. Google says permanent deletion is blocked for third-party agents."}
 drive.files.export:
   status: covered
   tools: [{tool: download_file_content, endpoints: [v1, v1self]}]
@@ -183,8 +183,8 @@ drive.files.update:
     - {tool: trash_file, endpoints: [v1, v1self]}
     - {tool: upload_file_revision, endpoints: [v1]}
   note: "Rename (`title`), move (`parentId`), star, description, lock and app properties work through `update_file`; trash works through `trash_file`. New content works for uploaded files only (`upload_file_revision`). Missing: taking a file back out of the trash (no tool has an untrash input), changing the file type or dates, and replacing the content of a Google Doc, Sheet or Slides file by upload."
-  note_v1self: "Rename, move and trash tools are listed on v1self too. `upload_file_revision` is not, so an uploaded file's content cannot be replaced there."
-  source: "live tools/list 2026-12-22: update_file inputs include title, parentId ('resulting in a folder move'), starred, description, readOnly; no trashed field; trash_file input is fileId; upload_file_revision is for 'an existing blob file' and v1 only"
+  note_v1self: "The tools to rename, move and trash are listed on v1self too, but Google says moving to the trash always needs a confirmation, and changing a shared file needs one by default; it blocks such a call when the app has no approval form. `upload_file_revision` is not listed, so an uploaded file's content cannot be replaced there."
+  source: "live tools/list 2026-12-22: update_file inputs include title, parentId ('resulting in a folder move'), starred, description, readOnly; no trashed field; trash_file input is fileId; upload_file_revision is for 'an existing blob file' and v1 only; https://developers.google.com/workspace/guides/mcp-elicitation"
 drive.files.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}
 drive.operations.get: {status: missing, note: "No tool checks a long-running operation. The download tool returns the content directly, so this is not needed after a download."}
 

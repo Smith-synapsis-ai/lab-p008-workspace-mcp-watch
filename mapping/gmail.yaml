@@ -11,7 +11,7 @@ gmail.users.drafts.create:
   tools: [{tool: create_draft, endpoints: [v1, v1self]}]
   note: "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs."
   source: "live tools/list 2026-12-22: create_draft inputs are to, cc, bcc, subject, body, htmlBody, attachments, includeSignature, replyToMessageId"
-gmail.users.drafts.delete: {status: missing, group: permanent-delete, note: "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID."}
+gmail.users.drafts.delete: {status: missing, group: permanent-delete, note: "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID. Google says permanent deletion is blocked for third-party agents."}
 gmail.users.drafts.get:
   status: partial
   group: drafts
@@ -79,14 +79,14 @@ gmail.users.labels.update:
 
 # --- messages -----------------------------------------------------------------------------
 gmail.users.messages.attachments.get: {status: missing, note: "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments."}
-gmail.users.messages.batchDelete: {status: missing, group: permanent-delete, note: "No tool deletes mail permanently, and `trash_message` takes one message per call."}
+gmail.users.messages.batchDelete: {status: missing, group: permanent-delete, note: "No tool deletes mail permanently, and `trash_message` takes one message per call. Google says permanent deletion is blocked for third-party agents."}
 gmail.users.messages.batchModify:
   status: partial
   group: labels
   tools: [{tool: update_message_labels, endpoints: [v1, v1self]}]
   note: "One message per call; there is no batch input. Classification labels are not supported either."
   source: "live tools/list 2026-12-22: update_message_labels takes a single messageId, with addLabelIds and removeLabelIds"
-gmail.users.messages.delete: {status: missing, group: permanent-delete, note: "No tool deletes a message permanently. `trash_message` (v1 and v1self) moves it to the trash."}
+gmail.users.messages.delete: {status: missing, group: permanent-delete, note: "No tool deletes a message permanently. `trash_message` moves it to the trash. Google says permanent deletion is blocked for third-party agents."}
 gmail.users.messages.get:
   status: partial
   tools: [{tool: get_message, endpoints: [v1, v1self]}]
@@ -103,13 +103,14 @@ gmail.users.messages.modify:
   status: covered
   group: labels
   tools:
-    - {tool: update_message_labels, endpoints: [v1, v1self]}
+    - {tool: update_message_labels, endpoints: [v1, v1self], status_v1self: partial}
     - {tool: label_message, endpoints: [v1, v1self], status: partial}
     - {tool: unlabel_message, endpoints: [v1, v1self], status: partial}
     - {tool: mark_message_spam, endpoints: [v1, v1self], status: partial}
     - {tool: unmark_message_spam, endpoints: [v1, v1self], status: partial}
   note: "`update_message_labels` adds and removes labels in one call: archive (remove `INBOX`), mark read (remove `UNREAD`), star. Spam has its own tools (`mark_message_spam`, `unmark_message_spam`). Classification labels are not supported."
-  source: "live tools/list 2026-12-22: update_message_labels inputs are messageId, addLabelIds, removeLabelIds; 'TRASH and SPAM cannot be added or removed with this tool'"
+  note_v1self: "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too."
+  source: "live tools/list 2026-12-22: update_message_labels inputs are messageId, addLabelIds, removeLabelIds; 'TRASH and SPAM cannot be added or removed with this tool'; https://developers.google.com/workspace/guides/mcp-elicitation"
 gmail.users.messages.send:
   status: covered
   group: send
@@ -122,9 +123,10 @@ gmail.users.messages.send:
   source: "live tools/list 2026-12-22: send_message, reply and forward are listed on v1 only; send_message inputs are to, cc, bcc, subject, body, htmlBody, attachments, draftId, replyThreadId, replyToMessageId, includeSignature"
 gmail.users.messages.trash:
   status: covered
-  tools: [{tool: trash_message, endpoints: [v1, v1self]}, {tool: apply_sensitive_message_label, endpoints: [v1]}]
-  note: "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`."
-  source: "live tools/list 2026-12-22: trash_message input is messageId; apply_sensitive_message_label inputs are messageId, labelOption (TRASH, SPAM)"
+  tools: [{tool: trash_message, endpoints: [v1, v1self], status_v1self: partial}, {tool: apply_sensitive_message_label, endpoints: [v1]}]
+  note: "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`. Google asks the user to confirm every time."
+  note_v1self: "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form."
+  source: "live tools/list 2026-12-22: trash_message input is messageId; apply_sensitive_message_label inputs are messageId, labelOption (TRASH, SPAM); https://developers.google.com/workspace/guides/mcp-elicitation"
 gmail.users.messages.untrash:
   status: covered
   tools: [{tool: untrash_message, endpoints: [v1, v1self]}]
@@ -154,7 +156,8 @@ gmail.users.settings.filters.create:
   group: settings
   tools: [{tool: create_filter, endpoints: [v1, v1self]}]
   note: "Creates filters that add or remove labels (archive, star, mark read, categorise). A filter that forwards mail is not possible: the action has no `forward` field. Chats cannot be excluded."
-  source: "live tools/list 2026-12-22: create_filter action has addLabelIds, removeLabelIds only (REST FilterAction also has forward); criteria has no excludeChats"
+  note_v1self: "Google says a filter that trashes or archives mail, or keeps it out of spam, needs a confirmation for each call, so an app without the approval form cannot create it."
+  source: "live tools/list 2026-12-22: create_filter action has addLabelIds, removeLabelIds only (REST FilterAction also has forward); criteria has no excludeChats; https://developers.google.com/workspace/guides/mcp-elicitation"
 gmail.users.settings.filters.delete: {status: missing, group: settings, note: "No tool deletes a filter, and none edits one. An agent can create a filter it cannot remove."}
 gmail.users.settings.filters.get:
   status: partial
@@ -198,7 +201,7 @@ gmail.users.settings.updatePop: {status: missing, group: settings, note: "No too
 gmail.users.settings.updateVacation: {status: missing, group: settings, note: "No tool reads or sets the vacation reply."}
 
 # --- threads --------------------------------------------------------------------------------------
-gmail.users.threads.delete: {status: missing, group: permanent-delete, note: "No tool deletes a thread permanently. `trash_thread` (v1 and v1self) moves it to the trash."}
+gmail.users.threads.delete: {status: missing, group: permanent-delete, note: "No tool deletes a thread permanently. `trash_thread` moves it to the trash. Google says permanent deletion is blocked for third-party agents."}
 gmail.users.threads.get:
   status: partial
   tools: [{tool: get_thread, endpoints: [v1, v1self]}]
@@ -213,17 +216,19 @@ gmail.users.threads.modify:
   status: covered
   group: labels
   tools:
-    - {tool: label_thread, endpoints: [v1, v1self]}
-    - {tool: unlabel_thread, endpoints: [v1, v1self]}
+    - {tool: label_thread, endpoints: [v1, v1self], status_v1self: partial}
+    - {tool: unlabel_thread, endpoints: [v1, v1self], status_v1self: partial}
     - {tool: mark_thread_spam, endpoints: [v1, v1self], status: partial}
     - {tool: unmark_thread_spam, endpoints: [v1, v1self], status: partial}
   note: "`label_thread` adds labels and `unlabel_thread` removes them, so doing both takes two calls. Spam has its own tools (`mark_thread_spam`, `unmark_thread_spam`)."
-  source: "live tools/list 2026-12-22: label_thread and unlabel_thread inputs are threadId, labelIds"
+  note_v1self: "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too."
+  source: "live tools/list 2026-12-22: label_thread and unlabel_thread inputs are threadId, labelIds; https://developers.google.com/workspace/guides/mcp-elicitation"
 gmail.users.threads.trash:
   status: covered
-  tools: [{tool: trash_thread, endpoints: [v1, v1self]}, {tool: apply_sensitive_thread_label, endpoints: [v1]}]
-  note: "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`."
-  source: "live tools/list 2026-12-22: trash_thread input is threadId; apply_sensitive_thread_label inputs are threadId, labelOption (TRASH, SPAM)"
+  tools: [{tool: trash_thread, endpoints: [v1, v1self], status_v1self: partial}, {tool: apply_sensitive_thread_label, endpoints: [v1]}]
+  note: "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`. Google asks the user to confirm every time."
+  note_v1self: "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form."
+  source: "live tools/list 2026-12-22: trash_thread input is threadId; apply_sensitive_thread_label inputs are threadId, labelOption (TRASH, SPAM); https://developers.google.com/workspace/guides/mcp-elicitation"
 gmail.users.threads.untrash:
   status: covered
   tools: [{tool: untrash_thread, endpoints: [v1, v1self]}]

@@ -70,5 +70,8 @@ def test_answers_people_will_check_first():
     drive = bc.load_mapping(os.path.join(MAPPING, "drive.yaml"))
     assert "send_message" in [t["tool"] for t in gmail["gmail.users.messages.send"]["tools"]]
     assert {"update_file", "trash_file"} <= {t["tool"] for t in drive["drive.files.update"]["tools"]}
+    # Google: moving to the trash always needs a confirmation, which v1self clients cannot give.
+    trash = {t["tool"]: t for t in gmail["gmail.users.messages.trash"]["tools"]}
+    assert trash["trash_message"]["status_v1self"] == "partial"
     assert drive["drive.files.delete"]["status"] == "missing"
     assert drive["drive.permissions.delete"]["status"] == "missing"

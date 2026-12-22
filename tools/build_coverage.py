@@ -17,6 +17,8 @@ combines them with what the servers list today:
     with an automatic note and a warning. That is a real change, not an error;
   * a mapped tool may live on another product's server (`product: docs`), e.g.
     comments on a Doc are written by the Docs server but are a Drive REST method;
+  * `status_v1self: partial` on a tool: v1self lists it, but (part of) the job needs
+    the approval form that v1self clients do not have, e.g. moving to the trash;
   * list_* and search_* tools are capped at `partial` on v1self, because Google
     says they return only a subset of the results there (mapping/_meta.yaml).
 
@@ -52,7 +54,7 @@ PRODUCTS = {
 }
 
 METHOD_KEYS = {"status", "tools", "note", "note_v1self", "source", "group"}
-TOOL_KEYS = {"tool", "product", "endpoints", "status"}
+TOOL_KEYS = {"tool", "product", "endpoints", "status", "status_v1self"}
 UNMAPPED_KEY = "_unmapped_tools"
 
 DOCS = "https://developers.google.com/"
@@ -178,6 +180,11 @@ def mapping_problems(entries: dict) -> list[str]:
                 continue
             if RANK[ts] > RANK[best_tool]:
                 best_tool = ts
+            if "status_v1self" in t:
+                if t["status_v1self"] != "partial" or ts != "covered":
+                    bad.append(f"{mid}: tool {t['tool']}: status_v1self can only lower covered to partial")
+                if not _text(e.get("note_v1self")):
+                    bad.append(f"{mid}: status_v1self needs a note_v1self that says why")
         if tools and status != "missing" and best_tool != status:
             bad.append(f"{mid}: status is {status} but its best tool is {best_tool}")
     return bad
@@ -278,7 +285,7 @@ def judge(product: str, mid: str, entry: dict, live: dict, limit_rule: dict, war
             if not present:
                 continue
             listed.append(ep)
-            s = t_status
+            s = t.get("status_v1self", t_status) if ep == "v1self" else t_status
             if ep == "v1self" and s == "covered" and is_limited(name, limit_rule):
                 s, capped = "partial", True
             per_ep[ep].append(s)

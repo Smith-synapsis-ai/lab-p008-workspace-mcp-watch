@@ -14,5 +14,5 @@ endpoint_meaning:
 # So a list_* or search_* tool that covers a method on v1 is at best partial on v1self.
 v1self_partial_results:
   tool_prefixes: ["list_", "search_"]
-  note: "On v1self, Google says list and search tools return only the items accessible without approval, so results can be incomplete."
+  note: "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected."
   source: "https://developers.google.com/workspace/guides/mcp-elicitation"

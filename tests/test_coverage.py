@@ -90,6 +90,13 @@ def test_list_tools_are_capped_at_partial_on_v1self(tmp_path):
     assert m["note_v1self"] == "Only items that need no approval."
 
 
+def test_tool_that_needs_the_approval_form_is_partial_on_v1self(tmp_path):
+    mapping = GET.replace("}], source", ", status_v1self: partial}], note_v1self: needs approval, source") + LIST
+    m, _ = Lab(tmp_path, mapping, BOTH).method()
+    assert (m["status"], m["status_v1"], m["status_v1self"]) == ("covered", "covered", "partial")
+    assert m["note_v1self"] == "needs approval"
+
+
 def test_weaker_tool_gives_weaker_status_on_its_endpoint(tmp_path):
     mapping = ('tasks.a.get: {status: covered, source: s, tools: [{tool: get_a, endpoints: [v1]}, '
                '{tool: other, endpoints: [v1, v1self], status: partial}]}\n' + LIST)
@@ -143,6 +150,7 @@ def test_product_without_mapping_is_reported_not_counted_as_missing(tmp_path):
     'tasks.a.get: {status: covered, tools: [{tool: get_a, status: partial}], source: s}',
     'tasks.a.get: {status: covered, tools: [{tool: get_a, endpoints: [v2]}], source: s}',
     'tasks.a.get: {status: covered, tools: [{tool: get_a, product: nope}], source: s}',
+    'tasks.a.get: {status: covered, tools: [{tool: get_a, status_v1self: partial}], source: s}',    # no reason
     'tasks.a.get: {status: missing, nots: typo}',
     'tasks.a.get: {status: missing}\ntasks.a.get: {status: missing}',                     # listed twice
     '_unmapped_tools: {odd: ""}',
