@@ -436,10 +436,11 @@ sheets.spreadsheets.batchUpdate:
   group: tables
   source: "live tools/list 2026-12-22: update_spreadsheet description lists `updateTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 sheets.spreadsheets.create:
-  status: missing
-  tools: []
-  note: "No tool on the Sheets MCP server creates a file. On the Drive MCP server, `create_file` can make an empty spreadsheet, or convert an uploaded file into one (v1 and v1self); then edit it with `update_spreadsheet`."
-  source: "live tools/list 2026-12-22: all Sheets tools need an existing `spreadsheetId`; Drive create_file description lists `application/vnd.google-apps.spreadsheet`"
+  status: partial
+  tools:
+    - {tool: create_file, product: drive, endpoints: [v1, v1self]}
+  note: "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.spreadsheet` and a `title`: makes an empty spreadsheet, or converts uploaded content into one. The Sheets server has no create tool, so your agent needs the Drive server too. Tabs, locale, time zone and cell formats cannot be set while creating, as REST allows: add them afterwards with `update_spreadsheet`."
+  source: "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.spreadsheet`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. All Sheets tools need an existing `spreadsheetId`"
 sheets.spreadsheets.developerMetadata.get:
   status: partial
   tools:

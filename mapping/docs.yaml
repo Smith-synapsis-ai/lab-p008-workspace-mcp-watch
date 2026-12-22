@@ -330,10 +330,11 @@ docs.documents.batchUpdate:
   note: "Links to a URL or a tab are documented; links to a heading or bookmark (`headingId`, `bookmarkId`) are not in the description."
   source: "live tools/list 2026-12-22: update_doc description lists `updateTextStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 docs.documents.create:
-  status: missing
-  tools: []
-  note: "No tool on the Docs MCP server creates a file. On the Drive MCP server, `create_file` can make an empty Google Doc, or convert an uploaded file into one (v1 and v1self); then edit it with `update_doc`."
-  source: "live tools/list 2026-12-22: Docs tools are read_doc and update_doc, both need an existing `documentId`; Drive create_file description lists `application/vnd.google-apps.document`"
+  status: partial
+  tools:
+    - {tool: create_file, product: drive, endpoints: [v1, v1self]}
+  note: "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.document` and a `title`: makes an empty Google Doc, or converts uploaded content into one. The Docs server has no create tool, so your agent needs the Drive server too. The reply is the Drive file with its ID, not the document; edit it with `update_doc`."
+  source: "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.document`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. Docs tools are read_doc and update_doc, and both need an existing `documentId`"
 docs.documents.get:
   status: partial
   tools:

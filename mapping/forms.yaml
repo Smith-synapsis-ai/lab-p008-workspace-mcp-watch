@@ -1,4 +1,5 @@
-# Google Forms API v1. No Forms MCP endpoint is documented and formsmcp.googleapis.com is HTTP 404 (22 Dec 2026), so every method is missing.
+# Google Forms API v1. No Forms MCP endpoint is documented and formsmcp.googleapis.com is HTTP 404 (22 Dec 2026), so every method is missing
+# except forms.create: Drive's create_file can make an empty form.
 
 forms.forms.batchUpdate:
   status: missing
@@ -7,10 +8,11 @@ forms.forms.batchUpdate:
   source: "live check 2026-12-22: formsmcp.googleapis.com /mcp/v1 and /mcp/v1self return HTTP 404; Google's tool reference lists no Forms server"
 
 forms.forms.create:
-  status: missing
-  tools: []
-  note: "No Forms endpoint. The description of the Drive tool `create_file` lists `application/vnd.google-apps.form` among the types it can create, so an empty form may be created through Drive; no live tool can add questions to it."
-  source: "live check 2026-12-22: formsmcp.googleapis.com /mcp/v1 and /mcp/v1self return HTTP 404; Google's tool reference lists no Forms server"
+  status: partial
+  tools:
+    - {tool: create_file, product: drive, endpoints: [v1, v1self]}
+  note: "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.form` and a `title`: makes an empty form. There is no Forms server, so no live tool can add questions to it, read it or change its publish settings."
+  source: "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.form`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. formsmcp.googleapis.com /mcp/v1 and /mcp/v1self return HTTP 404 (live check 2026-12-22)"
 
 forms.forms.get:
   status: missing

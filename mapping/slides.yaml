@@ -286,10 +286,11 @@ slides.presentations.batchUpdate:
     - {tool: update_presentation, endpoints: [v1, v1self]}
   source: "live tools/list 2026-12-22: update_presentation description lists `updateVideoProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
 slides.presentations.create:
-  status: missing
-  tools: []
-  note: "No tool on the Slides MCP server creates a file. On the Drive MCP server, `create_file` can make an empty presentation, or convert an uploaded file into one (v1 and v1self); then edit it with `update_presentation`."
-  source: "live tools/list 2026-12-22: all Slides tools need an existing `presentationId`; Drive create_file description lists `application/vnd.google-apps.presentation`"
+  status: partial
+  tools:
+    - {tool: create_file, product: drive, endpoints: [v1, v1self]}
+  note: "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.presentation` and a `title`: makes an empty presentation, or converts uploaded content into one. The Slides server has no create tool, so your agent needs the Drive server too. You cannot choose the presentation ID, as REST allows. The reply is the Drive file with its ID, not the presentation; edit it with `update_presentation`."
+  source: "live tools/list 2026-12-22: Drive create_file: \"The following Google first-party mime types can be created without providing content\" lists `application/vnd.google-apps.presentation`; inputs `title` (required), `contentMimeType`, `parentId`; `mimeType` is marked \"DO NOT USE!! Set `contentMimeType` instead\"; listed on v1 and v1self. All Slides tools need an existing `presentationId`; `pregeneratedId` is \"not supported for native Google Workspace document types\""
 slides.presentations.get:
   status: covered
   tools:
