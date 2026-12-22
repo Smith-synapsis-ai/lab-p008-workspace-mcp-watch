@@ -1,5 +1,7 @@
 {
  "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/google-workspace-mcp/",
+ "license": "CC0-1.0",
  "project": {
   "slug": "google-workspace-mcp",
   "name": "google_workspace_mcp",
@@ -12,7 +14,7 @@
  },
  "commit": "885a80a02344b92fd04f95083962eb67a23c3618",
  "commit_date": "2026-12-22T16:01:25Z",
- "checked_at": "2026-12-22T17:59:40Z",
+ "checked_at": "2026-12-22T18:06:51Z",
  "coverage_checked": "2026-12-22T06:16:40Z",
  "excluded": [
   "tests"
