@@ -148,6 +148,37 @@ def test_scan_page_has_json_ld_for_its_own_address(built):
     assert blocks[0]["url"] == blocks[1]["itemListElement"][-1]["item"] == bp.BASE + "scan/"
 
 
+# ------------------------------------------------------------ the visit counter
+
+def meter_of(path):
+    return {"": "home", "scan/": "scan"}.get(path) or bp.METER_KINDS[path.split("/")[0]]
+
+
+def test_every_page_has_its_meter_file_and_the_csp_allows_only_that_host(built):
+    for path in built.paths:
+        page, kind = built.html(path), meter_of(path)
+        assert re.findall(r'href="(https://cdn\.jsdelivr\.net/[^"]*\.css)"', page) == [f"{bp.METER}{kind}.css"], path
+        assert f'<link rel="stylesheet" href="{bp.METER}{kind}.css" media="print">' in page
+        assert (ROOT / "meter" / f"{kind}.css").is_file()
+        csp = re.search(r'Content-Security-Policy" content="([^"]+)"', page)[1]
+        assert "style-src 'self' https://cdn.jsdelivr.net;" in csp and re.findall(r"https?:[^ ;]+", csp) == ["https://cdn.jsdelivr.net"], path
+
+
+def test_meter_files_change_nothing_visible():
+    files = sorted((ROOT / "meter").glob("*.css"))
+    assert {f.stem for f in files} >= {"home", "scan"} | set(bp.METER_KINDS.values())
+    for f in files:
+        assert re.sub(r"/\*.*?\*/", "", f.read_text(), flags=re.S).strip() == ":root{--lab-meter:1}"
+
+
+def test_pages_say_how_visits_are_counted_and_do_not_promise_no_trackers(built):
+    assert "https://www.jsdelivr.com/terms/privacy-policy" in built.html() and 'id="visits"' in built.html()
+    for path in built.paths:
+        page = built.html(path)
+        assert "no trackers" not in text_of(page).lower() and "third-party script" not in text_of(page).lower(), path
+        assert '#visits">what that means</a>' in page and "count visits" in page, path
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()

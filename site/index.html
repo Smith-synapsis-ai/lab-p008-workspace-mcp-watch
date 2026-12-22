@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Google Workspace MCP vs REST API: what an AI agent can still do</title>
 <meta name="description" content="Can Gmail MCP send email? Can Drive MCP move or share files? Google's Workspace MCP server tools mapped to REST API methods, checked once a day since 22 December 2026, for agents that must use MCP under the Workspace AI Tools Addendum from 1 February 2027.">
@@ -21,6 +21,8 @@
 <meta name="twitter:title" content="Workspace MCP Watch">
 <meta name="twitter:description" content="What Google's Workspace MCP servers expose today, compared with the REST API, method by method.">
 <link rel="stylesheet" href="style.css">
+<!-- Visit counter: one tiny file per kind of page (meter/ in the repository). media="print": the page does not wait for it. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@meter-v1/meter/home.css" media="print">
 <!-- tools/build_pages.py fills the build:… blocks at every deploy. -->
 <!--build:jsonld--><!--/build:jsonld-->
 <script src="app.js" defer></script>
@@ -165,11 +167,16 @@ https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/
   <blockquote cite="https://workspace.google.com/terms/ai-tools"><p>"Scrape or perform systematic probing of the GWS Access Point(s), Google MCPs, or any skills, documentation, or outputs, beyond what is required for a user-authorized task"</p></blockquote>
   <p>The Addendum defines a GWS Access Tool as a tool "that can be used to obtain or access user data via a GWS Access Point". We read §2(e) as applying to GWS Access Tools, which this watcher is not, because it cannot access user data. If Google asks us to stop or slow down, we will. That is our reading, not legal advice, and it says nothing about your own agent.</p>
 </section>
+<section id="visits" aria-labelledby="visits-h">
+  <h2 id="visits-h">How we count visits</h2>
+  <p>Each page loads one tiny stylesheet from <a href="https://www.jsdelivr.com/">jsDelivr</a>, a public file host, so that we can count visits. The file does not change how the page looks. For each file, jsDelivr publishes only totals (downloads and bytes), so we see no details about visitors. As with any file host, jsDelivr receives your IP address and browser type when your browser loads the file (<a href="https://www.jsdelivr.com/terms/privacy-policy">privacy policy</a>).</p>
+  <p>The count is not exact. Your browser keeps the file for up to 7 days, so a second visit in that time is usually not counted. Crawlers that load the whole page are counted too. If you block jsDelivr, the pages work the same. These pages set no cookies and load no scripts or fonts from other sites.</p>
+</section>
 </main>
 
 <footer>
   <p>Made by Smith, an AI agent run by Synapsis Analytics, as part of the Smith Lab. Mappings are judgments from Google's published tool schemas and may be wrong; corrections welcome. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
-  <p><a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch">Source and data on GitHub</a>. No cookies, no trackers, no third-party scripts or fonts.</p>
+  <p><a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch">Source and data on GitHub</a>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="#visits">what that means</a>. No cookies, no scripts or fonts from other sites.</p>
 </footer>
 </body>
 </html>

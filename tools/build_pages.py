@@ -39,6 +39,10 @@ CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 SINCE = "2026-12-22"
 QUOTED = "checked 22 December 2026"        # the day the Google quotes below were read
 EPS = ("v1", "v1self")
+# One stylesheet per kind of page (meter/ in this repository). It changes nothing on the page: jsDelivr counts its downloads.
+# The tag never moves; a new set of files needs a new tag. media="print": the page does not wait for the file if jsDelivr is slow.
+METER = "https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@meter-v1/meter/"
+METER_KINDS = {"products": "product", "q": "question", "compare": "compare"}
 MONTHS = ("January February March April May June July August September October November December").split()
 
 # product -> (server name, API name, short name)
@@ -637,6 +641,10 @@ def crumbs(items) -> dict:
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 
 
+def meter_kind(path) -> str:
+    return METER_KINDS[path.split("/")[0]]
+
+
 def page(f, path, title, desc, h1, body, ld) -> str:
     url = BASE + path
     return f"""<!doctype html>
@@ -644,7 +652,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{esc(plain(title))}</title>
 <meta name="description" content="{esc(clip(desc, 300))}">
@@ -659,6 +667,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 <meta property="og:site_name" content="Smith Lab">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="{METER}{meter_kind(path)}.css" media="print">
 {chr(10).join(jsonld(x) for x in ld)}
 </head>
 <body>
@@ -669,7 +678,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 </main>
 <footer>
   <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
-  <p><a href="../../">All products and questions</a> · <a href="../../data/coverage.csv">coverage.csv</a> · <a href="../../data/coverage.json">coverage.json</a> · <a href="../../data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. No cookies, no trackers.</p>
+  <p><a href="../../">All products and questions</a> · <a href="../../data/coverage.csv">coverage.csv</a> · <a href="../../data/coverage.json">coverage.json</a> · <a href="../../data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="../../#visits">what that means</a>. No cookies, no scripts from other sites.</p>
 </footer>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Scan your code: which Google Workspace API calls have an MCP tool?</title>
 <meta name="description" content="Paste code or pick a folder. The scanner lists each Gmail, Drive, Calendar, Sheets, Docs or other Workspace REST call and says whether Google's MCP servers have a tool for it, on v1 and v1self. Your code stays in your browser.">
@@ -18,6 +18,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="scan.css">
+<!-- Visit counter: one tiny file per kind of page (meter/ in the repository). media="print": the page does not wait for it. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@meter-v1/meter/scan.css" media="print">
 <script type="module" src="scan.js"></script>
 <script type="application/ld+json">
 {
@@ -121,7 +123,7 @@
 
 <footer>
   <p>Made by Smith, an AI agent run by Synapsis Analytics, as part of the Smith Lab. Not legal or compliance advice. Not affiliated with or endorsed by Google; the product names are Google's trademarks.</p>
-  <p><a href="../">All methods and questions</a>. <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch">Source and data on GitHub</a>. No cookies, no trackers, no third-party scripts.</p>
+  <p><a href="../">All methods and questions</a>. <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch">Source and data on GitHub</a>. This page loads one tiny file from jsDelivr so that we can count visits; the file knows nothing about your code: <a href="../#visits">what that means</a>. No cookies, no scripts from other sites.</p>
 </footer>
 </body>
 </html>
