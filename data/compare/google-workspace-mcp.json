@@ -12,9 +12,9 @@
    "Custom Search API"
   ]
  },
- "commit": "885a80a02344b92fd04f95083962eb67a23c3618",
- "commit_date": "2026-12-22T16:01:25Z",
- "checked_at": "2026-12-22T18:06:51Z",
+ "commit": "36167f7ff0d0d002dd3bbc73139690081c584c06",
+ "commit_date": "2026-12-22T19:44:32Z",
+ "checked_at": "2026-12-22T20:34:56Z",
  "coverage_checked": "2026-12-22T06:16:40Z",
  "excluded": [
   "tests"
@@ -57,7 +57,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1337,
+     "line": 1353,
      "call": "acl.delete(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -88,7 +88,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1305,
+     "line": 1321,
      "call": "acl.insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -119,7 +119,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1291,
+     "line": 1307,
      "call": "acl.list(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -150,7 +150,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1330,
+     "line": 1346,
      "call": "acl.patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -190,7 +190,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 91,
+     "line": 92,
      "call": "service.calendarList().list(",
      "confidence": "medium",
      "why": "the method name is distinctive",
@@ -221,7 +221,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1267,
+     "line": 1283,
      "call": "service.calendars().insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -262,7 +262,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 831,
+     "line": 832,
      "call": "service.events().delete(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -274,7 +274,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1482,
+     "line": 1483,
      "call": "service.events().delete(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -286,7 +286,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1934,
+     "line": 1935,
      "call": "service.events().delete(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -329,7 +329,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1006,
+     "line": 1022,
      "call": "events.get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -341,7 +341,7 @@
     },
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1016,
+     "line": 1032,
      "call": "events.get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -353,7 +353,7 @@
     },
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1081,
+     "line": 1097,
      "call": "events.get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -365,7 +365,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 180,
+     "line": 181,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -377,7 +377,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 595,
+     "line": 596,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -389,7 +389,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 715,
+     "line": 716,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -401,7 +401,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 814,
+     "line": 815,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -413,7 +413,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 876,
+     "line": 877,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -425,7 +425,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1378,
+     "line": 1379,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -437,7 +437,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1464,
+     "line": 1465,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -449,7 +449,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1820,
+     "line": 1821,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -461,7 +461,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1916,
+     "line": 1917,
      "call": "service.events().get(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -503,7 +503,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1070,
+     "line": 1086,
      "call": "events.insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -515,7 +515,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 482,
+     "line": 483,
      "call": "service.events().insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -527,7 +527,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 496,
+     "line": 497,
      "call": "service.events().insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -539,7 +539,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1224,
+     "line": 1225,
      "call": "service.events().insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -551,7 +551,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1660,
+     "line": 1661,
      "call": "service.events().insert(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -601,7 +601,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 248,
+     "line": 249,
      "call": "service.events().list(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -613,7 +613,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1314,
+     "line": 1315,
      "call": "service.events().list(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -625,7 +625,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1751,
+     "line": 1752,
      "call": "service.events().list(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -656,7 +656,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1235,
+     "line": 1251,
      "call": "service.events().move(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -706,7 +706,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 1060,
+     "line": 1076,
      "call": "events.patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -718,7 +718,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 757,
+     "line": 758,
      "call": "service.events().patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -730,7 +730,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 902,
+     "line": 903,
      "call": "service.events().patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -742,7 +742,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1423,
+     "line": 1424,
      "call": "service.events().patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -754,7 +754,7 @@
     },
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 1875,
+     "line": 1876,
      "call": "service.events().patch(",
      "confidence": "medium",
      "why": "the project uses this API and the file's path names it",
@@ -794,7 +794,7 @@
    "sites": [
     {
      "file": "gcalendar/calendar_tools.py",
-     "line": 2136,
+     "line": 2137,
      "call": "service.freebusy().query(",
      "confidence": "medium",
      "why": "the method name is distinctive",
@@ -4018,7 +4018,7 @@
     },
     {
      "file": "gcalendar/calendar_helpers.py",
-     "line": 921,
+     "line": 937,
      "call": "drive_service.files().get(",
      "confidence": "high",
      "why": "the client is named \"drive_service\"",
