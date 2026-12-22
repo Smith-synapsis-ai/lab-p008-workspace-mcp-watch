@@ -1,0 +1,310 @@
+# REST to MCP mapping: Google Slides. Reviewed by Smith, an AI agent of Synapsis Analytics, 22 Dec 2026. CC0 1.0.
+# Judged from the tools' input schemas and descriptions, not by calling the tools.
+# Rule for batchUpdate request types (`slides.presentations.batchUpdate#type`):
+#   covered = `update_presentation` lists the type and documents the fields for its main job;
+#   partial = the type is not listed, or the description leaves out a whole part of what the type does.
+# The tool lists are identical on v1 and v1self.
+
+slides.presentations.batchUpdate:
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "All 49 REST request types are listed, plus three that the REST Discovery document does not have: `importSlides`, `createAudio` and `updateAudioProperties`. See each request type for documented limits."
+  source: "live tools/list 2026-12-22: update_presentation input `requests`, `writeControl.requiredRevisionId`; description \"The list of possible updates\" compared with REST Request (Discovery 20261217)"
+"slides.presentations.batchUpdate#addCommentReply":
+  status: partial
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: comments
+  note: "Adds a reply. Resolving or reopening the thread (`post.commentAction`) and assigning it (`post.assigneeEmail`) are not in the description, although the Docs and Sheets tools do document them. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_presentation description lists `addCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createImage":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "The image must be at a public URL (`url`); there is no upload input."
+  source: "live tools/list 2026-12-22: update_presentation description lists `createImage` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createLine":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `createLine` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createParagraphBullets":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `createParagraphBullets` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createShape":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `createShape` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createSheetsChart":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: charts
+  note: "Embeds an existing Sheets chart, linked or as an image."
+  source: "live tools/list 2026-12-22: update_presentation description lists `createSheetsChart` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createSlide":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `createSlide` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createTable":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `createTable` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#createVideo":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `createVideo` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteComment":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteCommentReply":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteCommentReply` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteObject":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteObject` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteParagraphBullets":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteParagraphBullets` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteTableColumn":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteTableColumn` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteTableRow":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteTableRow` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#deleteText":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `deleteText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#duplicateObject":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `duplicateObject` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#groupObjects":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `groupObjects` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#insertComment":
+  status: partial
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: comments
+  note: "Comments on a page, an element or text in a shape. Commenting on table cells (`tableAnchor`, `tableCellTextAnchor`) and assigning the comment (`assigneeEmailAddress`) are not in the description, and it calls the shape field `shapeId` where REST calls it `objectId`. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_presentation description lists `insertComment` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#insertTableColumns":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `insertTableColumns` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#insertTableRows":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `insertTableRows` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#insertText":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `insertText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#mergeTableCells":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `mergeTableCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#refreshSheetsChart":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: charts
+  source: "live tools/list 2026-12-22: update_presentation description lists `refreshSheetsChart` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#replaceAllShapesWithImage":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `replaceAllShapesWithImage` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#replaceAllShapesWithSheetsChart":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: charts
+  source: "live tools/list 2026-12-22: update_presentation description lists `replaceAllShapesWithSheetsChart` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#replaceAllText":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "Regular expression search (`searchByRegex`) is not in the description."
+  source: "live tools/list 2026-12-22: update_presentation description lists `replaceAllText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#replaceImage":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `replaceImage` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#rerouteLine":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `rerouteLine` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#ungroupObjects":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `ungroupObjects` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#unmergeTableCells":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `unmergeTableCells` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateCommentPost":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: comments
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateCommentPost` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateImageProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "The description lists crop, transparency, brightness, contrast, recolor and shadow as settable, but the REST reference marks them read-only. Outline and link are settable in both."
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateImageProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateLineCategory":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateLineCategory` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateLineProperties":
+  status: partial
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "Sets colour, weight, dash style, arrows and link. Attaching a connector to shapes (`startConnection`, `endConnection`) is not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateLineProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updatePageElementAltText":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updatePageElementAltText` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updatePageElementTransform":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updatePageElementTransform` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updatePageElementsZOrder":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updatePageElementsZOrder` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updatePageProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updatePageProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateParagraphStyle":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateParagraphStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateShapeProperties":
+  status: partial
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "Sets fill, outline, shadow and link. Vertical text alignment (`contentAlignment`) and `autofit` are not in the description. The input schema points to the REST Request reference, so they may be accepted; not confirmed."
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateShapeProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateSlideProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "Skips or shows a slide (`isSkipped`)."
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateSlideProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateSlidesPosition":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateSlidesPosition` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateTableBorderProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateTableBorderProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateTableCellProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateTableCellProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateTableColumnProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateTableColumnProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateTableRowProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  group: tables
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateTableRowProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateTextStyle":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  note: "Font weight (`weightedFontFamily`) and links to other slides are not in the description."
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateTextStyle` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+"slides.presentations.batchUpdate#updateVideoProperties":
+  status: covered
+  tools:
+    - {tool: update_presentation, endpoints: [v1, v1self]}
+  source: "live tools/list 2026-12-22: update_presentation description lists `updateVideoProperties` under \"The list of possible updates\"; `requests` items accept any object and point to the REST Request reference"
+slides.presentations.create:
+  status: missing
+  tools: []
+  note: "No tool on the Slides MCP server creates a file. On the Drive MCP server, `create_file` can make an empty presentation, or convert an uploaded file into one (v1 and v1self); then edit it with `update_presentation`."
+  source: "live tools/list 2026-12-22: all Slides tools need an existing `presentationId`; Drive create_file description lists `application/vnd.google-apps.presentation`"
+slides.presentations.get:
+  status: covered
+  tools:
+    - {tool: read_presentation, endpoints: [v1, v1self]}
+  note: "Has a field mask (`fields`) and can include comments (`commentsIncluded`)."
+  source: "live tools/list 2026-12-22: read_presentation input_properties are commentsIncluded, fields, presentationId"
+slides.presentations.pages.get:
+  status: covered
+  tools:
+    - {tool: read_slide_page, endpoints: [v1, v1self]}
+  note: "Has a field mask (`fields`) and can include comments (`commentsIncluded`)."
+  source: "live tools/list 2026-12-22: read_slide_page input_properties are commentsIncluded, fields, pageId, presentationId"
+slides.presentations.pages.getThumbnail:
+  status: covered
+  tools:
+    - {tool: read_slide_page_thumbnail, endpoints: [v1, v1self]}
+  note: "Returns the image URL with width and height, in the same sizes as REST."
+  source: "live tools/list 2026-12-22: read_slide_page_thumbnail input `thumbnailProperties` (mimeType, thumbnailSize); output contentUrl, widthPx, heightPx"
