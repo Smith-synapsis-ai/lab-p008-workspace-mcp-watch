@@ -94,6 +94,8 @@ This is pattern matching, not a compiler. It misses calls whose method or URL is
 
 [`compare/projects.json`](compare/projects.json) lists open-source projects that call the Workspace REST APIs. [`tools/compare.py`](tools/compare.py) scans the code of each one after the daily check, without its tests and without running it, and writes [`data/compare/`](data/compare): each REST method the code calls, its status on `v1` and `v1self`, our note, the lines of code, and the project's own tools that lead there. For Python it finds those tools itself; for TypeScript and JavaScript it uses [`tools/tsmap.mjs`](tools/tsmap.mjs), which needs the compiler: `npm install --no-save typescript@5.9.3`. To add a project, add an entry to the list; the fields are explained at the top of `tools/compare.py`.
 
+When a scan finds half of a project's published methods or fewer, the page keeps the old numbers and says so, and [`data/compare/_pending.json`](data/compare/_pending.json) lists the project until someone has checked it. When a project has moved to Google's MCP servers, a `moved` entry in the list keeps its last numbers, labelled as those from before the move.
+
 ## Use the data
 
 ```

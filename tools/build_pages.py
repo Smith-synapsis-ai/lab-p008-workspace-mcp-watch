@@ -878,9 +878,9 @@ COMPARE_CSV = ["project", "commit", "method_id", "product", "v1", "v1self", "goo
 
 
 def load_compare(data: Path) -> list[dict]:
-    """The projects, those with the most methods without a tool first."""
-    found = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((data / "compare").glob("*.json"))]
-    return sorted(found, key=lambda d: (-d["counts"]["v1"]["missing"], -d["counts"]["methods"], d["project"]["name"].lower()))
+    """The projects, those with the most methods without a tool first and those that moved to Google's servers last."""
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((data / "compare").glob("[!_]*.json"))]
+    return sorted(found, key=lambda d: ("moved" in d, -d["counts"]["v1"]["missing"], -d["counts"]["methods"], d["project"]["name"].lower()))
 
 
 def kind_of(d) -> str:
@@ -891,9 +891,31 @@ def without_tool(d) -> str:
     """"39 of 178 API methods have no tool"; for 0, what is true instead."""
     c = d["counts"]
     n, gone = c["methods"], c["v1"]["missing"]
+    have = "had" if "moved" in d else "has" if gone == 1 else "have"
     if not gone:
-        return f"{n} of {n} API methods have a full or partial tool"
-    return f"{gone} of {n} API methods {'has' if gone == 1 else 'have'} no tool"
+        return f"{n} of {n} API methods {have} a full or partial tool"
+    return f"{gone} of {n} API methods {have} no tool"
+
+
+def commit_link(d, sha) -> str:
+    return f"[{sha[:7]}]({d['project']['url']}/commit/{sha})"
+
+
+def state_lines(d) -> list[str]:
+    """What the page says above the table when its numbers are not those of the code of today."""
+    if "moved" in d:
+        m = d["moved"]
+        return [f"The numbers and tables on this page are the last ones from before the move, from commit {commit_link(d, d['commit'])}. We do not scan the project any more."] + ([m["note"]] if m.get("note") else [])
+    if "changed" in d:
+        x = d["changed"]
+        return [f"On {day(x['date'])} we found that the code had changed a lot ({x['old_methods']} → {n_of(x['new_methods'], 'method')} at {commit_link(d, x['new_commit'])}). "
+                f"These numbers are from {commit_link(d, x['old_commit'])}; a re-check is pending."]
+    return []
+
+
+def state_tag(d) -> str:
+    text = f"moved to Google's MCP servers on {day(d['moved']['date'])}" if "moved" in d else "code changed a lot, re-check pending" if "changed" in d else ""
+    return f'<div><span class="tag">{esc(text)}</span></div>' if text else ""
 
 
 def compare_path(d) -> str:
@@ -963,26 +985,27 @@ def compare_tables(f, d, status) -> str:
 def compare_page(f, d) -> str:
     pr, methods, c = d["project"], d["methods"], d["counts"]
     name, path, n = pr["name"], compare_path(d), c["methods"]
-    lists, commit = day(d["coverage_checked"]), f"[{d['commit'][:7]}]({pr['url']}/commit/{d['commit']})"
+    lists, commit, state = day(d["coverage_checked"]), commit_link(d, d["commit"]), state_lines(d)
     folders = codes(pr.get("only", []))
     v1, part = c["v1"], "a tool that does part of the job for"
     have = (f"a tool for {v1['covered']} of them, {part} {v1['partial']}, and no tool for {v1['missing']}" if v1["missing"]
             else f"a tool for {v1['covered']} of them and {part} the other {v1['partial']}" if v1["partial"] else f"a tool for each of the {n}")
-    lead = (f"The code {f'in {folders} ' if folders else ''}of [{name}]({pr['url']}) calls {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers have {have}. "
+    lead = ((f"{name} moved its Google access to Google's Workspace MCP servers on {day(d['moved']['date'])} ([see the change]({d['moved']['url']})). Before the move, the" if "moved" in d else f"At commit `{d['commit'][:7]}`, the" if state else "The")
+            + f" code {f'in {folders} ' if folders else ''}of [{name}]({pr['url']}) {'called' if state else 'calls'} {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers {'had' if state else 'have'} {have}. "
             f"On `/mcp/v1self`, the endpoint for apps that cannot show Google's approval form, "
-            f"the numbers are {c['v1self']['covered']}, {c['v1self']['partial']} and {c['v1self']['missing']}.")
+            f"the numbers {'were' if state else 'are'} {c['v1self']['covered']}, {c['v1self']['partial']} and {c['v1self']['missing']}.")
     head = (f'  <p class="lead">{prose(lead)}</p>\n'
             f'  <p class="strong">{prose(f"Code: commit {commit} of {day(d['commit_date'])}. Google" + chr(39) + f"s tool lists: {lists}.")}</p>\n'
             f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with {esc(name)} or with Google. The comparison is judgment and may be wrong: <a href="{FORM}">report a mistake</a>.</p>\n'
             '  <nav aria-label="On this page"><a href="#missing">No tool</a> <a href="#partial">Part of the job</a> <a href="#covered">Covered</a> <a href="#how">How this was made</a> <a href="#your-code">Check your own code</a></nav>\n</header>\n<main>')
-    body = [head, "<p>" + prose("From 1 February 2027 Google requires external AI agents to use its MCP servers or its command-line tool instead of the REST APIs ([the rules, in Google's words](../../#rules)). "
+    body = [head, *(f'<p class="strong">{prose(x)}</p>' for x in state), "<p>" + prose("From 1 February 2027 Google requires external AI agents to use its MCP servers or its command-line tool instead of the REST APIs ([the rules, in Google's words](../../#rules)). "
                                 "This page compares with the MCP servers, not with the command-line tool.") + "</p>"]
     if kind_of(d) != "server":
         what = {"app": "so the tables name the function around a call",
                 "framework": "and its toolkits give an agent functions to call. The tables name those functions as its tools"}[kind_of(d)]
         body.append("<p>" + prose(f"{name} is {pr['about']}, {what}. We do not judge whether Google's terms apply to it.") + "</p>")
     age = (Date.fromisoformat(d["coverage_checked"][:10]) - Date.fromisoformat(d["commit_date"][:10])).days
-    if age > 90:
+    if age > 90 and not state:                                        # with a state, the project has newer code
         body.append(f"<p>This is the newest commit on the project's default branch, and it is {age} days old.</p>")
     rows = []
     for p in f.products:
@@ -1033,6 +1056,7 @@ def compare_page(f, d) -> str:
         how.append(f"The project also calls the {join(pr['not_in_map'])}. Our map does not cover {'it' if len(pr['not_in_map']) == 1 else 'them'}, so those calls are not counted here.")
     how += ["A call in the code does not mean that you need it: a rarely used deletion counts as much as reading mail.",
             "The statuses and notes come from [our map of REST methods to MCP tools](../../#methods), made from what Google's servers publish about their tools. We have not called the tools.",
+            "These numbers stay as they were on the dates at the top. Google's servers may have changed since." if state else
             "A script makes this page again, normally once a day, after it has checked Google's servers. The commit and the dates at the top say what it read."]
     body.append('<h2 id="how">How this was made</h2><ul class="facts">' + "".join(f"<li>{prose(x)}</li>" for x in how if x) + "</ul>")
     body.append('<h2 id="your-code">Check your own fork or project</h2><p>' + prose("The same scanner runs on your computer and reads files there. It needs Node.js 18 or later and git:") + f"</p><pre><code>{esc(SCAN_CMD)}</code></pre><p>"
@@ -1042,7 +1066,8 @@ def compare_page(f, d) -> str:
                 f'(with the lines of code). Is a row wrong? <a href="{FORM}">Report it with this short form</a>.</p>')
     used = [p for p in f.products if any(m["product"] == p for m in methods)]
     body.append('<h2>Related</h2><ul class="links"><li><a href="../">The other projects we compared</a></li>' + "".join(f'<li><a href="../../products/{p}/">{esc(f.name(p))}: tools and API methods</a></li>' for p in used) + "</ul>")
-    title = f"{name} vs Google's Workspace MCP servers: {without_tool(d)} (checked {short_day(d['coverage_checked'])})"
+    title = (f"{name} moved to Google's Workspace MCP servers ({short_day(d['moved']['date'])}): its API calls before the move" if "moved" in d else
+             f"{name} vs Google's Workspace MCP servers: {without_tool(d)} (checked {short_day(d['coverage_checked'])})")
     files = [{"@type": "DataDownload", "name": f"{name}: one row per method (CSV)", "encodingFormat": "text/csv", "contentUrl": f"{BASE}data/compare/{slug}.csv"},
              {"@type": "DataDownload", "name": f"{name}: methods and lines of code (JSON)", "encodingFormat": "application/json", "contentUrl": f"{BASE}data/compare/{slug}.json"}]
     ld = [dataset(f, f"{name}: its Google Workspace API calls compared with Google's MCP server tools",
@@ -1051,7 +1076,7 @@ def compare_page(f, d) -> str:
                   measurementTechnique="A static scan of the project's source code for Google Workspace REST calls, joined with a reviewed map of REST methods to MCP tools.",
                   isBasedOn=[BASE + "#dataset", pr["url"]]),
           crumbs([("Workspace MCP Watch", BASE), ("Open-source projects", BASE + "compare/"), (name, BASE + path)])]
-    return page(f, path, title, lead, f"Which of {name}'s Google API calls have a tool on Google's Workspace MCP servers?", "\n".join(body), ld)
+    return page(f, path, title, lead, f"Which of {name}'s Google API calls {'had' if 'moved' in d else 'have'} a tool on Google's Workspace MCP servers?", "\n".join(body), ld)
 
 
 def compare_csv(f, d) -> str:
@@ -1070,12 +1095,13 @@ def compare_index(f, compared) -> str:
     for d in compared:
         pr, c = d["project"], d["counts"]
         what = kinds.get(kind_of(d)) or cap(re.sub(r"^an? ", "", pr["about"]))
-        rows.append(f'<tr><th scope="row" data-label="Project"><a href="{esc(pr["slug"])}/">{esc(pr["name"])}</a><div class="small">{esc(what)}</div></th>'
+        rows.append(f'<tr><th scope="row" data-label="Project"><a href="{esc(pr["slug"])}/">{esc(pr["name"])}</a><div class="small">{esc(what)}</div>{state_tag(d)}</th>'
                     f'<td data-label="Code of">{day(d["commit_date"])}</td><td data-label="Methods called">{c["methods"]}</td>'
                     + "".join(f'<td data-label="{s.capitalize()} on v1">{c["v1"][s]}</td>' for s in ("covered", "partial", "missing"))
                     + f'<td data-label="Missing on v1self">{c["v1self"]["missing"]}</td></tr>')
     lead = (f"We read the code of {n_of(len(compared), 'open-source project')} that call the Google Workspace REST APIs, and looked up each call in our map of Google's MCP tools. "
-            "Each project has a page with its calls, the lines of code and our notes.")
+            "Each project has a page with its calls, the lines of code and our notes."
+            + (f" {gone} of the {len(compared)} moved to Google's servers since: the numbers there are the last ones from before the move." if (gone := sum("moved" in d for d in compared)) else ""))
     head = (f'  <p class="lead">{prose(lead)}</p>\n'
             '  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with these projects or with Google. The comparison is judgment and may be wrong: '
             f'<a href="{FORM}">report a mistake</a>.</p>\n</header>\n<main>')
@@ -1107,7 +1133,8 @@ def compare_pointer(f, d, p) -> str:
 
 
 def compare_pointers(f, compared, p) -> str:
-    found = [x for x in (compare_pointer(f, d, p) for d in compared) if x]
+    # A project that moved to Google's servers does not call this API any more.
+    found = [x for x in (compare_pointer(f, d, p) for d in compared if "moved" not in d) if x]
     if not found:
         return ""
     return (f'<h2 id="projects">Open-source projects that call this API</h2>\n<p>Running one of these {len(found)}? Its page lists its calls, with the lines of code and our notes.</p>\n<ul>' if len(found) > 1 else
@@ -1143,7 +1170,9 @@ def home_summary(f) -> str:
 def home_compare(compared) -> str:
     if not compared:
         return ""
-    items = "".join(f'<li><a href="{compare_path(d)}">{esc(d["project"]["name"])}</a>: {without_tool(d)} on v1</li>' for d in compared)
+    items = "".join(f'<li><a href="{compare_path(d)}">{esc(d["project"]["name"])}</a>: '
+                    + (f"moved to Google's servers on {day(d['moved']['date'])}; before that, " if "moved" in d else "")
+                    + f'{without_tool(d)} on v1{" (re-check pending)" if "changed" in d else ""}</li>' for d in compared)
     many = len(compared) > 1
     return (f'\n<h3 id="projects">{n_of(len(compared), "open-source project")}: which of {"their" if many else "its"} API calls have a tool</h3>\n'
             f'<p>Running one of these? Its page lists the Google API calls in its code, with our note for each gap. <a href="compare/">Compare the projects side by side</a>.</p>\n<ul class="links">{items}</ul>\n')

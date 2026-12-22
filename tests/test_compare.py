@@ -304,3 +304,138 @@ def test_the_scanner_skips_the_same_test_files():
     source = (ROOT / "site/scan/wsgap.js").read_text(encoding="utf-8")
     rule = source.split("const TEST_FILE = /", 1)[1].split("$/;", 1)[0] + "$"
     assert rule.replace("\\/", "/") == compare.TEST_FILE.pattern
+
+
+# ------------------------------------------------------------ a count that drops, and a project that moved
+
+CALLS = ["messages().get(id=1)", "messages().list()", "messages().send()", "labels().list()", "threads().list()", "drafts().list()"]
+
+
+class Lab:
+    """One project, scanned with main() from a checkout that a test may change."""
+
+    def __init__(self, tmp):
+        self.src, self.out, self.projects = tmp / "src", tmp / "out", tmp / "projects.json"
+        self.src.mkdir()
+        self.git("init", "-q")
+        self.entry = {"slug": "x", "name": "X", "repo": "a/x", "exclude": []}
+
+    def git(self, *cmd):
+        return subprocess.run(["git", "-C", str(self.src), "-c", "user.name=t", "-c", "user.email=t@example.org", *cmd], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, calls):
+        """The project's code makes the first `calls` calls of CALLS."""
+        (self.src / "app.py").write_text("def run(service):\n    pass\n" + "".join(f"    service.users().{c}\n" for c in CALLS[:calls]))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "x", "--allow-empty")
+        return self.git("rev-parse", "HEAD")
+
+    def scan(self, *args, **entry):
+        self.projects.write_text(json.dumps({"projects": [self.entry | entry]}))
+        return compare.main(["--projects", str(self.projects), "--out", str(self.out), "--checkout", str(self.src), *args])
+
+    def read(self, name="x"):
+        return json.loads((self.out / f"{name}.json").read_text())
+
+    @property
+    def pending(self):
+        return self.read("_pending")["pending"]
+
+
+@pytest.fixture
+def lab(tmp_path):
+    lab = Lab(tmp_path)
+    lab.first = lab.commit(6)
+    assert lab.scan() == 0 and lab.read()["counts"]["methods"] == 6 and lab.pending == []
+    return lab
+
+
+def test_a_small_change_updates_the_numbers(lab):
+    new = lab.commit(4)                                                # a third less
+    assert lab.scan() == 0
+    assert (lab.read()["commit"], lab.read()["counts"]["methods"]) == (new, 4) and "changed" not in lab.read() and lab.pending == []
+
+
+@pytest.mark.parametrize("left", [3, 1, 0])                            # half counts as a drop
+def test_a_big_drop_keeps_the_numbers_and_waits_for_a_check(lab, capsys, left):
+    before, new = lab.read(), lab.commit(left)
+    assert lab.scan() == 0 and "::warning::compare x: 6 ->" in capsys.readouterr().out
+    after = lab.read()
+    block = after.pop("changed")
+    assert after == before
+    assert block == {"date": block["date"], "old_commit": lab.first, "new_commit": new, "old_methods": 6, "new_methods": left}
+    assert lab.pending == [{"slug": "x", "repo": "a/x"} | block]
+
+
+def test_a_drop_keeps_its_date_and_goes_when_the_calls_come_back(lab):
+    lab.commit(1)
+    lab.scan()
+    data = lab.read()
+    data["changed"]["date"] = "2026-12-01"
+    (lab.out / "x.json").write_text(json.dumps(data))
+    lab.commit(1)                                                      # a new commit, the same count: nothing to say again
+    lab.scan()
+    assert lab.read() == data
+    second = lab.commit(2)                                             # still a drop, another count
+    lab.scan()
+    assert lab.read()["changed"]["new_commit"] == second and lab.read()["changed"]["old_methods"] == 6
+    last = lab.commit(5)
+    lab.scan()
+    assert lab.read()["commit"] == last and "changed" not in lab.read() and lab.pending == []
+
+
+def test_a_drop_is_published_after_a_check_by_hand(lab, capsys):
+    new = lab.commit(2)
+    lab.scan()
+    assert lab.scan("--only", "x", "--accept-drop") == 0
+    assert (lab.read()["commit"], lab.read()["counts"]["methods"]) == (new, 2) and "changed" not in lab.read() and lab.pending == []
+    lab.commit(0)
+    assert lab.scan("--only", "x", "--accept-drop") == 1 and "found no Workspace call" in capsys.readouterr().out   # no page without methods
+    assert lab.read()["commit"] == new
+    with pytest.raises(SystemExit):
+        lab.scan("--accept-drop")
+
+
+def test_a_lower_count_that_we_caused_is_not_blamed_on_the_project(lab, capsys, monkeypatch):
+    before = lab.read()
+    (lab.src / "more").mkdir()
+    (lab.src / "more/one.py").write_text("def run(service):\n    service.users().messages().get(id=1)\n")
+    lab.git("add", "-A")
+    lab.git("commit", "-qm", "x")
+    assert lab.scan(only=["more"]) == 0                                # another scope, set by hand: new numbers, no `changed`
+    assert lab.read()["counts"]["methods"] == 1 and "changed" not in lab.read()
+    (lab.out / "x.json").write_text(json.dumps(before | {"commit": lab.git("rev-parse", "HEAD")}))
+    monkeypatch.setattr(compare, "scan", lambda *a: {"findings": [], "unmatched": [], "not_requests": [], "files": 1})
+    assert lab.scan() == 1 and "our scan changed, not the project" in capsys.readouterr().out
+    assert "changed" not in lab.read() and lab.read()["counts"]["methods"] == 6
+
+
+def move(lab, **over):
+    return {"date": lab.read()["commit_date"][:10], "url": "https://github.com/a/x/pull/7"} | over
+
+
+def test_a_moved_project_keeps_its_last_numbers_and_is_not_scanned(lab, monkeypatch):
+    before = lab.read()
+    lab.commit(0)
+    lab.scan()
+    assert lab.pending
+    block = move(lab, note="All of it.")
+    monkeypatch.setattr(compare, "compare", lambda *a: pytest.fail("scanned"))
+    assert lab.scan(moved=block) == 0
+    after = lab.read()
+    assert after.pop("moved") == block and after == before and lab.pending == []
+
+
+@pytest.mark.parametrize("over", [{"url": "https://example.org/x"}, {"url": "https://github.com/b/y/pull/7"}, {"url": "https://github.com/a/x/issues/7"},
+                                  {"date": "27 Dec 2026"}, {"date": "20261227"}, {"date": "2999-01-01"}, {"date": "2001-01-01"}, {"note": ""}, {"extra": "x"}])
+def test_a_wrong_moved_entry_changes_nothing(lab, capsys, over):
+    before = lab.read()
+    assert lab.scan(moved=move(lab, **over)) == 1 and "::warning::" in capsys.readouterr().out
+    assert lab.read() == before
+
+
+def test_moved_needs_published_numbers(tmp_path, capsys):
+    lab = Lab(tmp_path)
+    lab.commit(0)
+    assert lab.scan(moved={"date": "2026-12-01", "url": "https://github.com/a/x/commit/" + "a" * 40}) == 1
+    assert "moved needs published numbers" in capsys.readouterr().out

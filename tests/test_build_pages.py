@@ -80,7 +80,7 @@ def test_every_product_and_question_has_a_page_linked_from_the_main_page(built):
     products = {e["product"] for e in json.loads((ROOT / "data/live/index.json").read_text())["endpoints"]}
     products |= {m["product"] for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]}
     want = {f"products/{p}/" for p in products} | {f"q/{q['slug']}/" for q in bp.QUESTIONS}
-    want |= {f"compare/{p.stem}/" for p in (ROOT / "data/compare").glob("*.json")} | {"compare/"}
+    want |= {f"compare/{p.stem}/" for p in (ROOT / "data/compare").glob("[!_]*.json")} | {"compare/"}
     assert want == set(built.paths) - {"", "scan/"}
     for path in want:
         assert f'<a href="{path}">' in built.html(), path
@@ -367,7 +367,7 @@ def test_no_text_on_a_page_matches_the_hash_of_a_live_description(built):
 
 # ------------------------------------------------------------ one project, call by call
 
-COMPARED = [json.loads(p.read_text()) for p in sorted((ROOT / "data/compare").glob("*.json"))]
+COMPARED = [json.loads(p.read_text()) for p in sorted((ROOT / "data/compare").glob("[!_]*.json"))]
 each_project = pytest.mark.parametrize("d", COMPARED, ids=lambda d: d["project"]["slug"])
 
 
@@ -383,12 +383,14 @@ def test_compare_page_counts_and_lists_equal_the_data(built, d):
     want = {e: {s: [m["method_id"] for m in d["methods"] if m[e] == s] for s in ("covered", "partial", "missing")} for e in bp.EPS}
     lead = text_of(re.search(r'<p class="lead">(.*?)</p>', page, re.S)[1])
     v1, own = ({s: len(ids) for s, ids in want[e].items()} for e in bp.EPS)
-    assert f"calls {n} different" in lead
+    state = "moved" in d or "changed" in d                             # the numbers are kept: see the tests of these two states
+    have, are = ("had", "were") if state else ("have", "are")
+    assert f"{'called' if state else 'calls'} {n} different" in lead
     if v1["missing"]:
-        assert f"have a tool for {v1['covered']} of them, a tool that does part of the job for {v1['partial']}, and no tool for {v1['missing']}." in lead
+        assert f"{have} a tool for {v1['covered']} of them, a tool that does part of the job for {v1['partial']}, and no tool for {v1['missing']}." in lead
     else:
-        assert "no tool for" not in lead and (f"have a tool for {v1['covered']} of them and a tool that does part of the job for the other {v1['partial']}." if v1["partial"] else f"have a tool for each of the {n}.") in lead
-    assert lead.endswith(f"the numbers are {own['covered']}, {own['partial']} and {own['missing']}.")
+        assert "no tool for" not in lead and (f"{have} a tool for {v1['covered']} of them and a tool that does part of the job for the other {v1['partial']}." if v1["partial"] else f"{have} a tool for each of the {n}.") in lead
+    assert lead.endswith(f"the numbers {are} {own['covered']}, {own['partial']} and {own['missing']}.")
     for status, ids in want["v1"].items():
         assert sorted(re.findall(r'<tr id="([^"]+)">', sections(page)[status])) == sorted(ids), status
     for m in d["methods"]:
@@ -422,11 +424,15 @@ def test_product_pages_and_home_point_to_the_compared_project(built, d):
     for p in {m["product"] for m in d["methods"]}:
         gone = sum(m["product"] == p and m["v1"] == "missing" for m in d["methods"])
         page = built.html(f"products/{p}")
+        if "moved" in d:                                               # it does not call the API any more
+            assert f'href="../../{path}' not in page, p
+            continue
         assert f'href="../../{path}{f"#missing-{p}" if gone else ""}"' in page, p
         assert not gone or re.search(rf"on v1, {gone} of them (has|have) no tool", text_of(page))
     c = d["counts"]
-    said = f"{d['project']['name']}: {c['v1']['missing'] or c['methods']} of {c['methods']} API methods {'ha' if c['v1']['missing'] else 'have a full or partial tool'}"
-    assert said in text_of(built.html())
+    before = f"moved to Google's servers on {bp.day(d['moved']['date'])}; before that, " if "moved" in d else ""
+    said = f"{d['project']['name']}: {before}{c['v1']['missing'] or c['methods']} of {c['methods']} API methods ha"
+    assert said in text_of(built.html()) and (c["v1"]["missing"] or "a full or partial tool" in text_of(built.html()))
     row = re.search(rf'<tr><th scope="row" data-label="Project"><a href="{d["project"]["slug"]}/">.*?</tr>', built.html("compare"), re.S)[0]
     assert [int(x) for x in re.findall(r">(\d+)</td>", row)] == [c["methods"], *c["v1"].values(), c["v1self"]["missing"]]
     rows = (built.out / "data" / "compare" / f"{d['project']['slug']}.csv").read_text().splitlines()
@@ -471,6 +477,58 @@ def test_names_from_the_scanned_project_are_escaped(site):
     site.edit(f"compare/{slug}.json", change)
     page = site.build().html(f"compare/{slug}")
     assert "<img" not in page and "<script>x" not in page
+
+
+# ------------------------------------------------------------ a project whose code changed a lot, or that moved to Google's servers
+
+CHANGED = {"date": "2026-12-27", "old_commit": "a" * 40, "new_commit": "b" * 40, "old_methods": 14, "new_methods": 1}
+MOVED = {"date": "2026-12-27", "url": "https://github.com/a/x/pull/7", "note": "It uses `gmail` <b>and</b> more."}
+STILL = next(d for d in COMPARED if not {"moved", "changed"} & set(d) and d["counts"]["v1"]["missing"])   # an ordinary project today
+
+
+def with_state(site, **state):
+    slug = STILL["project"]["slug"]
+    site.edit(f"compare/{slug}.json", lambda d: d.update(state, commit_date="2026-05-14T21:12:16Z"))
+    return site.build(), site.html(f"compare/{slug}")
+
+
+def index_row(site):
+    return text_of(re.search(rf'<a href="{STILL["project"]["slug"]}/">.*?</tr>', site.html("compare"), re.S)[0])
+
+
+def test_a_big_change_is_said_above_the_table_and_in_the_index(site):
+    site, page = with_state(site, changed=CHANGED)
+    line = "On 27 December 2026 we found that the code had changed a lot (14 → 1 method at bbbbbbb). These numbers are from aaaaaaa; a re-check is pending."
+    assert line in text_of(page) and page.index("a re-check is pending") < page.index("<table")
+    assert f'{STILL["project"]["url"]}/commit/{"b" * 40}"' in page
+    assert f"At commit {STILL['commit'][:7]}, the code" in text_of(page) and "newest commit" not in page and "normally once a day" not in page
+    assert "code changed a lot, re-check pending" in index_row(site) and "(re-check pending)" in text_of(site.html())
+
+
+def test_a_project_that_moved_keeps_its_last_numbers_with_a_label(site):
+    site, page = with_state(site, moved=MOVED)
+    name, n, text = STILL["project"]["name"], STILL["counts"]["methods"], text_of(page)
+    assert f"{name} moved its Google access to Google's Workspace MCP servers on 27 December 2026 (see the change). Before the move, the code" in text
+    assert f"called {n} different" in text and 'href="https://github.com/a/x/pull/7"' in page
+    assert f"are the last ones from before the move, from commit {STILL['commit'][:7]}." in text and page.index("last ones from before the move") < page.index("<table")
+    assert "<code>gmail</code> &lt;b&gt;and" in page and "newest commit" not in page and "normally once a day" not in page
+    assert len(re.findall(r'<tr id="', page)) == n
+    assert "moved to Google's MCP servers on 27 December 2026" in index_row(site) and "1 of the " in text_of(site.html("compare"))
+    assert f"{name}: moved to Google's servers on 27 December 2026; before that, " in text_of(site.html())
+    rows = re.findall(r'data-label="Project"><a href="([^"]+)/"', site.html("compare"))
+    assert rows[-1] == STILL["project"]["slug"]                        # after the projects that still call the API
+    assert not [p for p in {m["product"] for m in STILL["methods"]} if f"compare/{STILL['project']['slug']}/" in site.html(f"products/{p}")]
+
+
+def test_ordinary_projects_have_no_state(built):
+    for d in COMPARED:
+        if not {"moved", "changed"} & set(d):
+            page = text_of(built.html(f"compare/{d['project']['slug']}"))
+            assert "re-check" not in page and "before the move" not in page and "normally once a day" in page
+
+
+def test_the_list_of_pending_checks_gets_no_page(built):
+    assert (ROOT / "data/compare/_pending.json").exists() and not [p for p in built.paths if "_pending" in p]
 
 
 # ------------------------------------------------------------ errors found by a blind fact-check stay fixed

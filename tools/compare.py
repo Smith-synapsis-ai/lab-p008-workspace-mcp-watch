@@ -4,6 +4,8 @@
     python3 tools/compare.py                       every project in compare/projects.json
     python3 tools/compare.py --only <slug>
     python3 tools/compare.py --checkout <dir>      use this checkout instead of a fresh clone (one project)
+    python3 tools/compare.py --only <slug> --accept-drop
+                                                   publish a much lower count, after a check by hand
 
 To add a project, add an entry to compare/projects.json:
     slug, name, repo   the page's folder, the name on the page, owner/name on GitHub
@@ -12,6 +14,15 @@ To add a project, add an entry to compare/projects.json:
     only               optional: the folders to read, when the rest of the repository does something else
     kind, about        optional: "server" (the default, an MCP server), or "app" or "framework" with a few words that say what it is
     not_in_map         optional: Google APIs the project calls that our map does not cover
+    moved              optional, set by hand after the project moved to Google's MCP servers: {"date": "2027-01-31",
+                       "url": the merged pull request or the commit, "note": optional, one or two sentences}
+
+Two cases keep the published numbers instead of new ones:
+    changed   the scan finds half of the published methods or fewer, or none. The data keeps its old numbers and gets
+              a `changed` block, the page says so, and data/compare/_pending.json lists the project until a later scan
+              finds more again, or someone runs --accept-drop, sets `moved` or removes the project.
+              Not when `only` or `exclude` was edited: then the old and the new count are not about the same code.
+    moved     the project is not scanned any more. Its last numbers stay, labelled as those before the move.
 
 For each project: a shallow clone of the default branch, scanner/cli.mjs over it, and one entry per
 REST method with the statuses and notes of data/coverage.json and every call site. Each call site
@@ -30,7 +41,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +51,8 @@ PAGES = "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/"
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|testdata)/|(^|/)(test_[^/]*|conftest)\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$")
 # Our own notes name Google's policy with these words; such a gap is a rule, not a tool that may come later.
 POLICY = "permanent deletion is blocked for third-party agents"
+DROP = 0.5                                                             # a count this much lower (or more) waits for a check by hand
+PENDING = "_pending.json"                                              # no slug can have this name
 RANK = {"high": 0, "medium": 1, "low": 2}
 KINDS = ("server", "app", "framework")
 SCRIPT = re.compile(r"(?<!\.d)\.[cm]?[jt]sx?$")
@@ -366,8 +379,6 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
             "policy": POLICY in (m["note"] or "").lower(),
             "confidence": min((s["confidence"] for s in sites), key=RANK.get),
             "project_tools": sorted({t for s in sites for t in s["project_tools"]}), "sites": sites})
-    if not methods:
-        raise RuntimeError("the scan found no Workspace call; did the project move its code?")
     sha, when = run("git", "-C", checkout, "log", "-1", "--format=%H %ct").split()
     return {
         "schema": 1, "page": f"{PAGES}compare/{project['slug']}/", "license": "CC0-1.0",
@@ -383,6 +394,54 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
 
 def stamp(t: datetime) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def with_state(data: dict, **state) -> dict:
+    """The published data with a `changed` or `moved` block near the top, in place of an earlier one."""
+    return {"schema": data["schema"], **state} | {k: v for k, v in data.items() if k not in ("changed", "moved")}
+
+
+def scope(data: dict) -> tuple:
+    return data["project"].get("only", []), data["excluded"]
+
+
+def guarded(old: dict | None, new: dict, accept: bool = False) -> dict:
+    """What to publish: the new data, or the old data with a `changed` block when the count fell by half or more."""
+    n = new["counts"]["methods"]
+    if old and scope(old) == scope(new) and not accept:
+        before = old["counts"]["methods"]
+        if n <= before * (1 - DROP):
+            if old["commit"] == new["commit"]:
+                raise RuntimeError(f"{before} -> {n} methods at the same commit, so our scan changed, not the project; the old data stays (--accept-drop publishes the new)")
+            block = old.get("changed", {})
+            if block.get("new_methods") != n:                          # the same drop, seen again the next day, keeps its date
+                block = {"date": new["checked_at"][:10], "old_commit": old["commit"], "new_commit": new["commit"], "old_methods": before, "new_methods": n}
+            return with_state(old, changed=block)
+    if not n:
+        raise RuntimeError("the scan found no Workspace call; did the project move its code?")
+    return new
+
+
+def moved(old: dict | None, project: dict) -> dict:
+    """The last published data, labelled as the numbers before the move."""
+    m = project["moved"]
+    if not (isinstance(m, dict) and {"date", "url"} <= set(m) <= {"date", "url", "note"} and all(isinstance(v, str) and v for v in m.values())
+            and re.fullmatch(rf"https://github\.com/{re.escape(project['repo'])}/(pull/\d+|commit/[0-9a-f]{{7,40}})", m["url"])):
+        raise RuntimeError("moved is not in the expected form")
+    if m["date"] != date.fromisoformat(m["date"]).isoformat() or m["date"] > datetime.now(timezone.utc).date().isoformat():
+        raise RuntimeError("the date of moved is not a past day as YYYY-MM-DD")
+    if not old:
+        raise RuntimeError("moved needs published numbers: first scan the last commit before the move, with --checkout and without moved")
+    if old["commit_date"][:10] > m["date"]:
+        raise RuntimeError(f"the published numbers are from {old['commit_date'][:10]}, after the move; first scan the last commit before it, with --checkout and without moved")
+    return with_state(old, moved=m)
+
+
+def pending(out: Path, projects) -> dict:
+    """The projects whose drop nobody has checked yet, read from their published files."""
+    found = [json.loads(path.read_text(encoding="utf-8")) for p in projects if (path := out / f"{p['slug']}.json").exists()]
+    return {"schema": 1, "about": "Projects whose method count fell by half or more: the published numbers are the old ones until someone checks.",
+            "pending": [{"slug": d["project"]["slug"], "repo": d["project"]["repo"]} | d["changed"] for d in found if "changed" in d]}
 
 
 def write(path: Path, new: dict) -> bool:
@@ -403,8 +462,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "compare")
     ap.add_argument("--only", help="slug of one project")
     ap.add_argument("--checkout", type=Path, help="use this checkout; needs --only when there are more projects")
+    ap.add_argument("--accept-drop", action="store_true", help="publish the new numbers although they are much lower; needs --only")
     args = ap.parse_args(argv)
-    projects = [p for p in json.loads(args.projects.read_text(encoding="utf-8"))["projects"] if args.only in (None, p["slug"])]
+    listed = json.loads(args.projects.read_text(encoding="utf-8"))["projects"]
+    projects = [p for p in listed if args.only in (None, p["slug"])]
+    if args.accept_drop and not args.only:
+        ap.error("--accept-drop needs --only")
     if not projects or (args.checkout and len(projects) > 1):
         ap.error("name one project with --only")
     done = 0
@@ -414,19 +477,28 @@ def main(argv=None) -> int:
                 raise RuntimeError("slug or repo is not in the expected form")
             if p.get("kind", "server") not in KINDS or (p.get("kind", "server") != "server" and not p.get("about")) or any(re.search(r"(^|/)\.\.(/|$)|^/", f) for f in p.get("only", [])):
                 raise RuntimeError("kind, about or only is not in the expected form")
-            with tempfile.TemporaryDirectory() as tmp:
-                checkout = args.checkout or Path(tmp) / "src"
-                if not args.checkout:
-                    run("git", "clone", "--quiet", "--depth", "1", f"https://github.com/{p['repo']}.git", checkout)
-                data = compare(p, checkout.resolve(), args.coverage.resolve(), stamp(datetime.now(timezone.utc)))
-            changed = write(args.out / f"{p['slug']}.json", data)
+            path = args.out / f"{p['slug']}.json"
+            old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+            if "moved" in p:
+                data = moved(old, p)
+            else:
+                with tempfile.TemporaryDirectory() as tmp:
+                    checkout = args.checkout or Path(tmp) / "src"
+                    if not args.checkout:
+                        run("git", "clone", "--quiet", "--depth", "1", f"https://github.com/{p['repo']}.git", checkout)
+                    data = guarded(old, compare(p, checkout.resolve(), args.coverage.resolve(), stamp(datetime.now(timezone.utc))), args.accept_drop)
+            changed = write(path, data)
         except (RuntimeError, KeyError, ValueError, OSError, subprocess.SubprocessError) as e:
             # The page keeps the last good data and shows its dates.
             print(f"::warning::compare {p['slug']}: {e} {getattr(e, 'stderr', '') or ''}".replace("\n", " "))
             continue
         done += 1
-        c = data["counts"]
-        print(f"{p['slug']} {data['commit'][:7]}: {c['methods']} methods; v1 {c['v1']}; v1self {c['v1self']}; {'written' if changed else 'no change'}")
+        c, drop = data["counts"], data.get("changed")
+        if drop:
+            print(f"::warning::compare {p['slug']}: {drop['old_methods']} -> {drop['new_methods']} methods at {drop['new_commit'][:7]}; the page keeps the numbers of {drop['old_commit'][:7]} until someone checks")
+        print(f"{p['slug']} {data['commit'][:7]}{' (before the move)' if 'moved' in data else ''}: {c['methods']} methods; v1 {c['v1']}; v1self {c['v1self']}; {'written' if changed else 'no change'}")
+    if done:
+        write(args.out / PENDING, pending(args.out, listed))
     return 0 if done else 1
 
 
