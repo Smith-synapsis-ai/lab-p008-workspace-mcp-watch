@@ -1,0 +1,5944 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/google-docs-mcp/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "google-docs-mcp",
+  "name": "a-bonus/google-docs-mcp",
+  "repo": "a-bonus/google-docs-mcp",
+  "url": "https://github.com/a-bonus/google-docs-mcp",
+  "not_in_map": [
+   "Apps Script API"
+  ]
+ },
+ "commit": "2b40e402efc7d1705b26346e9a648447878b388b",
+ "commit_date": "2026-11-17T22:46:58Z",
+ "checked_at": "2026-12-22T18:21:21Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "tests"
+ ],
+ "files_read": 213,
+ "project_tools_found": 131,
+ "counts": {
+  "methods": 91,
+  "request_types": 48,
+  "call_sites": 235,
+  "v1": {
+   "covered": 65,
+   "partial": 22,
+   "missing": 4
+  },
+  "v1self": {
+   "covered": 55,
+   "partial": 28,
+   "missing": 8
+  },
+  "policy": 2
+ },
+ "methods": [
+  {
+   "method_id": "calendar.events.delete",
+   "product": "calendar",
+   "http_method": "DELETE",
+   "summary": "Deletes an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/delete",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "delete_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests.",
+   "note_v1self": "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "deleteEvent"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/calendar/deleteEvent.ts",
+     "line": 29,
+     "call": "calendar.events.delete(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteEvent"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.insert",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`).",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "createEvent"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/calendar/createEvent.ts",
+     "line": 53,
+     "call": "calendar.events.insert(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createEvent"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns events on the specified calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_events",
+     "product": "calendar"
+    }
+   ],
+   "note": "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "listEvents"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/calendar/listEvents.ts",
+     "line": 52,
+     "call": "calendar.events.list(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listEvents"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.patch",
+   "product": "calendar",
+   "http_method": "PATCH",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/patch",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "respond_to_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "updateEvent"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/calendar/updateEvent.ts",
+     "line": 59,
+     "call": "calendar.events.patch(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateEvent"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.quickAdd",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event based on a simple text string.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/quickAdd",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "No tool parses a sentence into an event. `create_event` makes the event, but the agent must work out the title, start and end itself.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "quickAddEvent"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/calendar/quickAddEvent.ts",
+     "line": 33,
+     "call": "calendar.events.quickAdd(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "quickAddEvent"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Applies one or more updates to the document.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "The tool lists 46 of the 53 REST request types. Not listed: `deleteComment`, `deleteCommentReply` and the five dropdown requests. The `requests` input accepts any REST Request object, so they may still work; not confirmed. `writeControl` is there, including `writeMode` SUGGEST for suggested edits.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addTab",
+    "appendMarkdown",
+    "appendTableRows",
+    "appendText",
+    "applyParagraphStyle",
+    "applyTextStyle",
+    "batchApplyTextStyle",
+    "cloneTable",
+    "createDocument",
+    "createDocumentFromTemplate",
+    "deleteRange",
+    "deleteTableRows",
+    "findAndReplace",
+    "insertDateChip",
+    "insertImage",
+    "insertPageBreak",
+    "insertPerson",
+    "insertRichLink",
+    "insertSectionBreak",
+    "insertTable",
+    "insertTableWithData",
+    "insertText",
+    "manageSuggestions",
+    "modifyText",
+    "renameTab",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown",
+    "replaceTableRowData",
+    "updateSectionStyle",
+    "updateTableBorders",
+    "updateTableCellStyle",
+    "updateTableColumnWidth",
+    "updateTableRowStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 39,
+     "call": "docs.documents.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "executeBatchUpdate",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "appendTableRows",
+      "appendText",
+      "applyParagraphStyle",
+      "applyTextStyle",
+      "batchApplyTextStyle",
+      "cloneTable",
+      "createDocument",
+      "deleteRange",
+      "deleteTableRows",
+      "findAndReplace",
+      "insertDateChip",
+      "insertImage",
+      "insertPageBreak",
+      "insertPerson",
+      "insertRichLink",
+      "insertSectionBreak",
+      "insertTable",
+      "insertTableWithData",
+      "insertText",
+      "manageSuggestions",
+      "modifyText",
+      "renameTab",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown",
+      "replaceTableRowData",
+      "updateSectionStyle",
+      "updateTableBorders",
+      "updateTableCellStyle",
+      "updateTableColumnWidth",
+      "updateTableRowStyle"
+     ]
+    },
+    {
+     "file": "src/tools/docs/addTab.ts",
+     "line": 56,
+     "call": "docs.documents.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "addTab"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createDocument.ts",
+     "line": 68,
+     "call": "docs.documents.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocument"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createFromTemplate.ts",
+     "line": 72,
+     "call": "docs.documents.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocumentFromTemplate"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#acceptSuggestion",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Accepts a suggestion.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#AcceptSuggestionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "manageSuggestions"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/manageSuggestions.ts",
+     "line": 44,
+     "call": "acceptSuggestion",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "manageSuggestions"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#addDocumentTab",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Adds a document tab.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#AddDocumentTabRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addTab"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/addTab.ts",
+     "line": 61,
+     "call": "addDocumentTab",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "addTab"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#createParagraphBullets",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Creates bullets for paragraphs.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#CreateParagraphBulletsRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "appendMarkdown",
+    "createDocument",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown"
+   ],
+   "sites": [
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 1049,
+     "call": "createParagraphBullets",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "finalizeFormatting",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#deleteContentRange",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Deletes content from the document.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteContentRangeRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "appendTableRows",
+    "deleteRange",
+    "modifyText",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown",
+    "replaceTableRowData"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/deleteRange.ts",
+     "line": 70,
+     "call": "deleteContentRange",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteRange"
+     ]
+    },
+    {
+     "file": "src/tools/docs/modifyText.ts",
+     "line": 78,
+     "call": "deleteContentRange",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildModifyTextRequests",
+     "in_tool": false,
+     "project_tools": [
+      "modifyText"
+     ]
+    },
+    {
+     "file": "src/tools/docs/tableRowDataHelpers.ts",
+     "line": 34,
+     "call": "deleteContentRange",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildReplaceTableCellContentRequests",
+     "in_tool": false,
+     "project_tools": [
+      "appendTableRows",
+      "replaceTableRowData"
+     ]
+    },
+    {
+     "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+     "line": 110,
+     "call": "deleteContentRange",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceDocumentWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/utils/replaceRangeWithMarkdown.ts",
+     "line": 71,
+     "call": "deleteContentRange",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceRangeWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#deleteParagraphBullets",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Deletes bullets from paragraphs.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteParagraphBulletsRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "low",
+   "project_tools": [
+    "replaceDocumentWithMarkdown"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+     "line": 153,
+     "call": "deleteParagraphBullets",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceDocumentWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#deleteSuggestion",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Deletes a suggestion.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteSuggestionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "manageSuggestions"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/manageSuggestions.ts",
+     "line": 47,
+     "call": "deleteSuggestion",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "manageSuggestions"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#deleteTableRow",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Deletes a row from a table.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteTableRowRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteTableRows"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 933,
+     "call": "deleteTableRow",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildDeleteTableRowRequest",
+     "in_tool": false,
+     "project_tools": [
+      "deleteTableRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertDate",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts a date.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertDateRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "insertDateChip"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/insertDateChip.ts",
+     "line": 75,
+     "call": "insertDate",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertDateChip"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertInlineImage",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts an inline image at the specified location.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertInlineImageRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "The image must be at a public URL (`uri`); there is no upload input.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "insertImage"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1351,
+     "call": "insertInlineImage",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "insertInlineImage",
+     "in_tool": false,
+     "project_tools": [
+      "insertImage"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertPageBreak",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts a page break at the specified location.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertPageBreakRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "insertPageBreak"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/insertPageBreak.ts",
+     "line": 45,
+     "call": "insertPageBreak",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertPageBreak"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertPerson",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts a person mention.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertPersonRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "insertPerson"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/insertPerson.ts",
+     "line": 44,
+     "call": "insertPerson",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertPerson"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertRichLink",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Insert a rich link.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertRichLinkRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "insertRichLink"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/insertRichLink.ts",
+     "line": 63,
+     "call": "insertRichLink",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertRichLink"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertSectionBreak",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts a section break at the specified location.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertSectionBreakRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "insertSectionBreak"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/insertSectionBreak.ts",
+     "line": 19,
+     "call": "insertSectionBreak",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildInsertSectionBreakRequest",
+     "in_tool": false,
+     "project_tools": [
+      "insertSectionBreak"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertTable",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts a table at the specified location.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertTableRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendMarkdown",
+    "cloneTable",
+    "createDocument",
+    "insertTable",
+    "insertTableWithData",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1137,
+     "call": "insertTable",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "createTable",
+     "in_tool": false,
+     "project_tools": [
+      "insertTable"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 601,
+     "call": "insertTable",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "handleCodeBlockToken",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 680,
+     "call": "insertTable",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "handleTableClose",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/docs/insertTableWithData.ts",
+     "line": 48,
+     "call": "insertTable",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildInsertTableWithDataRequests",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "insertTableWithData"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertTableRow",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts an empty row into a table.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertTableRowRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendTableRows"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 916,
+     "call": "insertTableRow",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildInsertTableRowRequest",
+     "in_tool": false,
+     "project_tools": [
+      "appendTableRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#insertText",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Inserts text at the specified location.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertTextRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "To add text without knowing the index, use `endOfSegmentLocation`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendMarkdown",
+    "appendTableRows",
+    "appendText",
+    "cloneTable",
+    "createDocument",
+    "insertImage",
+    "insertTableWithData",
+    "insertText",
+    "modifyText",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown",
+    "replaceTableRowData"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1154,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "insertText",
+     "in_tool": false,
+     "project_tools": [
+      "insertText"
+     ]
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1488,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "insertImageViaAppsScript",
+     "in_tool": false,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 617,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "handleCodeBlockToken",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 702,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "handleTableClose",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 778,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "insertText",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/docs/appendToGoogleDoc.ts",
+     "line": 96,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendText"
+     ]
+    },
+    {
+     "file": "src/tools/docs/insertTableWithData.ts",
+     "line": 70,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildInsertTableWithDataRequests",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "insertTableWithData"
+     ]
+    },
+    {
+     "file": "src/tools/docs/insertText.ts",
+     "line": 44,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertText"
+     ]
+    },
+    {
+     "file": "src/tools/docs/modifyText.ts",
+     "line": 85,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildModifyTextRequests",
+     "in_tool": false,
+     "project_tools": [
+      "modifyText"
+     ]
+    },
+    {
+     "file": "src/tools/docs/tableRowDataHelpers.ts",
+     "line": 42,
+     "call": "insertText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildReplaceTableCellContentRequests",
+     "in_tool": false,
+     "project_tools": [
+      "appendTableRows",
+      "replaceTableRowData"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createDocument.ts",
+     "line": 73,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocument"
+     ]
+    },
+    {
+     "file": "src/tools/utils/appendMarkdownToGoogleDoc.ts",
+     "line": 94,
+     "call": "insertText",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#pinTableHeaderRows",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the number of pinned header rows in a table.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#PinTableHeaderRowsRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "cloneTable",
+    "updateTableRowStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1110,
+     "call": "pinTableHeaderRows",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildPinTableHeaderRowsRequest",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "updateTableRowStyle"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#rejectSuggestion",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Rejects a suggestion.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#RejectSuggestionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "manageSuggestions"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/manageSuggestions.ts",
+     "line": 46,
+     "call": "rejectSuggestion",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "manageSuggestions"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#replaceAllText",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Replaces all instances of the specified text.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#ReplaceAllTextRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createDocumentFromTemplate",
+    "findAndReplace"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/findAndReplace.ts",
+     "line": 49,
+     "call": "replaceAllText",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "findAndReplace"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createFromTemplate.ts",
+     "line": 61,
+     "call": "replaceAllText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocumentFromTemplate"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateDocumentTabProperties",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the properties of a document tab.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateDocumentTabPropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "low",
+   "project_tools": [
+    "renameTab"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/renameTab.ts",
+     "line": 30,
+     "call": "updateDocumentTabProperties",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "renameTab"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateParagraphStyle",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the paragraph style at the specified range.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateParagraphStyleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendMarkdown",
+    "applyParagraphStyle",
+    "createDocument",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 887,
+     "call": "updateParagraphStyle",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildUpdateParagraphStyleRequest",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "applyParagraphStyle",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 896,
+     "call": "updateParagraphStyle",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "finalizeFormatting",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 919,
+     "call": "updateParagraphStyle",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "finalizeFormatting",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 995,
+     "call": "updateParagraphStyle",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "finalizeFormatting",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateSectionStyle",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the section style of the specified range.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateSectionStyleRequest",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "Sets columns, margins, direction and section type. The description's field list leaves out `flipPageOrientation`, `pageNumberStart` and `useFirstPageHeaderFooter`. The input schema points to the REST Request reference, so this may still work; not confirmed.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "updateSectionStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/updateSectionStyle.ts",
+     "line": 71,
+     "call": "updateSectionStyle",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "buildUpdateSectionStyleRequest",
+     "in_tool": false,
+     "project_tools": [
+      "updateSectionStyle"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateTableCellStyle",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the style of table cells.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateTableCellStyleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendMarkdown",
+    "cloneTable",
+    "createDocument",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown",
+    "updateTableBorders",
+    "updateTableCellStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1020,
+     "call": "updateTableCellStyle",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildTableCellStyleRequest",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "updateTableBorders",
+      "updateTableCellStyle"
+     ]
+    },
+    {
+     "file": "src/markdown-transformer/markdownToDocs.ts",
+     "line": 957,
+     "call": "updateTableCellStyle",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "finalizeFormatting",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "createDocument",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateTableColumnProperties",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the properties of columns in a table.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateTableColumnPropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "cloneTable",
+    "updateTableColumnWidth"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1057,
+     "call": "updateTableColumnProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildTableColumnWidthRequest",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "updateTableColumnWidth"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateTableRowStyle",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the row style in a table.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateTableRowStyleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "The `tableHeader` flag is not in the description; `pinTableHeaderRows` sets header rows.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "cloneTable",
+    "updateTableRowStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1093,
+     "call": "updateTableRowStyle",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildTableRowStyleRequest",
+     "in_tool": false,
+     "project_tools": [
+      "cloneTable",
+      "updateTableRowStyle"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.batchUpdate#updateTextStyle",
+   "product": "docs",
+   "http_method": "POST",
+   "summary": "Updates the text style at the specified range.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateTextStyleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "Links to a URL or a tab are documented; links to a heading or bookmark (`headingId`, `bookmarkId`) are not in the description.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendMarkdown",
+    "applyTextStyle",
+    "batchApplyTextStyle",
+    "cloneTable",
+    "createDocument",
+    "insertTableWithData",
+    "modifyText",
+    "replaceDocumentWithMarkdown",
+    "replaceRangeWithMarkdown"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 802,
+     "call": "updateTextStyle",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "buildUpdateTextStyleRequest",
+     "in_tool": false,
+     "project_tools": [
+      "appendMarkdown",
+      "applyTextStyle",
+      "batchApplyTextStyle",
+      "cloneTable",
+      "createDocument",
+      "insertTableWithData",
+      "modifyText",
+      "replaceDocumentWithMarkdown",
+      "replaceRangeWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+     "line": 155,
+     "call": "updateTextStyle",
+     "confidence": "low",
+     "why": "another file in this project uses this API",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceDocumentWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "docs.documents.get",
+   "product": "docs",
+   "http_method": "GET",
+   "summary": "Gets the latest version of the specified document.",
+   "rest_doc": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_doc",
+     "product": "docs"
+    }
+   ],
+   "note": "Reads the document as JSON, with suggestions view mode and optional comments. There is no `includeTabsContent` input and no field mask, and the schema does not say whether the text of all tabs is returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addComment",
+    "addTab",
+    "appendMarkdown",
+    "appendTableRows",
+    "appendText",
+    "applyParagraphStyle",
+    "applyTextStyle",
+    "batchApplyTextStyle",
+    "cloneTable",
+    "deleteRange",
+    "deleteTableRows",
+    "findElement",
+    "findSectionsByHeading",
+    "getTableStructure",
+    "insertDateChip",
+    "insertImage",
+    "insertPageBreak",
+    "insertPerson",
+    "insertRichLink",
+    "insertSectionBreak",
+    "insertTable",
+    "insertTableWithData",
+    "insertText",
+    "listComments",
+    "listDocumentTables",
+    "listSmartChips",
+    "listSuggestions",
+    "listTabs",
+    "modifyText",
+    "readDocument",
+    "renameTab",
+    "replaceDocumentWithMarkdown",
+    "replaceTableRowData",
+    "updateSectionStyle",
+    "updateTableBorders",
+    "updateTableCellStyle",
+    "updateTableColumnWidth",
+    "updateTableRowStyle"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 278,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "findTextRange",
+     "in_tool": false,
+     "project_tools": [
+      "applyParagraphStyle",
+      "applyTextStyle",
+      "batchApplyTextStyle",
+      "modifyText"
+     ]
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 474,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "findElements",
+     "in_tool": false,
+     "project_tools": [
+      "findElement"
+     ]
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 638,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "getParagraphRange",
+     "in_tool": false,
+     "project_tools": [
+      "applyParagraphStyle"
+     ]
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1176,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "getTableCellRange",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1643,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "getDocumentTab",
+     "in_tool": false,
+     "project_tools": [
+      "addTab",
+      "cloneTable",
+      "deleteRange",
+      "insertDateChip",
+      "insertImage",
+      "insertPageBreak",
+      "insertPerson",
+      "insertRichLink",
+      "insertSectionBreak",
+      "insertTable",
+      "insertTableWithData",
+      "insertText",
+      "modifyText",
+      "renameTab",
+      "updateSectionStyle"
+     ]
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1674,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "getAppendIndex",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/markdown-transformer/index.ts",
+     "line": 104,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client was created for docs",
+     "function": "extractMarkdown",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/suggestions.ts",
+     "line": 253,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "fetchDocSuggestions",
+     "in_tool": false,
+     "project_tools": [
+      "listSuggestions"
+     ]
+    },
+    {
+     "file": "src/suggestions.ts",
+     "line": 263,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": "fetchDocSuggestions",
+     "in_tool": false,
+     "project_tools": [
+      "listSuggestions"
+     ]
+    },
+    {
+     "file": "src/tools/docs/appendTableRows.ts",
+     "line": 44,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendTableRows"
+     ]
+    },
+    {
+     "file": "src/tools/docs/appendTableRows.ts",
+     "line": 78,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendTableRows"
+     ]
+    },
+    {
+     "file": "src/tools/docs/appendTableRows.ts",
+     "line": 96,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendTableRows"
+     ]
+    },
+    {
+     "file": "src/tools/docs/appendToGoogleDoc.ts",
+     "line": 48,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendText"
+     ]
+    },
+    {
+     "file": "src/tools/docs/cloneTable.ts",
+     "line": 78,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "cloneTable"
+     ]
+    },
+    {
+     "file": "src/tools/docs/cloneTable.ts",
+     "line": 110,
+     "call": "docs.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "cloneTable"
+     ]
+    },
+    {
+     "file": "src/tools/docs/comments/addComment.ts",
+     "line": 33,
+     "call": "docsClient.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docsClient\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "addComment"
+     ]
+    },
+    {
+     "file": "src/tools/docs/comments/listComments.ts",
+     "line": 20,
+     "call": "docsClient.documents.get(",
+     "confidence": "high",
+     "why": "the client is named \"docsClient\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listComments"
+     ]
+    },
+    {
+     "file": "src/tools/docs/deleteTableRows.ts",
+     "line": 36,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteTableRows"
+     ]
+    },
+    {
+     "file": "src/tools/docs/findSectionsByHeading.ts",
+     "line": 34,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "findSectionsByHeading"
+     ]
+    },
+    {
+     "file": "src/tools/docs/formatting/updateTableBorders.ts",
+     "line": 51,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateTableBorders"
+     ]
+    },
+    {
+     "file": "src/tools/docs/formatting/updateTableCellStyle.ts",
+     "line": 50,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateTableCellStyle"
+     ]
+    },
+    {
+     "file": "src/tools/docs/formatting/updateTableColumnWidth.ts",
+     "line": 30,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateTableColumnWidth"
+     ]
+    },
+    {
+     "file": "src/tools/docs/formatting/updateTableRowStyle.ts",
+     "line": 49,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateTableRowStyle"
+     ]
+    },
+    {
+     "file": "src/tools/docs/getTableStructure.ts",
+     "line": 33,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getTableStructure"
+     ]
+    },
+    {
+     "file": "src/tools/docs/listDocumentTables.ts",
+     "line": 29,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listDocumentTables"
+     ]
+    },
+    {
+     "file": "src/tools/docs/listDocumentTabs.ts",
+     "line": 27,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listTabs"
+     ]
+    },
+    {
+     "file": "src/tools/docs/listSmartChips.ts",
+     "line": 29,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listSmartChips"
+     ]
+    },
+    {
+     "file": "src/tools/docs/readGoogleDoc.ts",
+     "line": 63,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "readDocument"
+     ]
+    },
+    {
+     "file": "src/tools/docs/replaceTableRowData.ts",
+     "line": 39,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceTableRowData"
+     ]
+    },
+    {
+     "file": "src/tools/utils/appendMarkdownToGoogleDoc.ts",
+     "line": 50,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "appendMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+     "line": 54,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceDocumentWithMarkdown"
+     ]
+    },
+    {
+     "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+     "line": 129,
+     "call": "docs.documents.get(",
+     "confidence": "medium",
+     "why": "the client is named \"docs\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replaceDocumentWithMarkdown"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.comments.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a comment on a file.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/comments/create",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "The Drive server has no tool for a new comment. The Docs, Sheets and Slides servers do (request `insertComment`, anchored to a text range, cell or slide object). Not possible for PDFs, images, Office files or other file types.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addComment",
+    "createSheetsComment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/addComment.ts",
+     "line": 63,
+     "call": "drive.comments.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "addComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/createSheetsComment.ts",
+     "line": 101,
+     "call": "drive.comments.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.comments.delete",
+   "product": "drive",
+   "http_method": "DELETE",
+   "summary": "Deletes a comment.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/comments/delete",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "Only in Google Sheets and Slides, through their own servers (request `deleteComment`). The Docs server does not describe that request, and the Drive server has no such tool.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteComment",
+    "deleteSheetsComment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/deleteComment.ts",
+     "line": 22,
+     "call": "drive.comments.delete(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/deleteSheetsComment.ts",
+     "line": 26,
+     "call": "drive.comments.delete(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.comments.get",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Gets a comment by ID.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/comments/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "No lookup by ID: `read_file_content` with `includeComments` returns the file's text and all its comment threads. Google Docs, Sheets and Slides only.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "getComment",
+    "getSheetsComment",
+    "resolveComment",
+    "resolveSheetsComment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/getComment.ts",
+     "line": 22,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getComment"
+     ]
+    },
+    {
+     "file": "src/tools/docs/comments/resolveComment.ts",
+     "line": 24,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveComment"
+     ]
+    },
+    {
+     "file": "src/tools/docs/comments/resolveComment.ts",
+     "line": 42,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/getSheetsComment.ts",
+     "line": 27,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getSheetsComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/resolveSheetsComment.ts",
+     "line": 27,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveSheetsComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/resolveSheetsComment.ts",
+     "line": 43,
+     "call": "drive.comments.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.comments.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists a file's comments.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/comments/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "`read_file_content` with `includeComments` returns the comment threads with replies and status, together with the file's text. Google Docs, Sheets and Slides only; no paging, no filter by date, no deleted comments.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "listComments",
+    "listSheetsComments"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/listComments.ts",
+     "line": 25,
+     "call": "drive.comments.list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listComments"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/listSheetsComments.ts",
+     "line": 66,
+     "call": "drive.comments.list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listSheetsComments"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.comments.update",
+   "product": "drive",
+   "http_method": "PATCH",
+   "summary": "Updates a comment with patch semantics.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/comments/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "Only in Google Docs, Sheets and Slides, through their own servers (request `updateCommentPost`). The Drive server has no such tool.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "resolveComment",
+    "resolveSheetsComment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/resolveComment.ts",
+     "line": 31,
+     "call": "drive.comments.update(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/resolveSheetsComment.ts",
+     "line": 33,
+     "call": "drive.comments.update(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "resolveSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.copy",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a copy of a file and applies any requested updates with patch semantics.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/copy",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "copy_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Copies a file, with a new title and folder if you want. It cannot convert the copy to another type (for example Word to Google Docs), copy comments, or set other metadata in the same call.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "copyFile",
+    "createDocumentFromTemplate"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/drive/copyFile.ts",
+     "line": 49,
+     "call": "drive.files.copy(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "copyFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createFromTemplate.ts",
+     "line": 42,
+     "call": "drive.files.copy(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocumentFromTemplate"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a file.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createDocument",
+    "createFolder",
+    "createMarkdownFile",
+    "createSpreadsheet",
+    "insertImage"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1424,
+     "call": "drive.files.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": "uploadImageToDrive",
+     "in_tool": false,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createDocument.ts",
+     "line": 49,
+     "call": "drive.files.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDocument"
+     ]
+    },
+    {
+     "file": "src/tools/drive/createFolder.ts",
+     "line": 35,
+     "call": "drive.files.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createFolder"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 67,
+     "call": "drive.files.create(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/createSpreadsheet.ts",
+     "line": 45,
+     "call": "drive.files.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createSpreadsheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.delete",
+   "product": "drive",
+   "http_method": "DELETE",
+   "summary": "Permanently deletes a file owned by the user without moving it to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a file permanently. `trash_file` moves it to the trash. Google says permanent deletion is blocked for third-party agents.",
+   "note_v1self": null,
+   "policy": true,
+   "confidence": "medium",
+   "project_tools": [
+    "deleteFile"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/drive/deleteFile.ts",
+     "line": 37,
+     "call": "drive.files.delete(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteFile"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.export",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Exports a Google Workspace document to the requested MIME type and returns exported byte content.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "download_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "Set `exportMimeType`; without it you get plain text or CSV. The schema does not list the allowed types and names no PDF example. Returned as base64.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "downloadFile",
+    "readDocument"
+   ],
+   "sites": [
+    {
+     "file": "src/downloadProxy.ts",
+     "line": 88,
+     "call": "drive.files.export(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "registerDownloadRoute",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/tools/docs/readGoogleDoc.ts",
+     "line": 185,
+     "call": "drive.files.export(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "readDocument"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 160,
+     "call": "drive.files.export(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 181,
+     "call": "drive.files.export(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 260,
+     "call": "drive.files.export(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.get",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Gets a file's metadata or content by ID.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_file_metadata",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "download_file_content",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "Metadata (`get_file_metadata`) and content (`download_file_content`, or as text with `read_file_content`) both work. Not returned: checksums (`md5Checksum`, `sha256Checksum`), the head revision ID, thumbnail and download links, image and video details, and all but four of the capability flags.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "copyFile",
+    "deleteFile",
+    "downloadFile",
+    "getDocumentInfo",
+    "getFolderInfo",
+    "insertImage",
+    "moveFile",
+    "readMarkdownFile",
+    "updateMarkdownFile"
+   ],
+   "sites": [
+    {
+     "file": "src/downloadProxy.ts",
+     "line": 98,
+     "call": "drive.files.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "registerDownloadRoute",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1449,
+     "call": "drive.files.get(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": "uploadImageToDrive",
+     "in_tool": false,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/tools/docs/insertImage.ts",
+     "line": 66,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/tools/docs/insertImage.ts",
+     "line": 115,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/tools/drive/copyFile.ts",
+     "line": 33,
+     "call": "drive.files.get(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "copyFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/deleteFile.ts",
+     "line": 27,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 104,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 164,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 188,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/downloadFile.ts",
+     "line": 268,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/getDocumentInfo.ts",
+     "line": 17,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getDocumentInfo"
+     ]
+    },
+    {
+     "file": "src/tools/drive/getFolderInfo.ts",
+     "line": 19,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getFolderInfo"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 112,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "readMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 128,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "readMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 176,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 192,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/moveFile.ts",
+     "line": 30,
+     "call": "drive.files.get(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "moveFile"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists the user's files.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_files",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_recent_files",
+     "product": "drive"
+    }
+   ],
+   "note": "`search_files` takes a query much like REST `q`, with some terms renamed (`title` for `name`, `parentId` for `parents`). Trashed files are left out unless you ask for them. Sorting is by relevance, modified time or last view only; you cannot limit a search to one shared drive or to the app data folder with a parameter.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "listDocuments",
+    "listDriveFiles",
+    "listFolderContents",
+    "listSpreadsheets",
+    "searchDocuments",
+    "searchDriveFiles"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/drive/listDriveFiles.ts",
+     "line": 126,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listDriveFiles"
+     ]
+    },
+    {
+     "file": "src/tools/drive/listFolderContents.ts",
+     "line": 53,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listFolderContents"
+     ]
+    },
+    {
+     "file": "src/tools/drive/listGoogleDocs.ts",
+     "line": 51,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listDocuments"
+     ]
+    },
+    {
+     "file": "src/tools/drive/searchDriveFiles.ts",
+     "line": 134,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "searchDriveFiles"
+     ]
+    },
+    {
+     "file": "src/tools/drive/searchGoogleDocs.ts",
+     "line": 55,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "searchDocuments"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/listGoogleSheets.ts",
+     "line": 44,
+     "call": "drive.files.list(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listSpreadsheets"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.update",
+   "product": "drive",
+   "http_method": "PATCH",
+   "summary": "Updates a file's metadata, content, or both.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_file",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_file",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "upload_file_revision",
+     "product": "drive"
+    }
+   ],
+   "note": "Rename (`title`), move (`parentId`), star, description, lock and app properties work through `update_file`; trash works through `trash_file`. New content works for uploaded files only (`upload_file_revision`). Missing: taking a file back out of the trash (no tool has an untrash input), changing the file type or dates, and replacing the content of a Google Doc, Sheet or Slides file by upload.",
+   "note_v1self": "The tools to rename, move and trash are listed on v1self too, but Google says moving to the trash always needs a confirmation, and changing a shared file needs one by default; it blocks such a call when the app has no approval form. `upload_file_revision` is not listed, so an uploaded file's content cannot be replaced there.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "deleteFile",
+    "moveFile",
+    "renameFile",
+    "updateMarkdownFile"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/drive/deleteFile.ts",
+     "line": 54,
+     "call": "drive.files.update(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/markdownFiles.ts",
+     "line": 199,
+     "call": "drive.files.update(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateMarkdownFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/moveFile.ts",
+     "line": 50,
+     "call": "drive.files.update(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "moveFile"
+     ]
+    },
+    {
+     "file": "src/tools/drive/renameFile.ts",
+     "line": 21,
+     "call": "drive.files.update(",
+     "confidence": "medium",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "renameFile"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.permissions.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a permission for a file or shared drive.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create",
+   "v1": "partial",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "share_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Shares a file, folder or shared drive with a person, a group, a Chat space or anyone with the link, with an optional end date. Missing: sharing with a whole domain, making a file discoverable in search, transferring ownership, and choosing whether a notification email goes out or what it says.",
+   "note_v1self": "`share_file` is not listed on v1self, and no other tool there gives a person, group or link access.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "insertImage",
+    "setFilePermission"
+   ],
+   "sites": [
+    {
+     "file": "src/googleDocsApiHelpers.ts",
+     "line": 1440,
+     "call": "drive.permissions.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": "uploadImageToDrive",
+     "in_tool": false,
+     "project_tools": [
+      "insertImage"
+     ]
+    },
+    {
+     "file": "src/tools/drive/setFilePermission.ts",
+     "line": 62,
+     "call": "drive.permissions.create(",
+     "confidence": "high",
+     "why": "the client is named \"drive\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "setFilePermission"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.replies.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a reply to a comment.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/replies/create",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "add_comment_reply",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "resolve_comment_thread",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_doc",
+     "product": "docs"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "`add_comment_reply` replies to a thread in a Drive file; `resolve_comment_thread` resolves or reopens it. Assigning the thread to someone is only possible through the Docs and Sheets servers.",
+   "note_v1self": "The two Drive tools are not listed on v1self. Replying still works there for Google Docs, Sheets and Slides through their own servers (request `addCommentReply`), not for other file types.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "replyToComment",
+    "replyToSheetsComment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/docs/comments/replyToComment.ts",
+     "line": 24,
+     "call": "drive.replies.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replyToComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/replyToSheetsComment.ts",
+     "line": 28,
+     "call": "drive.replies.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "replyToSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a draft with the `DRAFT` label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "createDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/createDraft.ts",
+     "line": 42,
+     "call": "gmail.users.drafts.create(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDraft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID. Google says permanent deletion is blocked for third-party agents.",
+   "note_v1self": null,
+   "policy": true,
+   "confidence": "medium",
+   "project_tools": [
+    "deleteDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/deleteDraft.ts",
+     "line": 21,
+     "call": "gmail.users.drafts.delete(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteDraft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns recipients, subject and body of a draft, but not its attachments. Raw MIME is only available for simple drafts without attachments. This matters because `update_draft` removes attachments you do not send again.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createDraft",
+    "getDraft",
+    "listDrafts",
+    "sendEmail",
+    "updateDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/getDraft.ts",
+     "line": 20,
+     "call": "gmail.users.drafts.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getDraft"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/helpers.ts",
+     "line": 152,
+     "call": "gmail.users.drafts.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getDraftThreadContext",
+     "in_tool": false,
+     "project_tools": [
+      "createDraft",
+      "sendEmail",
+      "updateDraft"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/listDrafts.ts",
+     "line": 52,
+     "call": "gmail.users.drafts.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listDrafts"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the drafts in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_drafts",
+     "product": "gmail"
+    }
+   ],
+   "note": "Lists drafts, with a Gmail search query. At most 50 per page (REST: 500). Drafts blocked by a security or data-loss policy are left out and counted in `omittedContent`.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "listDrafts"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/listDrafts.ts",
+     "line": 31,
+     "call": "gmail.users.drafts.list(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listDrafts"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Pass the `draftId`: the draft is sent as is and all other inputs are ignored.",
+   "note_v1self": "No tool on v1self sends mail. An agent there can prepare a draft (`create_draft`) for a person to send.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "sendDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/sendDraft.ts",
+     "line": 19,
+     "call": "gmail.users.drafts.send(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "sendDraft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.update",
+   "product": "gmail",
+   "http_method": "PUT",
+   "summary": "Replaces a draft's content.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Changes the fields you pass and keeps the rest, where REST replaces the whole draft. Take care: attachments are removed unless you send them again, and a field cannot be emptied (an empty value keeps the old one).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "updateDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/updateDraft.ts",
+     "line": 36,
+     "call": "gmail.users.drafts.update(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "updateDraft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.getProfile",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the current user's Gmail profile.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool returns the account's address, message totals or current history ID.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "createDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/createDraft.ts",
+     "line": 49,
+     "call": "gmail.users.getProfile(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "createDraft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists all labels in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns all labels with their IDs, colours, visibility and message counts.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "listLabels"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/listLabels.ts",
+     "line": 17,
+     "call": "gmail.users.labels.list(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listLabels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.attachments.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message attachment.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "downloadMessageAttachment"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/downloadMessageAttachment.ts",
+     "line": 440,
+     "call": "gmail.users.messages.attachments.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadMessageAttachment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createDraft",
+    "downloadMessageAttachment",
+    "getMessage",
+    "listMessages",
+    "sendEmail",
+    "triageInbox",
+    "updateDraft"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/downloadMessageAttachment.ts",
+     "line": 402,
+     "call": "gmail.users.messages.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "downloadMessageAttachment"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/getMessage.ts",
+     "line": 27,
+     "call": "gmail.users.messages.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getMessage"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/helpers.ts",
+     "line": 129,
+     "call": "gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getReplyContext",
+     "in_tool": false,
+     "project_tools": [
+      "createDraft",
+      "sendEmail",
+      "updateDraft"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/listMessages.ts",
+     "line": 71,
+     "call": "gmail.users.messages.get(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listMessages"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/triageInbox.ts",
+     "line": 96,
+     "call": "gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "triageInbox"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the messages in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "No tool lists single messages. `search_threads` takes the same kind of query but returns threads, each with at most 5 of its messages; read the rest with `get_thread`. Spam is not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "listMessages",
+    "triageInbox"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/listMessages.ts",
+     "line": 48,
+     "call": "gmail.users.messages.list(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listMessages"
+     ]
+    },
+    {
+     "file": "src/tools/gmail/triageInbox.ts",
+     "line": 64,
+     "call": "gmail.users.messages.list(",
+     "confidence": "high",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "triageInbox"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels and the Classification Label values on the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_message_labels",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_message_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_message_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`update_message_labels` adds and removes labels in one call: archive (remove `INBOX`), mark read (remove `UNREAD`), star. Spam has its own tools (`mark_message_spam`, `unmark_message_spam`). Classification labels are not supported.",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "modifyMessageLabels"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/modifyMessageLabels.ts",
+     "line": 40,
+     "call": "gmail.users.messages.modify(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "modifyMessageLabels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "reply",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "forward",
+     "product": "gmail"
+    }
+   ],
+   "note": "Sends new mail (`send_message`), replies or replies to all (`reply`) and forwards (`forward`), with text or HTML and base64 attachments up to 25 MB in total. Not inputs: raw MIME, custom headers, and a send-as address to send from.",
+   "note_v1self": "No tool on v1self sends, replies or forwards. An agent there can prepare a draft (`create_draft`, also as a reply) for a person to send.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "sendEmail"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/sendEmail.ts",
+     "line": 40,
+     "call": "gmail.users.messages.send(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "sendEmail"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified message to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_message_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "trashMessage"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/gmail/trashMessage.ts",
+     "line": 19,
+     "call": "gmail.users.messages.trash(",
+     "confidence": "medium",
+     "why": "the client is named \"gmail\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "trashMessage"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Applies one or more updates to the spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "All 74 REST request types are listed. The REST options that return the updated spreadsheet in the reply (`includeSpreadsheetInResponse`, `responseRanges`, `responseIncludeGridData`) are not inputs. See each request type for documented limits.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addConditionalFormatting",
+    "addSheet",
+    "autoResizeColumns",
+    "autoResizeRows",
+    "copyFormatting",
+    "createSheetsCellNote",
+    "createTable",
+    "deleteChart",
+    "deleteConditionalFormatting",
+    "deleteRows",
+    "deleteSheet",
+    "deleteTable",
+    "duplicateSheet",
+    "formatCells",
+    "freezeRowsAndColumns",
+    "groupRows",
+    "insertChart",
+    "insertRows",
+    "protectRange",
+    "renameSheet",
+    "setCellBorders",
+    "setColumnWidths",
+    "setDropdownValidation",
+    "setRowHeights",
+    "ungroupAllRows",
+    "updateTableRange"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 230,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "addSheet",
+     "in_tool": false,
+     "project_tools": [
+      "addSheet"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 465,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "formatCells",
+     "in_tool": false,
+     "project_tools": [
+      "formatCells"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 512,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "setCellNote",
+     "in_tool": false,
+     "project_tools": [
+      "createSheetsCellNote"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 567,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "freezeRowsAndColumns",
+     "in_tool": false,
+     "project_tools": [
+      "freezeRowsAndColumns"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 630,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "setDropdownValidation",
+     "in_tool": false,
+     "project_tools": [
+      "setDropdownValidation"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 701,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "setColumnWidths",
+     "in_tool": false,
+     "project_tools": [
+      "setColumnWidths"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 754,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "addConditionalFormatRule",
+     "in_tool": false,
+     "project_tools": [
+      "addConditionalFormatting"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 906,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "createTableHelper",
+     "in_tool": false,
+     "project_tools": [
+      "createTable"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 949,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "deleteTableHelper",
+     "in_tool": false,
+     "project_tools": [
+      "deleteTable"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 982,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "updateTableRangeHelper",
+     "in_tool": false,
+     "project_tools": [
+      "updateTableRange"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/autoResizeColumns.ts",
+     "line": 60,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "autoResizeColumns"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/autoResizeRows.ts",
+     "line": 54,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "autoResizeRows"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/copyFormatting.ts",
+     "line": 57,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "copyFormatting"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/deleteChart.ts",
+     "line": 25,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteChart"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/deleteConditionalFormatting.ts",
+     "line": 47,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteConditionalFormatting"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/deleteRows.ts",
+     "line": 42,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteRows"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/deleteSheet.ts",
+     "line": 27,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteSheet"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/duplicateSheet.ts",
+     "line": 36,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "duplicateSheet"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/groupRows.ts",
+     "line": 64,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "groupRows"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/insertChart.ts",
+     "line": 214,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertChart"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/insertRows.ts",
+     "line": 61,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertRows"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/protectRange.ts",
+     "line": 59,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "protectRange"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/renameSheet.ts",
+     "line": 30,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "renameSheet"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/setCellBorders.ts",
+     "line": 87,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "setCellBorders"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/setRowHeights.ts",
+     "line": 47,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "setRowHeights"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/ungroupAllRows.ts",
+     "line": 60,
+     "call": "sheets.spreadsheets.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "ungroupAllRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addChart",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a chart.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddChartRequest",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Adds column, bar, line, combo and scatter charts through `basicChart`, the only chart family the description documents. Pie, histogram, waterfall, treemap, scorecard, bubble, candlestick and org charts are not documented; the description names \"PIE\" as a `basicChart` type, but in REST pie charts use a separate `pieChart` object. The input schema points to the REST Request reference, so this may still work; not confirmed.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "insertChart"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/insertChart.ts",
+     "line": 219,
+     "call": "addChart",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertChart"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addConditionalFormatRule",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a new conditional format rule.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddConditionalFormatRuleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addConditionalFormatting"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 759,
+     "call": "addConditionalFormatRule",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "addConditionalFormatRule",
+     "in_tool": false,
+     "project_tools": [
+      "addConditionalFormatting"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addDimensionGroup",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Creates a group over the specified range.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddDimensionGroupRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "groupRows"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/groupRows.ts",
+     "line": 54,
+     "call": "addDimensionGroup",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "groupRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addProtectedRange",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a protected range.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddProtectedRangeRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "The description shows editors by user only; editor groups, `domainUsersCanEdit` and `unprotectedRanges` are not shown.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "protectRange"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/protectRange.ts",
+     "line": 62,
+     "call": "addProtectedRange",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "protectRange"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addSheet",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddSheetRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addSheet"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 235,
+     "call": "addSheet",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "addSheet",
+     "in_tool": false,
+     "project_tools": [
+      "addSheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addTable",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a table.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddTableRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "The description shows `hasHeaderRow` and `hasTotalsRow`, which are not in the REST Table object; column types (`columnProperties` in REST) are not shown.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createTable"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 911,
+     "call": "addTable",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "createTableHelper",
+     "in_tool": false,
+     "project_tools": [
+      "createTable"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#autoResizeDimensions",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Automatically resizes one or more dimensions based on the contents of the cells in that dimension.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AutoResizeDimensionsRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Documented for normal sheets; resizing a data source sheet (`dataSourceSheetDimensions`) is not in the description.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "autoResizeColumns",
+    "autoResizeRows"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/autoResizeColumns.ts",
+     "line": 65,
+     "call": "autoResizeDimensions",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "autoResizeColumns"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/autoResizeRows.ts",
+     "line": 57,
+     "call": "autoResizeDimensions",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "autoResizeRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#copyPaste",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Copies data from one area and pastes it to another.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#CopyPasteRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Pasting only data validation or only conditional formatting is not in the description's `pasteType` list.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "copyFormatting"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/copyFormatting.ts",
+     "line": 62,
+     "call": "copyPaste",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "copyFormatting"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteConditionalFormatRule",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Deletes an existing conditional format rule.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteConditionalFormatRuleRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteConditionalFormatting"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/deleteConditionalFormatting.ts",
+     "line": 44,
+     "call": "deleteConditionalFormatRule",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteConditionalFormatting"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteDimension",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Deletes rows or columns in a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDimensionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteRows"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/deleteRows.ts",
+     "line": 47,
+     "call": "deleteDimension",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteDimensionGroup",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Deletes a group over the specified range.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDimensionGroupRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "ungroupAllRows"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/ungroupAllRows.ts",
+     "line": 45,
+     "call": "deleteDimensionGroup",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "ungroupAllRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteEmbeddedObject",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Deletes an embedded object (e.g, chart, image) in a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteEmbeddedObjectRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteChart"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/deleteChart.ts",
+     "line": 30,
+     "call": "deleteEmbeddedObject",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteChart"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteSheet",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Deletes a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteSheetRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteSheet"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/deleteSheet.ts",
+     "line": 32,
+     "call": "deleteSheet",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "deleteSheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#deleteTable",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "A request for deleting a table.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteTableRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "deleteTable"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 954,
+     "call": "deleteTable",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "deleteTableHelper",
+     "in_tool": false,
+     "project_tools": [
+      "deleteTable"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#duplicateSheet",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Duplicates a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DuplicateSheetRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "duplicateSheet"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/duplicateSheet.ts",
+     "line": 41,
+     "call": "duplicateSheet",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "duplicateSheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#insertDimension",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Inserts new rows or columns in a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "insert_dimension",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Two tools do this: `insert_dimension` (one insertion, typed inputs) and `update_spreadsheet` (inside a batch).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "insertRows"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/insertRows.ts",
+     "line": 66,
+     "call": "insertDimension",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "insertRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#repeatCell",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Repeats a single cell across a range.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RepeatCellRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "The description shows only some cell fields: number formats, borders and notes are part of REST CellData but not shown.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createSheetsCellNote",
+    "formatCells"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 470,
+     "call": "repeatCell",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "formatCells",
+     "in_tool": false,
+     "project_tools": [
+      "formatCells"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 517,
+     "call": "repeatCell",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "setCellNote",
+     "in_tool": false,
+     "project_tools": [
+      "createSheetsCellNote"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#setDataValidation",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Sets data validation for one or more cells.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#SetDataValidationRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "setDropdownValidation"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 635,
+     "call": "setDataValidation",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "setDropdownValidation",
+     "in_tool": false,
+     "project_tools": [
+      "setDropdownValidation"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#updateBorders",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Updates the borders in a range of cells.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateBordersRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "setCellBorders"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/setCellBorders.ts",
+     "line": 90,
+     "call": "updateBorders",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "setCellBorders"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#updateDimensionProperties",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Updates dimensions' properties.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateDimensionPropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "setColumnWidths",
+    "setRowHeights"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 686,
+     "call": "updateDimensionProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "setColumnWidths",
+     "in_tool": false,
+     "project_tools": [
+      "setColumnWidths"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/setRowHeights.ts",
+     "line": 52,
+     "call": "updateDimensionProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "setRowHeights"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#updateSheetProperties",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Updates a sheet's properties.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateSheetPropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "`rightToLeft` is not in the description.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "freezeRowsAndColumns",
+    "renameSheet"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 572,
+     "call": "updateSheetProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "freezeRowsAndColumns",
+     "in_tool": false,
+     "project_tools": [
+      "freezeRowsAndColumns"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/renameSheet.ts",
+     "line": 35,
+     "call": "updateSheetProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "renameSheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#updateTable",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Updates a table.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateTableRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "updateTableRange"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 987,
+     "call": "updateTable",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "updateTableRangeHelper",
+     "in_tool": false,
+     "project_tools": [
+      "updateTableRange"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns the spreadsheet at the given ID.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Has ranges, grid data, a field mask and optional comments. `excludeTablesInBandedRanges` is not an input.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "addConditionalFormatting",
+    "appendTableRows",
+    "autoResizeColumns",
+    "autoResizeRows",
+    "copyFormatting",
+    "createSheetsCellNote",
+    "createSheetsComment",
+    "createTable",
+    "deleteConditionalFormatting",
+    "deleteRows",
+    "deleteTable",
+    "formatCells",
+    "freezeRowsAndColumns",
+    "getConditionalFormatting",
+    "getSpreadsheetInfo",
+    "getTable",
+    "groupRows",
+    "insertChart",
+    "insertRows",
+    "listSheetsComments",
+    "listTables",
+    "protectRange",
+    "readCellFormat",
+    "setCellBorders",
+    "setColumnWidths",
+    "setDropdownValidation",
+    "setRowHeights",
+    "ungroupAllRows",
+    "updateTableRange"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 203,
+     "call": "sheets.spreadsheets.get(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "getSpreadsheetMetadata",
+     "in_tool": false,
+     "project_tools": [
+      "addConditionalFormatting",
+      "appendTableRows",
+      "autoResizeColumns",
+      "autoResizeRows",
+      "copyFormatting",
+      "createSheetsCellNote",
+      "createTable",
+      "deleteConditionalFormatting",
+      "deleteRows",
+      "deleteTable",
+      "formatCells",
+      "freezeRowsAndColumns",
+      "getConditionalFormatting",
+      "getSpreadsheetInfo",
+      "getTable",
+      "groupRows",
+      "insertChart",
+      "insertRows",
+      "listTables",
+      "protectRange",
+      "setCellBorders",
+      "setColumnWidths",
+      "setDropdownValidation",
+      "setRowHeights",
+      "ungroupAllRows",
+      "updateTableRange"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/createSheetsComment.ts",
+     "line": 193,
+     "call": "sheets.spreadsheets.get(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "resolveSheetId",
+     "in_tool": false,
+     "project_tools": [
+      "createSheetsComment"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/listSheetsComments.ts",
+     "line": 83,
+     "call": "sheetsClient.spreadsheets.get(",
+     "confidence": "high",
+     "why": "the client is named \"sheetsClient\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "listSheetsComments"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/getConditionalFormatting.ts",
+     "line": 52,
+     "call": "sheets.spreadsheets.get(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "getConditionalFormatting"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/readCellFormat.ts",
+     "line": 111,
+     "call": "sheets.spreadsheets.get(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "readCellFormat"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.sheets.copyTo",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Copies a single sheet from a spreadsheet to another spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "copy_sheet_to_another_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "copySheetTo"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/copySheetTo.ts",
+     "line": 26,
+     "call": "sheets.spreadsheets.sheets.copyTo(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "copySheetTo"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.append",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Appends values to a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "append_values",
+     "product": "sheets"
+    }
+   ],
+   "note": "Appends rows after a table. There is no `valueInputOption` (RAW or USER_ENTERED) and no `insertDataOption` (OVERWRITE or INSERT_ROWS), and the schema does not say which applies. For typed cells and formulas, use `appendCells` in `update_spreadsheet`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "appendRows",
+    "appendTableRows"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 145,
+     "call": "sheets.spreadsheets.values.append(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "appendValues",
+     "in_tool": false,
+     "project_tools": [
+      "appendRows"
+     ]
+    },
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 1046,
+     "call": "sheets.spreadsheets.values.append(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "appendToTableHelper",
+     "in_tool": false,
+     "project_tools": [
+      "appendTableRows"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.batchUpdate",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Sets values in one or more ranges of a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_formulas",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "No tool writes several A1 ranges of plain values in one call: `update_values` and `update_formulas` take one range each. `update_spreadsheet` can change several areas together with `updateCells`, but with typed cells and grid coordinates. No `valueInputOption` on any of them.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "batchWrite"
+   ],
+   "sites": [
+    {
+     "file": "src/tools/sheets/batchWrite.ts",
+     "line": 46,
+     "call": "sheets.spreadsheets.values.batchUpdate(",
+     "confidence": "medium",
+     "why": "the client is named \"sheets\"",
+     "function": null,
+     "in_tool": true,
+     "project_tools": [
+      "batchWrite"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.clear",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Clears values from a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/clear",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "batch_clear_values",
+     "product": "sheets"
+    }
+   ],
+   "note": "Pass one range in `ranges`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "clearRange",
+    "deleteTable"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 177,
+     "call": "sheets.spreadsheets.values.clear(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "clearRange",
+     "in_tool": false,
+     "project_tools": [
+      "clearRange",
+      "deleteTable"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns a range of values from a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "`get_values` reads one range. It has no `valueRenderOption`, `dateTimeRenderOption` or `majorDimension`, and the schema does not say whether values come back formatted. For formulas or unformatted values, use `get_spreadsheet` with `includeGridData`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createSheetsComment",
+    "readSpreadsheet"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 82,
+     "call": "sheets.spreadsheets.values.get(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "readRange",
+     "in_tool": false,
+     "project_tools": [
+      "readSpreadsheet"
+     ]
+    },
+    {
+     "file": "src/tools/sheets/comments/createSheetsComment.ts",
+     "line": 213,
+     "call": "sheets.spreadsheets.values.get(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "readRangeText",
+     "in_tool": false,
+     "project_tools": [
+      "createSheetsComment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.update",
+   "product": "sheets",
+   "http_method": "PUT",
+   "summary": "Sets values in a range of a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_formulas",
+     "product": "sheets"
+    }
+   ],
+   "note": "Writes one range: `update_values` for values, `update_formulas` for formulas. There is no `valueInputOption` (RAW or USER_ENTERED), and the schema does not say whether text such as \"1/2/2027\" is parsed or stored as is. Reading the values back in the reply is not an input either.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "createSpreadsheet",
+    "writeSpreadsheet"
+   ],
+   "sites": [
+    {
+     "file": "src/googleSheetsApiHelpers.ts",
+     "line": 112,
+     "call": "sheets.spreadsheets.values.update(",
+     "confidence": "high",
+     "why": "the client is named \"sheets\"",
+     "function": "writeRange",
+     "in_tool": false,
+     "project_tools": [
+      "createSpreadsheet",
+      "writeSpreadsheet"
+     ]
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": [],
+ "not_requests": [
+  {
+   "file": "src/tools/docs/insertRichLink.ts",
+   "line": 16,
+   "name": "insertRichLink"
+  },
+  {
+   "file": "src/tools/utils/replaceDocumentWithMarkdown.ts",
+   "line": 100,
+   "name": "deleteRange"
+  },
+  {
+   "file": "src/tools/utils/replaceRangeWithMarkdown.ts",
+   "line": 57,
+   "name": "deleteRange"
+  }
+ ]
+}

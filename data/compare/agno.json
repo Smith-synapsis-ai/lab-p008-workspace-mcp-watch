@@ -1,0 +1,2931 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/agno/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "agno",
+  "name": "Agno",
+  "repo": "agno-agi/agno",
+  "url": "https://github.com/agno-agi/agno",
+  "not_in_map": [
+   "BigQuery API",
+   "Google Maps APIs"
+  ],
+  "kind": "framework",
+  "about": "a framework for building AI agents",
+  "only": [
+   "libs/agno/agno/tools/google"
+  ]
+ },
+ "commit": "85e5fae95b7f67fb959c0325a4282808e34a99c2",
+ "commit_date": "2026-12-22T17:45:14Z",
+ "checked_at": "2026-12-22T18:21:22Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "tests"
+ ],
+ "files_read": 14,
+ "project_tools_found": 85,
+ "counts": {
+  "methods": 57,
+  "request_types": 9,
+  "call_sites": 93,
+  "v1": {
+   "covered": 35,
+   "partial": 17,
+   "missing": 5
+  },
+  "v1self": {
+   "covered": 22,
+   "partial": 26,
+   "missing": 9
+  },
+  "policy": 1
+ },
+ "methods": [
+  {
+   "method_id": "calendar.calendarList.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns a calendar from the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "No lookup by ID: page through `list_calendars` and pick the calendar. It returns only ID, title, description and time zone, not the access role, colours, default reminders or the primary and hidden flags.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "respond_to_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 1031,
+     "call": "service.calendarList().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.respond_to_event",
+     "in_tool": true,
+     "project_tools": [
+      "respond_to_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.calendarList.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns the calendars on the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "Lists the user's calendars with ID, title, description and time zone. Not returned: access role (can I write to it?), the primary flag, colours, default reminders. No filter by access role, no hidden or deleted entries, no sync token.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "list_calendars"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 719,
+     "call": "self.service.calendarList().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.list_calendars",
+     "in_tool": true,
+     "project_tools": [
+      "list_calendars"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.delete",
+   "product": "calendar",
+   "http_method": "DELETE",
+   "summary": "Deletes an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/delete",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "delete_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests.",
+   "note_v1self": "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "delete_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 452,
+     "call": "service.events().delete(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.delete_event",
+     "in_tool": true,
+     "project_tools": [
+      "delete_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns an event based on its Google Calendar ID.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Reads one event by ID, including attendees, recurrence rules and conference links. Extended properties and the iCalendar UID are not in the output.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "get_event",
+    "get_event_attendees",
+    "respond_to_event",
+    "update_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 386,
+     "call": "service.events().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.update_event",
+     "in_tool": true,
+     "project_tools": [
+      "update_event"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 760,
+     "call": "service.events().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.get_event",
+     "in_tool": true,
+     "project_tools": [
+      "get_event"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 983,
+     "call": "service.events().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.get_event_attendees",
+     "in_tool": true,
+     "project_tools": [
+      "get_event_attendees"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 1034,
+     "call": "service.events().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.respond_to_event",
+     "in_tool": true,
+     "project_tools": [
+      "respond_to_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.insert",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`).",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 340,
+     "call": "service.events().insert(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.create_event",
+     "in_tool": true,
+     "project_tools": [
+      "create_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns events on the specified calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_events",
+     "product": "calendar"
+    }
+   ],
+   "note": "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "fetch_all_events",
+    "find_available_slots",
+    "list_events",
+    "search_events"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 258,
+     "call": "service.events().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.list_events",
+     "in_tool": true,
+     "project_tools": [
+      "list_events"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 519,
+     "call": "service.events().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.fetch_all_events",
+     "in_tool": true,
+     "project_tools": [
+      "fetch_all_events",
+      "find_available_slots"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 917,
+     "call": "service.events().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.search_events",
+     "in_tool": true,
+     "project_tools": [
+      "search_events"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.move",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Moves an event to another calendar, i.e.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/move",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool moves an event to another calendar. `update_event` has a `calendarId`, but it says which calendar holds the event, not where to move it.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "move_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 955,
+     "call": "service.events().move(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.move_event",
+     "in_tool": true,
+     "project_tools": [
+      "move_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.patch",
+   "product": "calendar",
+   "http_method": "PATCH",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/patch",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "respond_to_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "respond_to_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 1051,
+     "call": "service.events().patch(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.respond_to_event",
+     "in_tool": true,
+     "project_tools": [
+      "respond_to_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.quickAdd",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event based on a simple text string.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/quickAdd",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "No tool parses a sentence into an event. `create_event` makes the event, but the agent must work out the title, start and end itself.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "quick_add_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 780,
+     "call": "service.events().quickAdd(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.quick_add_event",
+     "in_tool": true,
+     "project_tools": [
+      "quick_add_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.update",
+   "product": "calendar",
+   "http_method": "PUT",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes only the fields you pass; it cannot replace the whole event. It also has no input for the recurrence rule, the event status, extended properties or event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "update_event"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 427,
+     "call": "service.events().update(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.update_event",
+     "in_tool": true,
+     "project_tools": [
+      "update_event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.freebusy.query",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Returns free/busy information for a set of calendars.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "suggest_time",
+     "product": "calendar"
+    }
+   ],
+   "note": "`suggest_time` returns free slots shared by a list of people (5 by default, more with `preferences.pageSize`), not each calendar's busy blocks. It takes attendee emails only.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "check_availability"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 831,
+     "call": "service.freebusy().query(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools.check_availability",
+     "in_tool": true,
+     "project_tools": [
+      "check_availability"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.settings.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns all user settings for the authenticated user.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/settings/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool reads Calendar settings. The tools resolve the user's time zone by themselves.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "find_available_slots"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/calendar.py",
+     "line": 666,
+     "call": "self.service.settings().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarTools._get_working_hours",
+     "in_tool": false,
+     "project_tools": [
+      "find_available_slots"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.copy",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a copy of a file and applies any requested updates with patch semantics.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/copy",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "copy_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Copies a file, with a new title and folder if you want. It cannot convert the copy to another type (for example Word to Google Docs), copy comments, or set other metadata in the same call.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_duplicate_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 315,
+     "call": "drive_service.files().copy(",
+     "confidence": "high",
+     "why": "the client is named \"drive_service\"",
+     "function": "GoogleSheetsTools.create_duplicate_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_duplicate_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a file.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "upload_file"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/drive.py",
+     "line": 690,
+     "call": "service.files().create(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleDriveTools.upload_file",
+     "in_tool": true,
+     "project_tools": [
+      "upload_file"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.delete",
+   "product": "drive",
+   "http_method": "DELETE",
+   "summary": "Permanently deletes a file owned by the user without moving it to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a file permanently. `trash_file` moves it to the trash. Google says permanent deletion is blocked for third-party agents.",
+   "note_v1self": null,
+   "policy": true,
+   "confidence": "high",
+   "project_tools": [
+    "delete_presentation"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 371,
+     "call": "self.drive_service.files().delete(",
+     "confidence": "high",
+     "why": "the client is named \"drive_service\"",
+     "function": "GoogleSlidesTools.delete_presentation",
+     "in_tool": true,
+     "project_tools": [
+      "delete_presentation"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.get",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Gets a file's metadata or content by ID.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_file_metadata",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "download_file_content",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "Metadata (`get_file_metadata`) and content (`download_file_content`, or as text with `read_file_content`) both work. Not returned: checksums (`md5Checksum`, `sha256Checksum`), the head revision ID, thumbnail and download links, image and video details, and all but four of the capability flags.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "download_file",
+    "read_file"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/drive.py",
+     "line": 404,
+     "call": "service.files().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleDriveTools._get_file_metadata",
+     "in_tool": false,
+     "project_tools": [
+      "download_file",
+      "read_file"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists the user's files.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_files",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_recent_files",
+     "product": "drive"
+    }
+   ],
+   "note": "`search_files` takes a query much like REST `q`, with some terms renamed (`title` for `name`, `parentId` for `parents`). Trashed files are left out unless you ask for them. Sorting is by relevance, modified time or last view only; you cannot limit a search to one shared drive or to the app data folder with a parameter.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list_files",
+    "list_presentations",
+    "search_files"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/drive.py",
+     "line": 498,
+     "call": "service.files().list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleDriveTools.search_files",
+     "in_tool": true,
+     "project_tools": [
+      "list_files",
+      "search_files"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 343,
+     "call": "self.drive_service.files().list(",
+     "confidence": "high",
+     "why": "the client is named \"drive_service\"",
+     "function": "GoogleSlidesTools.list_presentations",
+     "in_tool": true,
+     "project_tools": [
+      "list_presentations"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.permissions.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a permission for a file or shared drive.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create",
+   "v1": "partial",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "share_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Shares a file, folder or shared drive with a person, a group, a Chat space or anyone with the link, with an optional end date. Missing: sharing with a whole domain, making a file discoverable in search, transferring ownership, and choosing whether a notification email goes out or what it says.",
+   "note_v1self": "`share_file` is not listed on v1self, and no other tool there gives a person, group or link access.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_duplicate_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 334,
+     "call": "drive_service.permissions().create(",
+     "confidence": "high",
+     "why": "the client is named \"drive_service\"",
+     "function": "GoogleSheetsTools.create_duplicate_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_duplicate_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.permissions.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists a file's or shared drive's permissions.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/list",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_file_permissions",
+     "product": "drive"
+    }
+   ],
+   "note": "Lists who has access to a file and with which role. Does not say whether a permission is inherited. The description speaks of files only, not of the members of a shared drive.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_duplicate_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 323,
+     "call": "drive_service.permissions().list(",
+     "confidence": "high",
+     "why": "the client is named \"drive_service\"",
+     "function": "GoogleSheetsTools.create_duplicate_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_duplicate_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a draft with the `DRAFT` label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_draft_email"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 686,
+     "call": "self.service.users().drafts().create(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.create_draft_email",
+     "in_tool": true,
+     "project_tools": [
+      "create_draft_email"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns recipients, subject and body of a draft, but not its attachments. Raw MIME is only available for simple drafts without attachments. This matters because `update_draft` removes attachments you do not send again.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "get_draft"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1582,
+     "call": "service.users().drafts().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_draft",
+     "in_tool": true,
+     "project_tools": [
+      "get_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the drafts in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_drafts",
+     "product": "gmail"
+    }
+   ],
+   "note": "Lists drafts, with a Gmail search query. At most 50 per page (REST: 500). Drafts blocked by a security or data-loss policy are left out and counted in `omittedContent`.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list_drafts"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1614,
+     "call": "service.users().drafts().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.list_drafts",
+     "in_tool": true,
+     "project_tools": [
+      "list_drafts"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Pass the `draftId`: the draft is sent as is and all other inputs are ignored.",
+   "note_v1self": "No tool on v1self sends mail. An agent there can prepare a draft (`create_draft`) for a person to send.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "send_draft"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1644,
+     "call": "service.users().drafts().send(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.send_draft",
+     "in_tool": true,
+     "project_tools": [
+      "send_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.update",
+   "product": "gmail",
+   "http_method": "PUT",
+   "summary": "Replaces a draft's content.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Changes the fields you pass and keeps the rest, where REST replaces the whole draft. Take care: attachments are removed unless you send them again, and a field cannot be emptied (an empty value keeps the old one).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "update_draft"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1717,
+     "call": "service.users().drafts().update(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.update_draft",
+     "in_tool": true,
+     "project_tools": [
+      "update_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates labels, also nested ones, with visibility and a colour chosen from presets (setting hex colours is deprecated in the tool).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "apply_label"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1012,
+     "call": "self.service.users().labels().create(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.apply_label",
+     "in_tool": true,
+     "project_tools": [
+      "apply_label"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it's applied to.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a label. `create_label` and `update_label` exist, so an agent can make labels it cannot remove.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "delete_custom_label"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1113,
+     "call": "self.service.users().labels().delete(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.delete_custom_label",
+     "in_tool": true,
+     "project_tools": [
+      "delete_custom_label"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "`list_labels` returns every label with the same data, including message and unread counts; pick the one you need.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list_labels"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1739,
+     "call": "service.users().labels().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.list_labels",
+     "in_tool": true,
+     "project_tools": [
+      "list_labels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists all labels in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns all labels with their IDs, colours, visibility and message counts.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "apply_label",
+    "delete_custom_label",
+    "list_custom_labels",
+    "list_labels",
+    "modify_message_labels",
+    "modify_thread_labels",
+    "remove_label"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 967,
+     "call": "self.service.users().labels().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.list_custom_labels",
+     "in_tool": true,
+     "project_tools": [
+      "list_custom_labels"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1097,
+     "call": "self.service.users().labels().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.delete_custom_label",
+     "in_tool": true,
+     "project_tools": [
+      "delete_custom_label"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1281,
+     "call": "self.service.users().labels().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools._resolve_label_ids",
+     "in_tool": false,
+     "project_tools": [
+      "apply_label",
+      "modify_message_labels",
+      "modify_thread_labels",
+      "remove_label"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1735,
+     "call": "service.users().labels().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.list_labels",
+     "in_tool": true,
+     "project_tools": [
+      "list_labels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.attachments.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message attachment.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "download_attachment",
+    "get_message"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1321,
+     "call": "service.users().messages().attachments().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools._download_attachment_file",
+     "in_tool": false,
+     "project_tools": [
+      "download_attachment",
+      "get_message"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "get_emails_by_context",
+    "get_emails_by_date",
+    "get_emails_by_thread",
+    "get_emails_from_user",
+    "get_latest_emails",
+    "get_message",
+    "get_starred_emails",
+    "get_unread_emails",
+    "search_emails"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1212,
+     "call": "self.service.users().messages().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools._get_message_details",
+     "in_tool": false,
+     "project_tools": [
+      "get_emails_by_context",
+      "get_emails_by_date",
+      "get_emails_by_thread",
+      "get_emails_from_user",
+      "get_latest_emails",
+      "get_starred_emails",
+      "get_unread_emails",
+      "search_emails"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1430,
+     "call": "service.users().messages().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_message",
+     "in_tool": true,
+     "project_tools": [
+      "get_message"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the messages in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "No tool lists single messages. `search_threads` takes the same kind of query but returns threads, each with at most 5 of its messages; read the rest with `get_thread`. Spam is not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "apply_label",
+    "get_emails_by_context",
+    "get_emails_by_date",
+    "get_emails_from_user",
+    "get_latest_emails",
+    "get_starred_emails",
+    "get_unread_emails",
+    "remove_label",
+    "search_emails"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 414,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_latest_emails",
+     "in_tool": true,
+     "project_tools": [
+      "get_latest_emails"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 448,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_emails_from_user",
+     "in_tool": true,
+     "project_tools": [
+      "get_emails_from_user"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 480,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_unread_emails",
+     "in_tool": true,
+     "project_tools": [
+      "get_unread_emails"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 533,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_starred_emails",
+     "in_tool": true,
+     "project_tools": [
+      "get_starred_emails"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 566,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_emails_by_context",
+     "in_tool": true,
+     "project_tools": [
+      "get_emails_by_context"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 612,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_emails_by_date",
+     "in_tool": true,
+     "project_tools": [
+      "get_emails_by_date"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 836,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.search_emails",
+     "in_tool": true,
+     "project_tools": [
+      "search_emails"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 999,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.apply_label",
+     "in_tool": true,
+     "project_tools": [
+      "apply_label"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1058,
+     "call": "self.service.users().messages().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.remove_label",
+     "in_tool": true,
+     "project_tools": [
+      "remove_label"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels and the Classification Label values on the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_message_labels",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_message_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_message_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`update_message_labels` adds and removes labels in one call: archive (remove `INBOX`), mark read (remove `UNREAD`), star. Spam has its own tools (`mark_message_spam`, `unmark_message_spam`). Classification labels are not supported.",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "apply_label",
+    "archive_email",
+    "mark_email_as_read",
+    "mark_email_as_unread",
+    "modify_message_labels",
+    "remove_label",
+    "star_email",
+    "unstar_email"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 867,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.mark_email_as_read",
+     "in_tool": true,
+     "project_tools": [
+      "mark_email_as_read"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 892,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.mark_email_as_unread",
+     "in_tool": true,
+     "project_tools": [
+      "mark_email_as_unread"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 913,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.star_email",
+     "in_tool": true,
+     "project_tools": [
+      "star_email"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 932,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.unstar_email",
+     "in_tool": true,
+     "project_tools": [
+      "unstar_email"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 951,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.archive_email",
+     "in_tool": true,
+     "project_tools": [
+      "archive_email"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1024,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.apply_label",
+     "in_tool": true,
+     "project_tools": [
+      "apply_label"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1069,
+     "call": "self.service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.remove_label",
+     "in_tool": true,
+     "project_tools": [
+      "remove_label"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1794,
+     "call": "service.users().messages().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.modify_message_labels",
+     "in_tool": true,
+     "project_tools": [
+      "modify_message_labels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "reply",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "forward",
+     "product": "gmail"
+    }
+   ],
+   "note": "Sends new mail (`send_message`), replies or replies to all (`reply`) and forwards (`forward`), with text or HTML and base64 attachments up to 25 MB in total. Not inputs: raw MIME, custom headers, and a send-as address to send from.",
+   "note_v1self": "No tool on v1self sends, replies or forwards. An agent there can prepare a draft (`create_draft`, also as a reply) for a person to send.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "send_email",
+    "send_email_reply"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 750,
+     "call": "self.service.users().messages().send(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.send_email",
+     "in_tool": true,
+     "project_tools": [
+      "send_email"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 810,
+     "call": "self.service.users().messages().send(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.send_email_reply",
+     "in_tool": true,
+     "project_tools": [
+      "send_email_reply"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified message to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_message_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "trash_message"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1820,
+     "call": "service.users().messages().trash(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.trash_message",
+     "in_tool": true,
+     "project_tools": [
+      "trash_message"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.untrash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Removes the specified message from the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/untrash",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "untrash_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Takes the message out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "trash_message"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1817,
+     "call": "service.users().messages().untrash(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.trash_message",
+     "in_tool": true,
+     "project_tools": [
+      "trash_message"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads all messages of a thread with sender, recipients, subject, date, labels, body and attachment names. Drafts in the thread are left out, and other headers (for example `Message-ID`, `Reply-To`) and the MIME structure are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "get_emails_by_thread",
+    "get_thread"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 507,
+     "call": "self.service.users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_emails_by_thread",
+     "in_tool": true,
+     "project_tools": [
+      "get_emails_by_thread"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1458,
+     "call": "service.users().threads().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.get_thread",
+     "in_tool": true,
+     "project_tools": [
+      "get_thread"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the threads in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "Searches with Gmail query syntax. At most 50 per page (REST: 500). Trash can be included, spam cannot. Filter by label name in the query (`label:`), not by label ID.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "search_threads"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1492,
+     "call": "service.users().threads().list(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.search_threads",
+     "in_tool": true,
+     "project_tools": [
+      "search_threads"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels applied to the thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_thread_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_thread_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`label_thread` adds labels and `unlabel_thread` removes them, so doing both takes two calls. Spam has its own tools (`mark_thread_spam`, `unmark_thread_spam`).",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "modify_thread_labels"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1540,
+     "call": "service.users().threads().modify(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.modify_thread_labels",
+     "in_tool": true,
+     "project_tools": [
+      "modify_thread_labels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified thread to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_thread_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "trash_thread"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/gmail.py",
+     "line": 1561,
+     "call": "service.users().threads().trash(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GmailTools.trash_thread",
+     "in_tool": true,
+     "project_tools": [
+      "trash_thread"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.create",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Creates a spreadsheet, returning the newly created spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.spreadsheet` and a `title`: makes an empty spreadsheet, or converts uploaded content into one. The Sheets server has no create tool, so your agent needs the Drive server too. Tabs, locale, time zone and cell formats cannot be set while creating, as REST allows: add them afterwards with `update_spreadsheet`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 226,
+     "call": "self.service.spreadsheets().create(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleSheetsTools.create_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns the spreadsheet at the given ID.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Has ranges, grid data, a field mask and optional comments. `excludeTablesInBandedRanges` is not an input.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_duplicate_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 311,
+     "call": "self.service.spreadsheets().get(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleSheetsTools.create_duplicate_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_duplicate_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns a range of values from a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "`get_values` reads one range. It has no `valueRenderOption`, `dateTimeRenderOption` or `majorDimension`, and the schema does not say whether values come back formatted. For formulas or unformatted values, use `get_spreadsheet` with `includeGridData`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "read_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 203,
+     "call": "self.service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GoogleSheetsTools.read_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "read_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.update",
+   "product": "sheets",
+   "http_method": "PUT",
+   "summary": "Sets values in a range of a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_formulas",
+     "product": "sheets"
+    }
+   ],
+   "note": "Writes one range: `update_values` for values, `update_formulas` for formulas. There is no `valueInputOption` (RAW or USER_ENTERED), and the schema does not say whether text such as \"1/2/2027\" is parsed or stored as is. Reading the values back in the reply is not an input either.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "update_sheet"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/sheets.py",
+     "line": 262,
+     "call": "self.service.spreadsheets().values().update(",
+     "confidence": "high",
+     "why": "only this API has the method",
+     "function": "GoogleSheetsTools.update_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "update_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Applies one or more updates to the presentation.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/batchUpdate",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "All 49 REST request types are listed, plus three that the REST Discovery document does not have: `importSlides`, `createAudio` and `updateAudioProperties`. See each request type for documented limits.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_slide",
+    "add_table",
+    "add_text_box",
+    "delete_slide",
+    "duplicate_slide",
+    "insert_drive_video",
+    "insert_youtube_video",
+    "move_slides",
+    "set_background_image"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 194,
+     "call": "self.slides_service.presentations().batchUpdate(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools._batch_update",
+     "in_tool": false,
+     "project_tools": [
+      "add_slide",
+      "add_table",
+      "add_text_box",
+      "delete_slide",
+      "duplicate_slide",
+      "insert_drive_video",
+      "insert_youtube_video",
+      "move_slides",
+      "set_background_image"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#createShape",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Creates a new shape.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#CreateShapeRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_text_box"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 637,
+     "call": "createShape",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_text_box",
+     "in_tool": true,
+     "project_tools": [
+      "add_text_box"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#createSlide",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Creates a new slide.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#CreateSlideRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_slide"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 430,
+     "call": "createSlide",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#createTable",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Creates a new table.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#CreateTableRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_table"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 700,
+     "call": "createTable",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_table",
+     "in_tool": true,
+     "project_tools": [
+      "add_table"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#createVideo",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Creates a video.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#CreateVideoRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "insert_drive_video",
+    "insert_youtube_video"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 254,
+     "call": "createVideo",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools._insert_video",
+     "in_tool": false,
+     "project_tools": [
+      "insert_drive_video",
+      "insert_youtube_video"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#deleteObject",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Deletes a page or page element from the presentation.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#DeleteObjectRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "delete_slide"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 524,
+     "call": "deleteObject",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.delete_slide",
+     "in_tool": true,
+     "project_tools": [
+      "delete_slide"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#duplicateObject",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Duplicates a slide or page element.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#DuplicateObjectRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "duplicate_slide"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 547,
+     "call": "duplicateObject",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.duplicate_slide",
+     "in_tool": true,
+     "project_tools": [
+      "duplicate_slide"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#insertText",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Inserts text into a shape or table cell.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#InsertTextRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_slide",
+    "add_table",
+    "add_text_box"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 464,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 469,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 475,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 481,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 656,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_text_box",
+     "in_tool": true,
+     "project_tools": [
+      "add_text_box"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 714,
+     "call": "insertText",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.add_table",
+     "in_tool": true,
+     "project_tools": [
+      "add_table"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#updatePageProperties",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Updates the properties of a Page.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#UpdatePagePropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "set_background_image"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 762,
+     "call": "updatePageProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.set_background_image",
+     "in_tool": true,
+     "project_tools": [
+      "set_background_image"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.batchUpdate#updateSlidesPosition",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Updates the position of a set of slides in the presentation.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request#UpdateSlidesPositionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "move_slides"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 583,
+     "call": "updateSlidesPosition",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "GoogleSlidesTools.move_slides",
+     "in_tool": true,
+     "project_tools": [
+      "move_slides"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.create",
+   "product": "slides",
+   "http_method": "POST",
+   "summary": "Creates a blank presentation using the title given in the request.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/create",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Via Drive's `create_file` with `contentMimeType` `application/vnd.google-apps.presentation` and a `title`: makes an empty presentation, or converts uploaded content into one. The Slides server has no create tool, so your agent needs the Drive server too. You cannot choose the presentation ID, as REST allows. The reply is the Drive file with its ID, not the presentation; edit it with `update_presentation`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_presentation"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 292,
+     "call": "self.slides_service.presentations().create(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.create_presentation",
+     "in_tool": true,
+     "project_tools": [
+      "create_presentation"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.get",
+   "product": "slides",
+   "http_method": "GET",
+   "summary": "Gets the latest version of the specified presentation.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_presentation",
+     "product": "slides"
+    }
+   ],
+   "note": "Has a field mask (`fields`) and can include comments (`commentsIncluded`).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "get_presentation",
+    "get_presentation_metadata",
+    "read_all_text"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 320,
+     "call": "self.slides_service.presentations().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.get_presentation",
+     "in_tool": true,
+     "project_tools": [
+      "get_presentation"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 799,
+     "call": "self.slides_service.presentations().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.read_all_text",
+     "in_tool": true,
+     "project_tools": [
+      "read_all_text"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 859,
+     "call": "self.slides_service.presentations().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.get_presentation_metadata",
+     "in_tool": true,
+     "project_tools": [
+      "get_presentation_metadata"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.pages.get",
+   "product": "slides",
+   "http_method": "GET",
+   "summary": "Gets the latest version of the specified page in the presentation.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations.pages/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_slide_page",
+     "product": "slides"
+    }
+   ],
+   "note": "Has a field mask (`fields`) and can include comments (`commentsIncluded`).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_slide",
+    "get_page",
+    "get_slide_text"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 446,
+     "call": "self.slides_service.presentations().pages().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.add_slide",
+     "in_tool": true,
+     "project_tools": [
+      "add_slide"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 935,
+     "call": "self.slides_service.presentations().pages().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.get_page",
+     "in_tool": true,
+     "project_tools": [
+      "get_page"
+     ]
+    },
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 963,
+     "call": "self.slides_service.presentations().pages().get(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.get_slide_text",
+     "in_tool": true,
+     "project_tools": [
+      "get_slide_text"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "slides.presentations.pages.getThumbnail",
+   "product": "slides",
+   "http_method": "GET",
+   "summary": "Generates a thumbnail of the latest version of the specified page in the presentation and returns a URL to the thumbnail image.",
+   "rest_doc": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations.pages/getThumbnail",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_slide_page_thumbnail",
+     "product": "slides"
+    }
+   ],
+   "note": "Returns the image URL with width and height, in the same sizes as REST.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "get_slide_thumbnail"
+   ],
+   "sites": [
+    {
+     "file": "libs/agno/agno/tools/google/slides.py",
+     "line": 832,
+     "call": "self.slides_service.presentations().pages().getThumbnail(",
+     "confidence": "high",
+     "why": "the client is named \"slides_service\"",
+     "function": "GoogleSlidesTools.get_slide_thumbnail",
+     "in_tool": true,
+     "project_tools": [
+      "get_slide_thumbnail"
+     ]
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}

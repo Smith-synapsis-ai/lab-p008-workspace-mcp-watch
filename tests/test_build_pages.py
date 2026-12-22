@@ -80,7 +80,7 @@ def test_every_product_and_question_has_a_page_linked_from_the_main_page(built):
     products = {e["product"] for e in json.loads((ROOT / "data/live/index.json").read_text())["endpoints"]}
     products |= {m["product"] for m in json.loads((ROOT / "data/coverage.json").read_text())["methods"]}
     want = {f"products/{p}/" for p in products} | {f"q/{q['slug']}/" for q in bp.QUESTIONS}
-    want |= {f"compare/{p.stem}/" for p in (ROOT / "data/compare").glob("*.json")}
+    want |= {f"compare/{p.stem}/" for p in (ROOT / "data/compare").glob("*.json")} | {"compare/"}
     assert want == set(built.paths) - {"", "scan/"}
     for path in want:
         assert f'<a href="{path}">' in built.html(), path
@@ -392,7 +392,8 @@ def test_compare_page_counts_and_lists_equal_the_data(built, d):
         row = text_of(re.search(rf'<tr id="{re.escape(m["method_id"])}">.*?</tr>', page, re.S)[0])
         if m["v1"] != "covered":
             assert text_of(bp.prose(m["note"] or "No tool does this")) in row, m["method_id"]
-        assert not m["project_tools"] or m["project_tools"][0] in row
+        named = [s["function"] for s in m["sites"] if s["function"]] if d["project"].get("kind") == "app" else m["project_tools"]
+        assert not named or named[0] in row
     assert d["commit"][:7] in page and bp.day(d["commit_date"]) in text_of(page) and bp.day(d["coverage_checked"]) in text_of(page)
 
 
@@ -420,9 +421,35 @@ def test_product_pages_and_home_point_to_the_compared_project(built, d):
         page = built.html(f"products/{p}")
         assert f'href="../../{path}{f"#missing-{p}" if gone else ""}"' in page, p
         assert not gone or re.search(rf"on v1, {gone} of them (has|have) no tool", text_of(page))
-    assert f"{d['counts']['v1']['missing']} of the {d['counts']['methods']} API methods it calls" in text_of(built.html())
+    c = d["counts"]
+    said = f"{d['project']['name']}: {c['v1']['missing'] or c['methods']} of {c['methods']} API methods {'ha' if c['v1']['missing'] else 'have a full or partial tool'}"
+    assert said in text_of(built.html())
+    row = re.search(rf'<tr><th scope="row" data-label="Project"><a href="{d["project"]["slug"]}/">.*?</tr>', built.html("compare"), re.S)[0]
+    assert [int(x) for x in re.findall(r">(\d+)</td>", row)] == [c["methods"], *c["v1"].values(), c["v1self"]["missing"]]
     rows = (built.out / "data" / "compare" / f"{d['project']['slug']}.csv").read_text().splitlines()
     assert len(rows) == d["counts"]["methods"] + 1
+
+
+@each_project
+def test_compare_page_fits_the_kind_of_project(built, d):
+    pr, page = d["project"], text_of(built.html(f"compare/{d['project']['slug']}"))
+    assert f"Not affiliated with {pr['name']} or with Google" in page
+    if pr.get("kind", "server") == "app":
+        assert "function and code" in page and "tool and code" not in page and "(helper)" not in page and f"{pr['name']} is {pr['about']}" in page
+    if pr.get("kind") == "framework":
+        assert f"{pr['name']} is {pr['about']}" in page
+    for folder in pr.get("only", []):
+        assert page.count(folder) >= 2 and all(s["file"].startswith(folder + "/") for m in d["methods"] for s in m["sites"])
+    assert all(name in page and why in page for name, why in pr.get("exclude_why", {}).items())
+    weak = [m["method_id"] for m in d["methods"] if m["v1"] == "missing" and m["confidence"] == "low"]
+    assert bool(weak) == ("on a weaker match in the code (" in page)
+    assert d["counts"]["v1"]["missing"] or f"Each of the {len(d['methods'])} methods has a tool" in page
+
+
+def test_an_old_commit_is_called_old(site):
+    slug = COMPARED[0]["project"]["slug"]
+    site.edit(f"compare/{slug}.json", lambda d: d.update(commit_date="2026-05-14T21:12:16Z", coverage_checked="2026-12-22T06:16:00Z"))
+    assert "it is 222 days old" in site.build().html(f"compare/{slug}")
 
 
 def test_site_builds_without_compared_projects(site):

@@ -1,0 +1,904 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/mcp-google-sheets/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "mcp-google-sheets",
+  "name": "xing5/mcp-google-sheets",
+  "repo": "xing5/mcp-google-sheets",
+  "url": "https://github.com/xing5/mcp-google-sheets",
+  "not_in_map": []
+ },
+ "commit": "b2f98244590f1d0982505f4faa908731278ea998",
+ "commit_date": "2026-05-14T21:12:16Z",
+ "checked_at": "2026-12-22T18:21:21Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "tests"
+ ],
+ "files_read": 2,
+ "project_tools_found": 20,
+ "counts": {
+  "methods": 13,
+  "request_types": 4,
+  "call_sites": 36,
+  "v1": {
+   "covered": 8,
+   "partial": 5,
+   "missing": 0
+  },
+  "v1self": {
+   "covered": 7,
+   "partial": 5,
+   "missing": 1
+  },
+  "policy": 0
+ },
+ "methods": [
+  {
+   "method_id": "drive.files.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a file.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_spreadsheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 913,
+     "call": "drive_service.files().create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "create_spreadsheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_spreadsheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists the user's files.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_files",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_recent_files",
+     "product": "drive"
+    }
+   ],
+   "note": "`search_files` takes a query much like REST `q`, with some terms renamed (`title` for `name`, `parentId` for `parents`). Trashed files are left out unless you ask for them. Sorting is by relevance, modified time or last view only; you cannot limit a search to one shared drive or to the app data folder with a parameter.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list_folders",
+    "list_spreadsheets",
+    "search_spreadsheets"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1014,
+     "call": "drive_service.files().list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "list_spreadsheets",
+     "in_tool": true,
+     "project_tools": [
+      "list_spreadsheets"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1144,
+     "call": "drive_service.files().list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "list_folders",
+     "in_tool": true,
+     "project_tools": [
+      "list_folders"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1200,
+     "call": "drive_service.files().list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "search_spreadsheets",
+     "in_tool": true,
+     "project_tools": [
+      "search_spreadsheets"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "drive.permissions.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a permission for a file or shared drive.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create",
+   "v1": "partial",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "share_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Shares a file, folder or shared drive with a person, a group, a Chat space or anyone with the link, with an optional end date. Missing: sharing with a whole domain, making a file discoverable in search, transferring ownership, and choosing whether a notification email goes out or what it says.",
+   "note_v1self": "`share_file` is not listed on v1self, and no other tool there gives a person, group or link access.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "share_spreadsheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1084,
+     "call": "drive_service.permissions().create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "share_spreadsheet",
+     "in_tool": true,
+     "project_tools": [
+      "share_spreadsheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Applies one or more updates to the spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "All 74 REST request types are listed. The REST options that return the updated spreadsheet in the reply (`includeSpreadsheetInResponse`, `responseRanges`, `responseIncludeGridData`) are not inputs. See each request type for documented limits.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_chart",
+    "add_columns",
+    "add_rows",
+    "batch_update",
+    "copy_sheet",
+    "create_sheet",
+    "rename_sheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 466,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "add_rows",
+     "in_tool": true,
+     "project_tools": [
+      "add_rows"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 529,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "add_columns",
+     "in_tool": true,
+     "project_tools": [
+      "add_columns"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 630,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "copy_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "copy_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 694,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "rename_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "rename_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 966,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "create_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1506,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "batch_update",
+     "in_tool": true,
+     "project_tools": [
+      "batch_update"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1713,
+     "call": "sheets_service.spreadsheets().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "add_chart",
+     "in_tool": true,
+     "project_tools": [
+      "add_chart"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addChart",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a chart.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddChartRequest",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Adds column, bar, line, combo and scatter charts through `basicChart`, the only chart family the description documents. Pie, histogram, waterfall, treemap, scorecard, bubble, candlestick and org charts are not documented; the description names \"PIE\" as a `basicChart` type, but in REST pie charts use a separate `pieChart` object. The input schema points to the REST Request reference, so this may still work; not confirmed.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_chart"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1690,
+     "call": "addChart",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "add_chart",
+     "in_tool": true,
+     "project_tools": [
+      "add_chart"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#addSheet",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Adds a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddSheetRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create_sheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 956,
+     "call": "addSheet",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "create_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "create_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#insertDimension",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Inserts new rows or columns in a sheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "insert_dimension",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Two tools do this: `insert_dimension` (one insertion, typed inputs) and `update_spreadsheet` (inside a batch).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_columns",
+    "add_rows"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 452,
+     "call": "insertDimension",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "add_rows",
+     "in_tool": true,
+     "project_tools": [
+      "add_rows"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 515,
+     "call": "insertDimension",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "add_columns",
+     "in_tool": true,
+     "project_tools": [
+      "add_columns"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.batchUpdate#updateSheetProperties",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Updates a sheet's properties.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateSheetPropertiesRequest",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "`rightToLeft` is not in the description.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "copy_sheet",
+    "rename_sheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 619,
+     "call": "updateSheetProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "copy_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "copy_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 682,
+     "call": "updateSheetProperties",
+     "confidence": "high",
+     "why": "a batchUpdate call in the same file",
+     "function": "rename_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "rename_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns the spreadsheet at the given ID.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "Has ranges, grid data, a field mask and optional comments. `excludeTablesInBandedRanges` is not an input.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "add_chart",
+    "add_columns",
+    "add_rows",
+    "copy_sheet",
+    "find_in_spreadsheet",
+    "get_multiple_spreadsheet_summary",
+    "get_sheet_data",
+    "list_sheets",
+    "rename_sheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 257,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_sheet_data",
+     "in_tool": true,
+     "project_tools": [
+      "get_sheet_data"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 437,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "add_rows",
+     "in_tool": true,
+     "project_tools": [
+      "add_rows"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 500,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "add_columns",
+     "in_tool": true,
+     "project_tools": [
+      "add_columns"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 556,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "list_sheets",
+     "in_tool": true,
+     "project_tools": [
+      "list_sheets"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 590,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "copy_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "copy_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 667,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "rename_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "rename_sheet"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 788,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_multiple_spreadsheet_summary",
+     "in_tool": true,
+     "project_tools": [
+      "get_multiple_spreadsheet_summary"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 865,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_spreadsheet_info",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1304,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "_get_sheet_id",
+     "in_tool": false,
+     "project_tools": [
+      "add_chart"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1376,
+     "call": "sheets_service.spreadsheets().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "find_in_spreadsheet",
+     "in_tool": true,
+     "project_tools": [
+      "find_in_spreadsheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.sheets.copyTo",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Copies a single sheet from a spreadsheet to another spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "copy_sheet_to_another_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "copy_sheet"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 602,
+     "call": "sheets_service.spreadsheets().sheets().copyTo(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "copy_sheet",
+     "in_tool": true,
+     "project_tools": [
+      "copy_sheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.batchUpdate",
+   "product": "sheets",
+   "http_method": "POST",
+   "summary": "Sets values in one or more ranges of a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_formulas",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "No tool writes several A1 ranges of plain values in one call: `update_values` and `update_formulas` take one range each. `update_spreadsheet` can change several areas together with `updateCells`, but with typed cells and grid coordinates. No `valueInputOption` on any of them.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "batch_update_cells"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 403,
+     "call": "sheets_service.spreadsheets().values().batchUpdate(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "batch_update_cells",
+     "in_tool": true,
+     "project_tools": [
+      "batch_update_cells"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.get",
+   "product": "sheets",
+   "http_method": "GET",
+   "summary": "Returns a range of values from a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_spreadsheet",
+     "product": "sheets"
+    }
+   ],
+   "note": "`get_values` reads one range. It has no `valueRenderOption`, `dateTimeRenderOption` or `majorDimension`, and the schema does not say whether values come back formatted. For formulas or unformatted values, use `get_spreadsheet` with `includeGridData`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "find_in_spreadsheet",
+    "get_multiple_sheet_data",
+    "get_multiple_spreadsheet_summary",
+    "get_sheet_data",
+    "get_sheet_formulas"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 264,
+     "call": "sheets_service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_sheet_data",
+     "in_tool": true,
+     "project_tools": [
+      "get_sheet_data"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 310,
+     "call": "sheets_service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_sheet_formulas",
+     "in_tool": true,
+     "project_tools": [
+      "get_sheet_formulas"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 740,
+     "call": "sheets_service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_multiple_sheet_data",
+     "in_tool": true,
+     "project_tools": [
+      "get_multiple_sheet_data"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 818,
+     "call": "sheets_service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "get_multiple_spreadsheet_summary",
+     "in_tool": true,
+     "project_tools": [
+      "get_multiple_spreadsheet_summary"
+     ]
+    },
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 1397,
+     "call": "sheets_service.spreadsheets().values().get(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "find_in_spreadsheet",
+     "in_tool": true,
+     "project_tools": [
+      "find_in_spreadsheet"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "sheets.spreadsheets.values.update",
+   "product": "sheets",
+   "http_method": "PUT",
+   "summary": "Sets values in a range of a spreadsheet.",
+   "rest_doc": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_values",
+     "product": "sheets"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_formulas",
+     "product": "sheets"
+    }
+   ],
+   "note": "Writes one range: `update_values` for values, `update_formulas` for formulas. There is no `valueInputOption` (RAW or USER_ENTERED), and the schema does not say whether text such as \"1/2/2027\" is parsed or stored as is. Reading the values back in the reply is not an input either.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "update_cells"
+   ],
+   "sites": [
+    {
+     "file": "src/mcp_google_sheets/server.py",
+     "line": 354,
+     "call": "sheets_service.spreadsheets().values().update(",
+     "confidence": "high",
+     "why": "the client was created for sheets",
+     "function": "update_cells",
+     "in_tool": true,
+     "project_tools": [
+      "update_cells"
+     ]
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}

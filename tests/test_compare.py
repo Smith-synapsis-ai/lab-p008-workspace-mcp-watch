@@ -153,3 +153,148 @@ def test_a_failed_clone_keeps_the_old_file_and_is_reported(tmp_path, monkeypatch
 def test_the_list_of_projects_is_well_formed():
     projects = json.loads((ROOT / "compare/projects.json").read_text())["projects"]
     assert len({p["slug"] for p in projects}) == len(projects) and all({"slug", "name", "repo", "exclude"} <= set(p) for p in projects)
+
+
+# ------------------------------------------------------------ more ways to register a tool
+
+AGENT_KIT = """
+class Mail(Toolkit):
+    def __init__(self, service, drafts=True):
+        tools = [self.read]
+        if drafts:
+            tools.append(self.draft)
+        async_tools = []
+        async_tools.append((self.aread, "read"))
+        self.later = [self.unlisted]
+        super().__init__(tools=tools)
+
+    def read(self):
+        return self._fetch()
+
+    async def aread(self):
+        return self.service.users().threads().get(id=1)
+
+    def draft(self):
+        return self.service.users().drafts().create()
+
+    def unlisted(self):
+        return self.service.users().labels().list()
+
+    def _fetch(self):
+        return self.service.users().messages().get(id=1)
+
+@tool(annotations=1)
+def sender(service):
+    return service.users().messages().send()
+
+def tool(annotations=None):
+    def decorator(func):
+        return mcp.tool(annotations=annotations)(func)
+    return decorator
+"""
+
+
+def test_python_toolkits_and_a_projects_own_tool_decorator(tmp_path):
+    (tmp_path / "kit.py").write_text(AGENT_KIT)
+    tools = compare.ToolMap(tmp_path, ["kit.py"])
+    assert set(tools.tools) == {"read", "draft", "sender"}
+    at = {call: tools.at("kit.py", next(i for i, text in enumerate(AGENT_KIT.split("\n"), 1) if call in text))["tools"]
+          for call in ("messages().get", "threads().get", "drafts()", "labels()", "send()")}
+    assert at == {"messages().get": ["read"], "threads().get": ["read"], "drafts()": ["draft"], "labels()": [], "send()": ["sender"]}
+
+
+SCRIPT = {
+    "tsconfig.json": '{"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}',
+    "src/server.ts": """
+import { google } from "googleapis";
+import { listLabels, orphan } from "@/helpers";
+import { HANDLERS } from "./registry";
+const gmail = google.gmail({ version: "v1" });
+server.registerTool("list-labels", { title: "x" }, async () => listLabels(gmail));
+server.addTool({ name: "readMail", execute: async () => gmail.users.messages.get({ id: "1" }) });
+export function unused() { return orphan(gmail); }
+""",
+    "src/helpers.ts": """
+export const listLabels = async (gmail: any) => gmail.users.labels.list({ userId: "me" });
+export function orphan(gmail: any) { return gmail.users.labels.delete({ id: "1" }); }
+""",
+    "src/registry.ts": """
+import { TrashHandler } from "./handler.js";
+export const HANDLERS = [{ name: "trash", description: "x", handler: TrashHandler }];
+""",
+    "src/handler.ts": """
+abstract class Base { abstract runTool(gmail: any): Promise<any>; helper(gmail: any) { return gmail.users.drafts.list({ userId: "me" }); } }
+export class TrashHandler extends Base {
+  async runTool(gmail: any) { await this.helper(gmail); return this.go(gmail); }
+  private go(gmail: any) { return gmail.users.messages.trash({ id: "1" }); }
+  idle(gmail: any) { return gmail.users.messages.untrash({ id: "1" }); }
+}
+""",
+    "src/switch.ts": """
+export const definitions = [{ name: "deleteRange", inputSchema: {} }, { name: "send", inputSchema: {} }, { name: "sendNow", inputSchema: {} }];
+export async function handle(toolName: string, docs: any, sheets: any, gmail: any) {
+  switch (toolName) {
+    case "deleteRange": {
+      const insertText: { text: string } = { text: "x" };
+      return docs.documents.batchUpdate({ requestBody: { requests: [{ deleteContentRange: { range: {} } }, { insertText }] } });
+    }
+    case "send":
+    case "sendNow":
+      return gmail.users.messages.send({ userId: "me" });
+  }
+}
+""",
+    "src/cells.ts": """
+import { google } from "googleapis";
+const sheets = google.sheets({ version: "v4" });
+export const cells = () => sheets.spreadsheets.values.get({ range: "A1" });
+""",
+    "src/server.test.ts": "gmail.users.messages.delete({ id: '1' });\n",
+    "other/tool.ts": "gmail.users.history.list({ userId: 'me' });\n",
+}
+
+
+@pytest.fixture
+def script(tmp_path):
+    root = tmp_path / "src-of-project"
+    for name, text in SCRIPT.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(root), *cmd], check=True)
+    return root
+
+
+def compared(root, **entry):
+    return compare.compare({"slug": "x", "name": "x", "repo": "a/x", "exclude": [], **entry}, root, ROOT / "data/coverage.json", "2026-12-22T00:00:00Z")
+
+
+def test_typescript_calls_get_the_tools_whose_code_leads_to_them(script):
+    data = compared(script)
+    got = {m["method_id"].split(".", 1)[1].removeprefix("users."): m["project_tools"] for m in data["methods"]}
+    assert got == {
+        "labels.list": ["list-labels"],                     # registerTool, through a path alias of the tsconfig
+        "messages.get": ["readMail"],                       # addTool({ name, execute })
+        "labels.delete": [],                                # no tool leads to `orphan`
+        "messages.trash": ["trash"],                        # a handler class: the method its base class leaves open
+        "drafts.list": ["trash"],                           # a method of the base class
+        "messages.untrash": [],                             # a method that nobody calls
+        "documents.batchUpdate": ["deleteRange"],           # the case of a switch over tool names
+        "documents.batchUpdate#deleteContentRange": ["deleteRange"],
+        "documents.batchUpdate#insertText": ["deleteRange"],   # a variable that becomes the request
+        "messages.send": ["send", "sendNow"],               # two tools with one body
+        "spreadsheets.values.get": [],
+        "history.list": [],
+    }
+    # `case "deleteRange"` has the name of a Sheets request, but it is the label of a Docs tool.
+    assert [(n["file"], n["name"]) for n in data["not_requests"]] == [("src/switch.ts", "deleteRange")]
+    site = {m["method_id"]: m["sites"][0] for m in data["methods"]}
+    assert site["gmail.users.messages.trash"]["function"] == "TrashHandler.go" and site["gmail.users.messages.get"]["in_tool"]
+
+
+def test_only_one_folder_and_an_app_without_tools(script):
+    data = compared(script, kind="app", about="an app", only=["src"])
+    assert "gmail.users.history.list" not in {m["method_id"] for m in data["methods"]}
+    assert not any(m["project_tools"] for m in data["methods"]) and data["project_tools_found"] == 0
+    assert {s["file"] for m in data["methods"] for s in m["sites"]} == {"src/server.ts", "src/helpers.ts", "src/handler.ts", "src/switch.ts", "src/cells.ts"}
+    assert data["project"]["kind"] == "app" and data["project"]["only"] == ["src"]

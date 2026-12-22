@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the static pages: one per product, one per common question, one per compared project, and the sitemap.
+"""Write the static pages: one per product, one per common question, one per compared project, their index, and the sitemap.
 
     python3 tools/build_pages.py --data data --out _site
 
@@ -28,6 +28,7 @@ import io
 import json
 import re
 import sys
+from datetime import date as Date
 from pathlib import Path
 from urllib.parse import quote
 
@@ -648,7 +649,7 @@ def meter_kind(path) -> str:
 
 
 def page(f, path, title, desc, h1, body, ld) -> str:
-    url = BASE + path
+    url, up = BASE + path, "../" * path.count("/")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -659,8 +660,8 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 <title>{esc(plain(title))}</title>
 <meta name="description" content="{esc(clip(desc, 300))}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" type="application/atom+xml" title="Workspace MCP Watch: tool changes" href="../../data/feed.xml">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Workspace MCP Watch: tool changes" href="{up}data/feed.xml">
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{esc(plain(title))}">
@@ -668,19 +669,19 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="Smith Lab">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="{up}style.css">
 <link rel="stylesheet" href="{METER}{meter_kind(path)}.css" media="print">
 {chr(10).join(jsonld(x) for x in ld)}
 </head>
 <body>
 <header>
-  <nav aria-label="Breadcrumb"><a href="../../">Workspace MCP Watch</a> <a href="../../#products">All products</a> <a href="../../#answers-list">All questions</a></nav>
+  <nav aria-label="Breadcrumb"><a href="{up}">Workspace MCP Watch</a> <a href="{up}#products">All products</a> <a href="{up}#answers-list">All questions</a></nav>
   <h1>{prose(h1)}</h1>
 {body}
 </main>
 <footer>
   <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
-  <p><a href="../../">All products and questions</a> · <a href="../../data/coverage.csv">coverage.csv</a> · <a href="../../data/coverage.json">coverage.json</a> · <a href="../../data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="../../#visits">what that means</a>. No cookies, no scripts from other sites.</p>
+  <p><a href="{up}">All products and questions</a> · <a href="{up}data/coverage.csv">coverage.csv</a> · <a href="{up}data/coverage.json">coverage.json</a> · <a href="{up}data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="{up}#visits">what that means</a>. No cookies, no scripts from other sites.</p>
 </footer>
 </body>
 </html>
@@ -778,7 +779,7 @@ def product_page(f, p, questions, compared=()) -> str:
             body.append(f"<p>{prose(remark)}</p>")
     mine = [q for q in questions if p in q["products"] or q.get("all")]
     body.append("<h2>Common questions</h2><ul class=\"links\">" + "".join(f'<li><a href="../../q/{q["slug"]}/">{esc(q["q"])}</a></li>' for q in mine) + "</ul>")
-    body += [compare_pointer(f, d, p) for d in compared]
+    body.append(compare_pointers(f, compared, p))
     if n["v1"] or n["v1self"]:
         body.append(f"<h2>The {esc(short)} tools, with their inputs</h2>" + table("tools inputs", ["Tool", "Endpoints", "Inputs", "REST methods it covers"], tool_rows(f, p)))
     if total:
@@ -877,7 +878,22 @@ COMPARE_CSV = ["project", "commit", "method_id", "product", "v1", "v1self", "goo
 
 
 def load_compare(data: Path) -> list[dict]:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((data / "compare").glob("*.json"))]
+    """The projects, those with the most methods without a tool first."""
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((data / "compare").glob("*.json"))]
+    return sorted(found, key=lambda d: (-d["counts"]["v1"]["missing"], -d["counts"]["methods"], d["project"]["name"].lower()))
+
+
+def kind_of(d) -> str:
+    return d["project"].get("kind", "server")
+
+
+def without_tool(d) -> str:
+    """"39 of 178 API methods have no tool"; for 0, what is true instead."""
+    c = d["counts"]
+    n, gone = c["methods"], c["v1"]["missing"]
+    if not gone:
+        return f"{n} of {n} API methods have a full or partial tool"
+    return f"{gone} of {n} API methods {'has' if gone == 1 else 'have'} no tool"
 
 
 def compare_path(d) -> str:
@@ -890,11 +906,12 @@ def tally(methods, ep) -> dict:
 
 def places(d, m) -> str:
     """The project's tools that lead to this call, then links to the lines of code."""
-    tools = m["project_tools"]
+    app = kind_of(d) == "app"                                          # an app: the functions that make the call
+    tools = list(dict.fromkeys(s["function"] for s in m["sites"] if s["function"])) if app else m["project_tools"]
     names = [f"`{t}`" for t in tools] if len(tools) <= 6 else [f"`{t}`" for t in tools[:5]] + [f"{len(tools) - 5} more"]
-    out = prose(join(names)) if tools else f"helper in {esc(m['sites'][0]['file'])}"
+    out = prose(join(names)) if tools else esc(m["sites"][0]["file"]) if app else f"helper in {esc(m['sites'][0]['file'])}"
     links = [f'<a href="{esc(d["project"]["url"])}/blob/{d["commit"]}/{quote(s["file"])}#L{int(s["line"])}">{esc(s["file"].rsplit("/", 1)[-1])}:{int(s["line"])}</a>'
-             + ("" if s["in_tool"] else " (helper)") for s in m["sites"]]
+             + ("" if s["in_tool"] or app else " (helper)") for s in m["sites"]]
     more = f" and {len(links) - 3} more" if len(links) > 3 else ""
     return f'{out}<div class="small">{", ".join(links[:3])}{more}</div>'
 
@@ -935,7 +952,7 @@ def compare_rows(f, d, methods, covered=False) -> list[str]:
 
 def compare_tables(f, d, status) -> str:
     """One table per product, for the methods with this status on v1."""
-    out, heads = [], ["REST method", "v1", "v1self", "In the project: tool and code", "Our note"]
+    out, heads = [], ["REST method", "v1", "v1self", f"In the project: {'function' if kind_of(d) == 'app' else 'tool'} and code", "Our note"]
     for p in f.products:
         methods = [m for m in d["methods"] if m["product"] == p and m["v1"] == status]
         if methods:
@@ -947,7 +964,8 @@ def compare_page(f, d) -> str:
     pr, methods, c = d["project"], d["methods"], d["counts"]
     name, path, n = pr["name"], compare_path(d), c["methods"]
     lists, commit = day(d["coverage_checked"]), f"[{d['commit'][:7]}]({pr['url']}/commit/{d['commit']})"
-    lead = (f"The code of [{name}]({pr['url']}) calls {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers have a tool for {c['v1']['covered']} of them, "
+    folders = codes(pr.get("only", []))
+    lead = (f"The code {f'in {folders} ' if folders else ''}of [{name}]({pr['url']}) calls {n} different Google Workspace API methods. On `/mcp/v1`, Google's own MCP servers have a tool for {c['v1']['covered']} of them, "
             f"a tool that does part of the job for {c['v1']['partial']}, and no tool for {c['v1']['missing']}. On `/mcp/v1self`, the endpoint for apps that cannot show Google's approval form, "
             f"the numbers are {c['v1self']['covered']}, {c['v1self']['partial']} and {c['v1self']['missing']}.")
     head = (f'  <p class="lead">{prose(lead)}</p>\n'
@@ -956,6 +974,13 @@ def compare_page(f, d) -> str:
             '  <nav aria-label="On this page"><a href="#missing">No tool</a> <a href="#partial">Part of the job</a> <a href="#covered">Covered</a> <a href="#how">How this was made</a> <a href="#your-code">Check your own code</a></nav>\n</header>\n<main>')
     body = [head, "<p>" + prose("From 1 February 2027 Google requires external AI agents to use its MCP servers or its command-line tool instead of the REST APIs ([the rules, in Google's words](../../#rules)). "
                                 "This page compares with the MCP servers, not with the command-line tool.") + "</p>"]
+    if kind_of(d) != "server":
+        what = {"app": "so the tables name the function around a call",
+                "framework": "and its toolkits give an agent functions to call. The tables name those functions as its tools"}[kind_of(d)]
+        body.append("<p>" + prose(f"{name} is {pr['about']}, {what}. We do not judge whether Google's terms apply to it.") + "</p>")
+    age = (Date.fromisoformat(d["coverage_checked"][:10]) - Date.fromisoformat(d["commit_date"][:10])).days
+    if age > 90:
+        body.append(f"<p>This is the newest commit on the project's default branch, and it is {age} days old.</p>")
     rows = []
     for p in f.products:
         mine = [m for m in methods if m["product"] == p]
@@ -968,12 +993,18 @@ def compare_page(f, d) -> str:
     if c["request_types"]:
         body.append('<p class="muted small">' + prose(f"{c['request_types']} of the {n} are `batchUpdate` request types of Sheets, Docs or Slides. "
                                                       "We count a request type as one method, because agents choose between them the way they choose between methods.") + "</p>")
-    policy = [m["method_id"] for m in methods if m["policy"] and m["v1"] == "missing"]
+    gone = [m for m in methods if m["v1"] == "missing"]
+    policy = [m["method_id"] for m in gone if m["policy"]]
     body.append(f'<h2 id="missing">No tool on v1: {n_of(c["v1"]["missing"], "method")}</h2>')
+    if not gone:
+        body.append(f"<p>Each of the {n} methods has a tool that does the job or a part of it. A part can still be too little for you: read the notes in the next list.</p>")
     if policy:
         what = "is a permanent deletion" if len(policy) == 1 else "are permanent deletions"
         body.append("<p>" + prose(f"{len(policy)} of the {c['v1']['missing']} {what} ({codes(policy)}). Google says it blocks permanent deletion for third-party agents, so read "
                                   f"{'that row' if len(policy) == 1 else 'those rows'} as a rule, not as a tool that may come later.") + "</p>")
+    weak = [m["method_id"] for m in gone if m["confidence"] == "low"]
+    if weak:
+        body.append("<p>" + prose(f"{len(weak)} of the {len(gone)} {'rests' if len(weak) == 1 else 'rest'} on a weaker match in the code ({codes(weak)}).") + "</p>")
     body.append(compare_tables(f, d, "missing"))
     narrow = [m["method_id"] for m in methods if m["v1"] != "missing" and m["v1self"] == "missing"]
     if narrow:
@@ -984,27 +1015,31 @@ def compare_page(f, d) -> str:
                 "Google can still ask the user to approve a call ([more on this](../../#listed-h)).") + f'</p><details><summary>Show the {n_of(c["v1"]["covered"], "method")}</summary>{compare_tables(f, d, "covered")}</details>')
     low = sum(m["confidence"] == "low" for m in methods)
     how = [f"[Our scanner](../../scan/) looked for Google API calls in the project's code and found {n_of(c['call_sites'], 'place')} that make them. Test code is left out. The project's code was read, not run.",
+           f"We read {n_of(d['files_read'], 'file')} in {folders}, not the rest of the repository." if folders else "",
+           *(f"We left out `{x}`: {why}." for x, why in pr.get("exclude_why", {}).items()),
            "This is pattern matching. It can miss calls whose name or address is put together while the program runs."
            + (f" {n_of(low, 'method')} of the {n} rest on a weaker match and carry the tag \"low-confidence match\"." if low else "")]
     if d["unmatched_urls"]:
         how.append(f"{n_of(len(d['unmatched_urls']), 'Google URL')} in the code matched no method: {join(f'`{u['file']}:{u['line']}`' for u in d['unmatched_urls'][:10])}.")
     if d["ambiguous"]:
         how.append(f"{n_of(len(d['ambiguous']), 'call')} could be more than one method, so the counts leave them out: {join(f'`{u['file']}:{u['line']}`' for u in d['ambiguous'][:10])}.")
-    how.append("A tool of the project is named when its own function makes the call, or when its code leads to the helper that does. That path is read from the code too, so a tool can be named for a case that is rare.")
+    if d.get("not_requests"):
+        how.append(f"{n_of(len(d['not_requests']), 'place')} had the name of an API request for something else, such as a tool or a variable. The counts leave them out.")
+    how.append("The function named is the one around the call." if kind_of(d) == "app" else "A tool of the project is named when its own function makes the call, or when its code leads to the helper that does. That path is read from the code too, so a tool can be named for a case that is rare.")
     if pr["not_in_map"]:
         how.append(f"The project also calls the {join(pr['not_in_map'])}. Our map does not cover {'it' if len(pr['not_in_map']) == 1 else 'them'}, so those calls are not counted here.")
     how += ["A call in the code does not mean that you need it: a rarely used deletion counts as much as reading mail.",
             "The statuses and notes come from [our map of REST methods to MCP tools](../../#methods), made from what Google's servers publish about their tools. We have not called the tools.",
             "A script makes this page again, normally once a day, after it has checked Google's servers. The commit and the dates at the top say what it read."]
-    body.append('<h2 id="how">How this was made</h2><ul class="facts">' + "".join(f"<li>{prose(x)}</li>" for x in how) + "</ul>")
+    body.append('<h2 id="how">How this was made</h2><ul class="facts">' + "".join(f"<li>{prose(x)}</li>" for x in how if x) + "</ul>")
     body.append('<h2 id="your-code">Check your own fork or project</h2><p>' + prose("The same scanner runs on your computer and reads files there. It needs Node.js 18 or later and git:") + f"</p><pre><code>{esc(SCAN_CMD)}</code></pre><p>"
                 + prose("Or [paste code in the browser version](../../scan/). Your code stays in your browser.") + "</p>")
     slug = pr["slug"]
     body.append(f'<h2 id="data">Data</h2><p>Free to use under <a href="{CC0}">CC0</a>: <a href="../../data/compare/{slug}.csv">{slug}.csv</a> (one row per method), <a href="../../data/compare/{slug}.json">{slug}.json</a> '
                 f'(with the lines of code). Is a row wrong? <a href="{FORM}">Report it with this short form</a>.</p>')
     used = [p for p in f.products if any(m["product"] == p for m in methods)]
-    body.append('<h2>Related</h2><ul class="links">' + "".join(f'<li><a href="../../products/{p}/">{esc(f.name(p))}: tools and API methods</a></li>' for p in used) + "</ul>")
-    title = f"{name} vs Google's Workspace MCP servers: {c['v1']['missing']} of {n} API methods have no tool (checked {short_day(d['coverage_checked'])})"
+    body.append('<h2>Related</h2><ul class="links"><li><a href="../">The other projects we compared</a></li>' + "".join(f'<li><a href="../../products/{p}/">{esc(f.name(p))}: tools and API methods</a></li>' for p in used) + "</ul>")
+    title = f"{name} vs Google's Workspace MCP servers: {without_tool(d)} (checked {short_day(d['coverage_checked'])})"
     files = [{"@type": "DataDownload", "name": f"{name}: one row per method (CSV)", "encodingFormat": "text/csv", "contentUrl": f"{BASE}data/compare/{slug}.csv"},
              {"@type": "DataDownload", "name": f"{name}: methods and lines of code (JSON)", "encodingFormat": "application/json", "contentUrl": f"{BASE}data/compare/{slug}.json"}]
     ld = [dataset(f, f"{name}: its Google Workspace API calls compared with Google's MCP server tools",
@@ -1012,7 +1047,7 @@ def compare_page(f, d) -> str:
                   BASE + path, [name, "Google Workspace MCP", "Workspace AI Tools Addendum", "Model Context Protocol", "Google Workspace REST API"], distribution=files, dateModified=d["checked_at"],
                   measurementTechnique="A static scan of the project's source code for Google Workspace REST calls, joined with a reviewed map of REST methods to MCP tools.",
                   isBasedOn=[BASE + "#dataset", pr["url"]]),
-          crumbs([("Workspace MCP Watch", BASE), (name, BASE + path)])]
+          crumbs([("Workspace MCP Watch", BASE), ("Open-source projects", BASE + "compare/"), (name, BASE + path)])]
     return page(f, path, title, lead, f"Which of {name}'s Google API calls have a tool on Google's Workspace MCP servers?", "\n".join(body), ld)
 
 
@@ -1026,18 +1061,54 @@ def compare_csv(f, d) -> str:
     return out.getvalue()
 
 
+def compare_index(f, compared) -> str:
+    """/compare/: the projects side by side."""
+    kinds, rows = {"server": "MCP server"}, []
+    for d in compared:
+        pr, c = d["project"], d["counts"]
+        what = kinds.get(kind_of(d)) or cap(re.sub(r"^an? ", "", pr["about"]))
+        rows.append(f'<tr><th scope="row" data-label="Project"><a href="{esc(pr["slug"])}/">{esc(pr["name"])}</a><div class="small">{esc(what)}</div></th>'
+                    f'<td data-label="Code of">{day(d["commit_date"])}</td><td data-label="Methods called">{c["methods"]}</td>'
+                    + "".join(f'<td data-label="{s.capitalize()} on v1">{c["v1"][s]}</td>' for s in ("covered", "partial", "missing"))
+                    + f'<td data-label="Missing on v1self">{c["v1self"]["missing"]}</td></tr>')
+    lead = (f"We read the code of {n_of(len(compared), 'open-source project')} that call the Google Workspace REST APIs, and looked up each call in our map of Google's MCP tools. "
+            "Each project has a page with its calls, the lines of code and our notes.")
+    head = (f'  <p class="lead">{prose(lead)}</p>\n'
+            '  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with these projects or with Google. The comparison is judgment and may be wrong: '
+            f'<a href="{FORM}">report a mistake</a>.</p>\n</header>\n<main>')
+    body = [head, table("summary", ["Project", "Code of", "Methods called", "Covered on v1", "Partial on v1", "Missing on v1", "Missing on v1self"], rows),
+            "<p>" + prose("Covered: a tool does the same operation for the common case. Partial: a tool does part of it. Missing: no tool does it. `v1self` is the endpoint for apps that cannot show Google's approval form. "
+                          "These are counts of methods in the code, not a score: a project that does more calls more methods, and a rarely used method counts as much as a common one.") + "</p>",
+            '<h2 id="your-code">Check your own project</h2><p>' + prose("The scanner we use runs on your computer and needs Node.js 18 or later and git:") + f"</p><pre><code>{esc(SCAN_CMD)}</code></pre><p>"
+            + prose("Or [paste code in the browser version](../scan/).") + "</p>",
+            '<h2>Related</h2><ul class="links"><li><a href="../#rules">What Google requires from 1 February 2027</a></li><li><a href="../#methods">The map of REST methods to MCP tools</a></li></ul>']
+    title = f"Open-source Google Workspace projects vs Google's MCP servers: {len(compared)} compared (checked {short_day(max(d['coverage_checked'] for d in compared))})"
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": clip(lead, 300), "url": BASE + "compare/", "dateModified": f.fetched, "author": ORG,
+           "hasPart": [{"@type": "WebPage", "name": d["project"]["name"], "url": BASE + compare_path(d)} for d in compared]},
+          crumbs([("Workspace MCP Watch", BASE), ("Open-source projects", BASE + "compare/")])]
+    return page(f, "compare/", title, lead, "Which open-source projects' Google API calls have a tool on Google's Workspace MCP servers?", "\n".join(body), ld)
+
+
 def compare_pointer(f, d, p) -> str:
-    """The line on a product page about a project that calls this product's API."""
+    """What a product page says about a project that calls this product's API."""
     mine = [m for m in d["methods"] if m["product"] == p]
     if not mine:
         return ""
-    gone, calls = tally(mine, "v1")["missing"], f"Its code calls {n_of(len(mine), f.name(p, 1) + ' method')}"
+    gone = tally(mine, "v1")["missing"]
+    text = f"its code calls {n_of(len(mine), f.name(p, 1) + ' method')}"
     if gone:
-        text = f"{calls}; on `v1`, {gone} of them {'has' if gone == 1 else 'have'} no tool."
+        text += f"; on `v1`, {gone} of them {'has' if gone == 1 else 'have'} no tool"
     else:
-        text = f"{calls}, and `v1` has a full or partial tool for {'it' if len(mine) == 1 else f'the {len(mine)} of them'}."
-    return (f"<p>Running <b>{esc(d['project']['name'])}</b>? {prose(text)} "
-            f'<a href="../../{compare_path(d)}{f"#missing-{p}" if gone else ""}">See its calls, with the lines of code</a>.</p>')
+        text += f", and `v1` has a full or partial tool for {'it' if len(mine) == 1 else f'the {len(mine)} of them'}"
+    return f'<a href="../../{compare_path(d)}{f"#missing-{p}" if gone else ""}">{esc(d["project"]["name"])}</a>: {prose(text)}.'
+
+
+def compare_pointers(f, compared, p) -> str:
+    found = [x for x in (compare_pointer(f, d, p) for d in compared) if x]
+    if not found:
+        return ""
+    return (f'<h2 id="projects">Open-source projects that call this API</h2>\n<p>Running one of these {len(found)}? Its page lists its calls, with the lines of code and our notes.</p>\n<ul>' if len(found) > 1 else
+            '<h2 id="projects">An open-source project that calls this API</h2>\n<p>Its page lists its calls, with the lines of code and our notes.</p>\n<ul>') + "".join(f"<li>{x}</li>" for x in found) + "</ul>"
 
 
 # ------------------------------------------------------------------ main page and sitemap
@@ -1069,9 +1140,10 @@ def home_summary(f) -> str:
 def home_compare(compared) -> str:
     if not compared:
         return ""
-    items = "".join(f'<li><a href="{compare_path(d)}">{esc(d["project"]["name"])}: {d["counts"]["v1"]["missing"]} of the {d["counts"]["methods"]} API methods it calls have no tool on v1</a></li>' for d in compared)
-    return ('\n<h3 id="projects">One open-source project: which of its API calls have a tool</h3>\n'
-            f'<p>Running one of these? Its page lists the Google API calls in its code, with our note for each gap.</p>\n<ul class="links">{items}</ul>\n')
+    items = "".join(f'<li><a href="{compare_path(d)}">{esc(d["project"]["name"])}</a>: {without_tool(d)} on v1</li>' for d in compared)
+    many = len(compared) > 1
+    return (f'\n<h3 id="projects">{n_of(len(compared), "open-source project")}: which of {"their" if many else "its"} API calls have a tool</h3>\n'
+            f'<p>Running one of these? Its page lists the Google API calls in its code, with our note for each gap. <a href="compare/">Compare the projects side by side</a>.</p>\n<ul class="links">{items}</ul>\n')
 
 
 def home(f, text: str, questions, scan: bool, compared=()) -> str:
@@ -1098,6 +1170,8 @@ def build(data: Path, out: Path) -> list[str]:
     compared = load_compare(data)
     pages = {f"products/{p}/": product_page(f, p, QUESTIONS, compared) for p in f.products}
     pages.update({f"q/{q['slug']}/": question_page(f, q, QUESTIONS) for q in QUESTIONS})
+    if compared:
+        pages["compare/"] = compare_index(f, compared)
     pages.update({compare_path(d): compare_page(f, d) for d in compared})
     scan = (out / "scan" / "index.html").exists()
     index = home(f, (out / "index.html").read_text(encoding="utf-8"), QUESTIONS, scan, compared)

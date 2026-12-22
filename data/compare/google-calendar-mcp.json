@@ -1,0 +1,732 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/google-calendar-mcp/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "google-calendar-mcp",
+  "name": "nspady/google-calendar-mcp",
+  "repo": "nspady/google-calendar-mcp",
+  "url": "https://github.com/nspady/google-calendar-mcp",
+  "not_in_map": []
+ },
+ "commit": "52654341ed1a48c235562f61a8d17982bf2bc175",
+ "commit_date": "2026-12-12T01:08:58Z",
+ "checked_at": "2026-12-22T18:21:19Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "tests",
+  "examples",
+  "scripts"
+ ],
+ "files_read": 54,
+ "project_tools_found": 13,
+ "counts": {
+  "methods": 10,
+  "request_types": 0,
+  "call_sites": 29,
+  "v1": {
+   "covered": 3,
+   "partial": 6,
+   "missing": 1
+  },
+  "v1self": {
+   "covered": 1,
+   "partial": 7,
+   "missing": 2
+  },
+  "policy": 0
+ },
+ "methods": [
+  {
+   "method_id": "calendar.calendarList.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns a calendar from the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "No lookup by ID: page through `list_calendars` and pick the calendar. It returns only ID, title, description and time zone, not the access role, colours, default reminders or the primary and hidden flags.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create-event",
+    "create-events",
+    "get-current-time",
+    "get-freebusy",
+    "list-events",
+    "search-events",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/BaseToolHandler.ts",
+     "line": 538,
+     "call": "calendar.calendarList.get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "BaseToolHandler.getCalendarTimezone",
+     "in_tool": false,
+     "project_tools": [
+      "create-event",
+      "create-events",
+      "get-current-time",
+      "get-freebusy",
+      "list-events",
+      "search-events",
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.calendarList.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns the calendars on the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "Lists the user's calendars with ID, title, description and time zone. Not returned: access role (can I write to it?), the primary flag, colours, default reminders. No filter by access role, no hidden or deleted entries, no sync token.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create-event",
+    "create-events",
+    "delete-event",
+    "get-event",
+    "get-freebusy",
+    "list-calendars",
+    "list-colors",
+    "list-events",
+    "manage-accounts",
+    "respond-to-event",
+    "search-events",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/auth/tokenManager.ts",
+     "line": 764,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "TokenManager.fetchCalendarsForClient",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/handlers/core/BaseToolHandler.ts",
+     "line": 607,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "BaseToolHandler.resolveCalendarId",
+     "in_tool": false,
+     "project_tools": [
+      "create-event",
+      "create-events",
+      "delete-event",
+      "get-event",
+      "list-colors",
+      "respond-to-event",
+      "search-events",
+      "update-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/BaseToolHandler.ts",
+     "line": 729,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "BaseToolHandler.resolveCalendarIds",
+     "in_tool": false,
+     "project_tools": [
+      "list-events"
+     ]
+    },
+    {
+     "file": "src/handlers/core/ListCalendarsHandler.ts",
+     "line": 94,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "ListCalendarsHandler.listCalendars",
+     "in_tool": false,
+     "project_tools": [
+      "list-calendars"
+     ]
+    },
+    {
+     "file": "src/handlers/core/ManageAccountsHandler.ts",
+     "line": 149,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "ManageAccountsHandler.getAccountInfo",
+     "in_tool": false,
+     "project_tools": [
+      "manage-accounts"
+     ]
+    },
+    {
+     "file": "src/services/CalendarRegistry.ts",
+     "line": 167,
+     "call": "calendar.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CalendarRegistry.fetchAndBuildUnifiedCalendars",
+     "in_tool": false,
+     "project_tools": [
+      "create-event",
+      "create-events",
+      "delete-event",
+      "get-event",
+      "get-freebusy",
+      "list-calendars",
+      "list-colors",
+      "list-events",
+      "respond-to-event",
+      "search-events",
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.calendars.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns metadata for a calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "No dedicated tool. `list_events` with a `calendarId` also returns that calendar's title, description and time zone; `list_calendars` returns the same for calendars on the user's list. Location, data owner and conference settings are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list-colors"
+   ],
+   "sites": [
+    {
+     "file": "src/auth/tokenManager.ts",
+     "line": 805,
+     "call": "calendar.calendars.get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "TokenManager.getUserEmail",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "src/handlers/core/ListColorsHandler.ts",
+     "line": 61,
+     "call": "calendar.calendars.get(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "ListColorsHandler.listEventLabels",
+     "in_tool": false,
+     "project_tools": [
+      "list-colors"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.colors.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns the color definitions for calendars and events.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/colors/get",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool returns the colour definitions. The output schema of `get_event` does describe the 11 event colour IDs by name (for example `1` Lavender), so an agent can still set `colorId`.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "list-colors"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/ListColorsHandler.ts",
+     "line": 78,
+     "call": "calendar.colors.get(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "ListColorsHandler.listColors",
+     "in_tool": false,
+     "project_tools": [
+      "list-colors"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.delete",
+   "product": "calendar",
+   "http_method": "DELETE",
+   "summary": "Deletes an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/delete",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "delete_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests.",
+   "note_v1self": "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "delete-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/DeleteEventHandler.ts",
+     "line": 41,
+     "call": "calendar.events.delete(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": "DeleteEventHandler.deleteEvent",
+     "in_tool": false,
+     "project_tools": [
+      "delete-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.get",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns an event based on its Google Calendar ID.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/get",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Reads one event by ID, including attendees, recurrence rules and conference links. Extended properties and the iCalendar UID are not in the output.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create-events",
+    "get-event",
+    "respond-to-event",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/CreateEventsHandler.ts",
+     "line": 222,
+     "call": "calendar.events.get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CreateEventsHandler.insertEvent",
+     "in_tool": false,
+     "project_tools": [
+      "create-events"
+     ]
+    },
+    {
+     "file": "src/handlers/core/GetEventHandler.ts",
+     "line": 57,
+     "call": "calendar.events.get(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "GetEventHandler.getEvent",
+     "in_tool": false,
+     "project_tools": [
+      "get-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/RecurringEventHelpers.ts",
+     "line": 23,
+     "call": "this.calendar.events.get(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "RecurringEventHelpers.detectEventType",
+     "in_tool": false,
+     "project_tools": [
+      "respond-to-event",
+      "update-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/RespondToEventHandler.ts",
+     "line": 62,
+     "call": "calendar.events.get(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": "RespondToEventHandler.runTool",
+     "in_tool": false,
+     "project_tools": [
+      "respond-to-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 42,
+     "call": "calendar.events.get(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.runTool",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 229,
+     "call": "calendar.events.get(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.updateFutureInstances",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.insert",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`).",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create-event",
+    "create-events",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/CreateEventHandler.ts",
+     "line": 157,
+     "call": "calendar.events.insert(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "CreateEventHandler.createEvent",
+     "in_tool": false,
+     "project_tools": [
+      "create-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/CreateEventsHandler.ts",
+     "line": 207,
+     "call": "calendar.events.insert(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CreateEventsHandler.insertEvent",
+     "in_tool": false,
+     "project_tools": [
+      "create-events"
+     ]
+    },
+    {
+     "file": "src/handlers/core/CreateEventsHandler.ts",
+     "line": 213,
+     "call": "calendar.events.insert(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "CreateEventsHandler.insertEvent",
+     "in_tool": false,
+     "project_tools": [
+      "create-events"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 282,
+     "call": "calendar.events.insert(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.updateFutureInstances",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns events on the specified calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_events",
+     "product": "calendar"
+    }
+   ],
+   "note": "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "create-event",
+    "list-events",
+    "search-events",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/ListEventsHandler.ts",
+     "line": 170,
+     "call": "calendar.events.list(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": "ListEventsHandler.fetchSingleCalendarEvents",
+     "in_tool": false,
+     "project_tools": [
+      "list-events"
+     ]
+    },
+    {
+     "file": "src/handlers/core/SearchEventsHandler.ts",
+     "line": 147,
+     "call": "calendar.events.list(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "SearchEventsHandler.searchEvents",
+     "in_tool": false,
+     "project_tools": [
+      "search-events"
+     ]
+    },
+    {
+     "file": "src/services/conflict-detection/ConflictDetectionService.ts",
+     "line": 193,
+     "call": "calendar.events.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "ConflictDetectionService.getEventsInTimeRange",
+     "in_tool": false,
+     "project_tools": [
+      "create-event",
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.patch",
+   "product": "calendar",
+   "http_method": "PATCH",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/patch",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "respond_to_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [
+    "respond-to-event",
+    "update-event"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/RespondToEventHandler.ts",
+     "line": 101,
+     "call": "calendar.events.patch(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": "RespondToEventHandler.runTool",
+     "in_tool": false,
+     "project_tools": [
+      "respond-to-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 176,
+     "call": "calendar.events.patch(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.updateSingleInstance",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 200,
+     "call": "calendar.events.patch(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.updateAllInstances",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    },
+    {
+     "file": "src/handlers/core/UpdateEventHandler.ts",
+     "line": 243,
+     "call": "calendar.events.patch(",
+     "confidence": "high",
+     "why": "the client is named \"calendar\"",
+     "function": "UpdateEventHandler.updateFutureInstances",
+     "in_tool": false,
+     "project_tools": [
+      "update-event"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.freebusy.query",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Returns free/busy information for a set of calendars.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "suggest_time",
+     "product": "calendar"
+    }
+   ],
+   "note": "`suggest_time` returns free slots shared by a list of people (5 by default, more with `preferences.pageSize`), not each calendar's busy blocks. It takes attendee emails only.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "get-freebusy"
+   ],
+   "sites": [
+    {
+     "file": "src/handlers/core/FreeBusyEventHandler.ts",
+     "line": 177,
+     "call": "calendar.freebusy.query(",
+     "confidence": "medium",
+     "why": "the client is named \"calendar\"",
+     "function": "FreeBusyEventHandler.queryFreeBusy",
+     "in_tool": false,
+     "project_tools": [
+      "get-freebusy"
+     ]
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}

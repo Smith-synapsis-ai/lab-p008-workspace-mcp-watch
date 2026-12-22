@@ -8,13 +8,18 @@
 To add a project, add an entry to compare/projects.json:
     slug, name, repo   the page's folder, the name on the page, owner/name on GitHub
     exclude            folders or files that are not part of the product, such as tests
+    exclude_why        optional: for an excluded name that is not a test, why it is not part of the comparison
+    only               optional: the folders to read, when the rest of the repository does something else
+    kind, about        optional: "server" (the default, an MCP server), or "app" or "framework" with a few words that say what it is
     not_in_map         optional: Google APIs the project calls that our map does not cover
 
 For each project: a shallow clone of the default branch, scanner/cli.mjs over it, and one entry per
-REST method with the statuses and notes of data/coverage.json and every call site. In Python code,
-each call site also gets the MCP tools whose code leads to it (see ToolMap). The project's code is
-read, never run. A file is rewritten only when something other than the time of the check changed.
-Standard library only, plus git and node.
+REST method with the statuses and notes of data/coverage.json and every call site. Each call site
+also gets the tools of the project whose code leads to it: ToolMap below reads Python, tools/tsmap.mjs
+reads TypeScript and JavaScript. An app has no tools, so its call sites have only the function.
+The project's code is read, never run. A file is rewritten only when something other than the time
+of the check changed. Standard library only, plus git, node and, for projects in TypeScript, the
+`typescript` package (npm install --no-save typescript).
 """
 from __future__ import annotations
 
@@ -36,6 +41,8 @@ TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|testdata)/|(^|/)(test_[^/]*|conf
 # Our own notes name Google's policy with these words; such a gap is a rule, not a tool that may come later.
 POLICY = "permanent deletion is blocked for third-party agents"
 RANK = {"high": 0, "medium": 1, "low": 2}
+KINDS = ("server", "app", "framework")
+SCRIPT = re.compile(r"(?<!\.d)\.[cm]?[jt]sx?$")
 
 
 # ------------------------------------------------------------------ which MCP tool leads to a line
@@ -43,8 +50,9 @@ RANK = {"high": 0, "medium": 1, "low": 2}
 class ToolMap:
     """Maps a line of Python code to the MCP tools whose code leads to it.
 
-    A tool is a function registered with a decorator named `tool` (`@server.tool`, `@mcp.tool(...)`),
-    or passed to one (`server.tool(...)(function)`), also inside a factory that names its tools with an f-string.
+    A tool is a function registered with a decorator named `tool` (`@server.tool`, `@mcp.tool(...)`, `@tool`),
+    or passed to one (`server.tool(...)(function)`), also inside a factory that names its tools with an f-string,
+    or a method that the constructor of its class puts in a list of tools (`tools.append(self.search)`).
     A helper is linked to a tool only through names that resolve: the same module, an import from
     another module of the project, or a method of a project class that the same code names.
     What does not resolve is left out, so a line can have no tool; it never gets a guessed one.
@@ -154,6 +162,9 @@ class ToolMap:
                 for m in methods:
                     self._function(module, path, m, (module, f"{st.name}.{m.name}"), f"{st.name}.{m.name}", owner=node, near=whole)
                 self.refs[node] = {(module, f"{st.name}.__init__")} if "__init__" in self.classes[node] else set()
+                for name, method in self._listed(next((m for m in methods if m.name == "__init__"), None)):
+                    if method in self.classes[node]:
+                        self.tools.setdefault(name, set()).add((module, f"{st.name}.{method}"))
             else:
                 for name in self._defined(st):
                     self.pending.append(((module, name), *self._refs(module, st), None, frozenset()))
@@ -188,7 +199,7 @@ class ToolMap:
         for d in fn.decorator_list:
             call = d if isinstance(d, ast.Call) else None
             target = call.func if call else d
-            if isinstance(target, ast.Attribute) and target.attr == "tool":
+            if (target.attr if isinstance(target, ast.Attribute) else getattr(target, "id", None)) == "tool":
                 return ToolMap._given_name(call) or fn.name
         return None
 
@@ -207,6 +218,25 @@ class ToolMap:
             if (isinstance(n, ast.Call) and isinstance(n.func, ast.Call) and isinstance(n.func.func, ast.Attribute) and n.func.func.attr == "tool"
                     and n.args and isinstance(n.args[0], ast.Name)):
                 yield n.args[0].id, ToolMap._given_name(n.func)
+
+    @staticmethod
+    def _listed(init):
+        """(tool name, method) for `tools.append(self.x)`, `tools.append((self.x, "name"))` and `tools = [self.x, ...]`; the list's name ends in "tools"."""
+        out = set()
+        for n in ast.walk(init) if init else ():
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "append" and isinstance(n.func.value, ast.Name):
+                name, values = n.func.value.id, n.args
+            elif isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, ast.List):
+                target = n.targets[0] if isinstance(n, ast.Assign) else n.target
+                name, values = getattr(target, "id", ""), n.value.elts
+            else:
+                continue
+            if name.endswith("tools"):
+                for v in values:
+                    method, given = v.elts if isinstance(v, ast.Tuple) and len(v.elts) == 2 else (v, None)
+                    if isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name) and method.value.id == "self":
+                        out.add((given.value if isinstance(given, ast.Constant) else method.attr, method.attr))
+        return out
 
     # -- factories: def make_tools(app): ...; f.__name__ = f"list_{app}"; server.tool()(f)
 
@@ -227,7 +257,7 @@ class ToolMap:
                     values = {k: v.value for k, v in bound.items() if isinstance(v, ast.Constant)}
                     passed = set().union(*(self._link(*self._refs(user, v)) for v in bound.values())) if bound else set()
                     for func, name in given.items():
-                        name = name or self._text(renamed.get(func), values, strings) or (func if func not in renamed else None)
+                        name = name or self._text(renamed.get(func), values, strings) or (func if func not in renamed and func in {n.name for n in nested} else None)
                         if not name:
                             continue
                         for n in (x for x in nested if x.name == func):
@@ -257,15 +287,50 @@ def run(*cmd, **kw) -> str:
     return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, text=True, timeout=600, **kw).stdout
 
 
-def scan(checkout: Path, exclude, coverage: Path) -> dict:
-    args = [a for name in exclude for a in ("--exclude", name)]
-    result = json.loads(run("node", SCANNER, "--format", "json", "--coverage", coverage, *args, checkout, cwd=ROOT))
-    prefix = checkout.name + "/"
-    for entry in result["findings"] + result["unmatched"]:
-        entry["file"] = entry["file"].split(prefix, 1)[-1]             # names start inside the project
-    for key in ("findings", "unmatched"):
-        result[key] = [f for f in result[key] if not TEST_FILE.search(f["file"])]
-    return result
+def scan(checkout: Path, project: dict, coverage: Path) -> dict:
+    args = [a for name in project.get("exclude", []) for a in ("--exclude", name)]
+    out = {"findings": [], "unmatched": [], "files": 0}
+    for folder in project.get("only") or [""]:
+        target = checkout / folder
+        result = json.loads(run("node", SCANNER, "--format", "json", "--coverage", coverage, *args, target, cwd=ROOT))
+        out["files"] += result["files"]
+        for key in ("findings", "unmatched"):
+            for entry in result[key]:                                  # names start inside the project
+                entry["file"] = (f"{folder}/" if folder else "") + entry["file"].split(target.name + "/", 1)[-1]
+                if not TEST_FILE.search(entry["file"]):
+                    out[key].append(entry)
+    return out
+
+
+def code_files(checkout: Path, project: dict) -> list[str]:
+    """The project's own code, without what the scan leaves out."""
+    skip, out = set(project.get("exclude", [])) | {"node_modules"}, []
+    for folder in project.get("only") or [""]:
+        found = (p.relative_to(checkout).as_posix() for p in sorted((checkout / folder).rglob("*")) if (p.suffix == ".py" or SCRIPT.search(p.name)) and p.is_file() and not p.is_symlink())
+        out += [p for p in found if not skip & set(p.split("/")) and not TEST_FILE.search(p)]
+    return out
+
+
+def spot(f) -> tuple:
+    return f["file"], f["line"], f["method_id"] or ""
+
+
+def places(checkout: Path, project: dict, findings) -> tuple[dict, int]:
+    """{(file, line, method): {'tools', 'function', 'direct', 'key'}} and how many tools the project has. `key` false: not a request, see tsmap.mjs."""
+    files, tools = code_files(checkout, project), set()
+    python = ToolMap(checkout, [p for p in files if p.endswith(".py")])
+    where = {spot(f): python.at(f["file"], f["line"]) for f in findings}
+    tools |= set(python.tools)
+    script = sorted(k for k in where if SCRIPT.search(k[0]))
+    if script:
+        calls = {spot(f): f["call"] for f in findings}
+        ask = {"files": [p for p in files if not p.endswith(".py")], "sites": [{"file": f, "line": n, "call": calls[f, n, mid], "name": mid.partition("#")[2]} for f, n, mid in script]}
+        answer = json.loads(run("node", ROOT / "tools" / "tsmap.mjs", checkout, *(project.get("only") or [])[:1], cwd=ROOT, input=json.dumps(ask)))
+        where.update(zip(script, answer["sites"]))
+        tools |= set(answer["tools"])
+    if project.get("kind") == "app":                                   # it can still hold objects that look like tools
+        where, tools = {k: v | {"tools": [], "direct": False} for k, v in where.items()}, set()
+    return where, len(tools)
 
 
 def counts(methods) -> dict:
@@ -277,19 +342,17 @@ def counts(methods) -> dict:
 def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dict:
     coverage = json.loads(coverage_file.read_text(encoding="utf-8"))
     known = {m["method_id"]: m for m in coverage["methods"]}
-    result = scan(checkout, project.get("exclude", []), coverage_file)
-    skip = set(project.get("exclude", []))
-    files = [p.relative_to(checkout).as_posix() for p in sorted(checkout.rglob("*.py")) if p.is_file() and not p.is_symlink()]
-    tool_map = ToolMap(checkout, [p for p in files if not skip & set(p.split("/")) and not TEST_FILE.search(p)])
+    result = scan(checkout, project, coverage_file)
+    spots, tools_found = places(checkout, project, result["findings"])
 
     def site(f):
-        where = tool_map.at(f["file"], f["line"])
+        where = spots[spot(f)]
         return {"file": f["file"], "line": f["line"], "call": f["call"], "confidence": f["confidence"], "why": f["why"],
                 "function": where["function"], "in_tool": where["direct"], "project_tools": where["tools"]}
 
     by_id = {}
     for f in result["findings"]:
-        if f["method_id"]:
+        if f["method_id"] and spots[spot(f)].get("key", True):
             by_id.setdefault(f["method_id"], []).append(site(f))
     methods = []
     for mid, sites in sorted(by_id.items()):
@@ -306,13 +369,14 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
     sha, when = run("git", "-C", checkout, "log", "-1", "--format=%H %ct").split()
     return {
         "schema": 1, "page": f"{PAGES}compare/{project['slug']}/", "license": "CC0-1.0",
-        "project": {k: project[k] for k in ("slug", "name", "repo")} | {"url": f"https://github.com/{project['repo']}", "not_in_map": project.get("not_in_map", [])},
+        "project": {k: project[k] for k in ("slug", "name", "repo")} | {"url": f"https://github.com/{project['repo']}", "not_in_map": project.get("not_in_map", [])}
+        | {k: project[k] for k in ("kind", "about", "only", "exclude_why") if k in project},
         "commit": sha, "commit_date": stamp(datetime.fromtimestamp(int(when), timezone.utc)), "checked_at": now,
         "coverage_checked": coverage["live_fetched_at"], "excluded": project.get("exclude", []), "files_read": result["files"],
-        "project_tools_found": len(tool_map.tools), "counts": counts(methods), "methods": methods,
+        "project_tools_found": tools_found, "counts": counts(methods), "methods": methods,
         "ambiguous": [site(f) | {"candidates": f["candidates"]} for f in result["findings"] if not f["method_id"]],
         "unmatched_urls": result["unmatched"],
-    }
+    } | ({"not_requests": names} if (names := [{"file": f["file"], "line": f["line"], "name": f["call"]} for f in result["findings"] if not spots[spot(f)].get("key", True)]) else {})
 
 
 def stamp(t: datetime) -> str:
@@ -346,6 +410,8 @@ def main(argv=None) -> int:
         try:
             if not (re.fullmatch(r"[a-z0-9-]+", p["slug"]) and re.fullmatch(r"[\w.-]+/[\w.-]+", p["repo"])):
                 raise RuntimeError("slug or repo is not in the expected form")
+            if p.get("kind", "server") not in KINDS or (p.get("kind", "server") != "server" and not p.get("about")) or any(re.search(r"(^|/)\.\.(/|$)|^/", f) for f in p.get("only", [])):
+                raise RuntimeError("kind, about or only is not in the expected form")
             with tempfile.TemporaryDirectory() as tmp:
                 checkout = args.checkout or Path(tmp) / "src"
                 if not args.checkout:

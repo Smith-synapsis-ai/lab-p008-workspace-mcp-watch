@@ -1,0 +1,2187 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/inbox-zero/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "inbox-zero",
+  "name": "Inbox Zero",
+  "repo": "elie222/inbox-zero",
+  "url": "https://github.com/elie222/inbox-zero",
+  "not_in_map": [],
+  "kind": "app",
+  "about": "an email app",
+  "only": [
+   "apps/web"
+  ]
+ },
+ "commit": "c67e432e61312fd4529793dca161edc0e7d43a9c",
+ "commit_date": "2026-12-21T21:10:49Z",
+ "checked_at": "2026-12-22T18:21:13Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "__tests__",
+  "__mocks__"
+ ],
+ "files_read": 3563,
+ "project_tools_found": 0,
+ "counts": {
+  "methods": 47,
+  "request_types": 0,
+  "call_sites": 90,
+  "v1": {
+   "covered": 20,
+   "partial": 14,
+   "missing": 13
+  },
+  "v1self": {
+   "covered": 7,
+   "partial": 23,
+   "missing": 17
+  },
+  "policy": 1
+ },
+ "methods": [
+  {
+   "method_id": "calendar.calendarList.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns the calendars on the user's calendar list.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_calendars",
+     "product": "calendar"
+    }
+   ],
+   "note": "Lists the user's calendars with ID, title, description and time zone. Not returned: access role (can I write to it?), the primary flag, colours, default reminders. No filter by access role, no hidden or deleted entries, no sync token.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/client.ts",
+     "line": 139,
+     "call": "calendarClient.calendarList.list(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "fetchGoogleCalendars",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.delete",
+   "product": "calendar",
+   "http_method": "DELETE",
+   "summary": "Deletes an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/delete",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "delete_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests.",
+   "note_v1self": "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 233,
+     "call": "client.events.delete(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.cancelEvent",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.insert",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Creates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`).",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `create_event` was refused there every time; agents#2071 (21 Dec 2026) found events without guests passing on a private calendar, events with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 186,
+     "call": "client.events.insert(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.createEvent",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.list",
+   "product": "calendar",
+   "http_method": "GET",
+   "summary": "Returns events on the specified calendar.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_events",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_events",
+     "product": "calendar"
+    }
+   ],
+   "note": "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 63,
+     "call": "client.events.list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.fetchEventsWithAttendee",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 99,
+     "call": "client.events.list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.fetchEvents",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 127,
+     "call": "client.events.list(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.findInvitationEvent",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.events.patch",
+   "product": "calendar",
+   "http_method": "PATCH",
+   "summary": "Updates an event.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/events/patch",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_event",
+     "product": "calendar"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "respond_to_event",
+     "product": "calendar"
+    }
+   ],
+   "note": "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type.",
+   "note_v1self": "Listed on v1self. Google says private events without other guests need no approval by default, but writes that involve other people do, and it blocks those when the app has no approval form. Public user reports differ (not tested by us): craft-agents-oss#1192 (Dec 2026) says `update_event` was refused there every time; agents#2071 (21 Dec 2026) found changes to events without guests passing on a private calendar, changes to an event with an outside guest refused, and every write refused on a calendar shared with the whole organization.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 168,
+     "call": "client.events.patch(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.respondToInvitation",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/calendar/providers/google-events.ts",
+     "line": 243,
+     "call": "client.events.patch(",
+     "confidence": "medium",
+     "why": "the file uses this API",
+     "function": "GoogleCalendarEventProvider.updateEvent",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "calendar.freebusy.query",
+   "product": "calendar",
+   "http_method": "POST",
+   "summary": "Returns free/busy information for a set of calendars.",
+   "rest_doc": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "suggest_time",
+     "product": "calendar"
+    }
+   ],
+   "note": "`suggest_time` returns free slots shared by a list of people (5 by default, more with `preferences.pageSize`), not each calendar's busy blocks. It takes attendee emails only.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/calendar/providers/google-availability.ts",
+     "line": 37,
+     "call": "calendarClient.freebusy.query(",
+     "confidence": "high",
+     "why": "the client was created for calendar",
+     "function": "fetchGoogleCalendarBusyPeriods",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.create",
+   "product": "drive",
+   "http_method": "POST",
+   "summary": "Creates a file.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_file",
+     "product": "drive"
+    }
+   ],
+   "note": "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 123,
+     "call": "this.client.files.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.createFolder",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 156,
+     "call": "this.client.files.create(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.uploadFile",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.get",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Gets a file's metadata or content by ID.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_file_metadata",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "download_file_content",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "read_file_content",
+     "product": "drive"
+    }
+   ],
+   "note": "Metadata (`get_file_metadata`) and content (`download_file_content`, or as text with `read_file_content`) both work. Not returned: checksums (`md5Checksum`, `sha256Checksum`), the head revision ID, thumbnail and download links, image and video details, and all but four of the capability flags.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 91,
+     "call": "this.client.files.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.getFolder",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 179,
+     "call": "this.client.files.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.getFile",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 252,
+     "call": "this.client.files.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.downloadFile",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 268,
+     "call": "this.client.files.get(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.moveFile",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.list",
+   "product": "drive",
+   "http_method": "GET",
+   "summary": "Lists the user's files.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_files",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_recent_files",
+     "product": "drive"
+    }
+   ],
+   "note": "`search_files` takes a query much like REST `q`, with some terms renamed (`title` for `name`, `parentId` for `parents`). Trashed files are left out unless you ask for them. Sorting is by relevance, modified time or last view only; you cannot limit a search to one shared drive or to the app data folder with a parameter.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 67,
+     "call": "this.client.files.list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.listFolders",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 230,
+     "call": "this.client.files.list(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.listFiles",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "drive.files.update",
+   "product": "drive",
+   "http_method": "PATCH",
+   "summary": "Updates a file's metadata, content, or both.",
+   "rest_doc": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_file",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_file",
+     "product": "drive"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "upload_file_revision",
+     "product": "drive"
+    }
+   ],
+   "note": "Rename (`title`), move (`parentId`), star, description, lock and app properties work through `update_file`; trash works through `trash_file`. New content works for uploaded files only (`upload_file_revision`). Missing: taking a file back out of the trash (no tool has an untrash input), changing the file type or dates, and replacing the content of a Google Doc, Sheet or Slides file by upload.",
+   "note_v1self": "The tools to rename, move and trash are listed on v1self too, but Google says moving to the trash always needs a confirmation, and changing a shared file needs one by default; it blocks such a call when the app has no approval form. `upload_file_revision` is not listed, so an uploaded file's content cannot be replaced there.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/drive/providers/google.ts",
+     "line": 276,
+     "call": "this.client.files.update(",
+     "confidence": "high",
+     "why": "the client was created for drive",
+     "function": "GoogleDriveProvider.moveFile",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a draft with the `DRAFT` label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/draft-attachments.ts",
+     "line": 220,
+     "call": "gmail.users.drafts.create(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "uploadGmailDraftMessage",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mail.ts",
+     "line": 402,
+     "call": "gmail.users.drafts.create(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "createDraft",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID. Google says permanent deletion is blocked for third-party agents.",
+   "note_v1self": null,
+   "policy": true,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/draft.ts",
+     "line": 192,
+     "call": "gmail.users.drafts.delete(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "deleteDraft",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns recipients, subject and body of a draft, but not its attachments. Raw MIME is only available for simple drafts without attachments. This matters because `update_draft` removes attachments you do not send again.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/draft.ts",
+     "line": 21,
+     "call": "gmail.users.drafts.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "readDraft",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the drafts in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_drafts",
+     "product": "gmail"
+    }
+   ],
+   "note": "Lists drafts, with a Gmail search query. At most 50 per page (REST: 500). Drafts blocked by a security or data-loss policy are left out and counted in `omittedContent`.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 1701,
+     "call": "this.client.users.drafts.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.getDrafts",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/draft.ts",
+     "line": 82,
+     "call": "gmail.users.drafts.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getDraftIdForMessage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Pass the `draftId`: the draft is sent as is and all other inputs are ignored.",
+   "note_v1self": "No tool on v1self sends mail. An agent there can prepare a draft (`create_draft`) for a person to send.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/draft.ts",
+     "line": 141,
+     "call": "gmail.users.drafts.send(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "sendDraft",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mail.ts",
+     "line": 171,
+     "call": "gmail.users.drafts.send(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "sendEmailWithHtml",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.update",
+   "product": "gmail",
+   "http_method": "PUT",
+   "summary": "Replaces a draft's content.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Changes the fields you pass and keeps the rest, where REST replaces the whole draft. Take care: attachments are removed unless you send them again, and a field cannot be emptied (an empty value keeps the old one).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/draft-attachments.ts",
+     "line": 216,
+     "call": "gmail.users.drafts.update(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "uploadGmailDraftMessage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.getProfile",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the current user's Gmail profile.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool returns the account's address, message totals or current history ID.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 202,
+     "call": "this.client.users.getProfile(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.countMessages",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/local-mail-sync.ts",
+     "line": 52,
+     "call": "gmail.users.getProfile(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "captureGmailMailHistoryCursor",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mailbox-sync.ts",
+     "line": 268,
+     "call": "gmail.users.getProfile(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailSnapshotPage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.history.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the history of all changes to the given mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool lists what changed since a history ID. Messages carry a `historyId` in the output, but no tool takes one as input, so an incremental sync has to search again.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/history.ts",
+     "line": 17,
+     "call": "gmail.users.history.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getHistory",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/local-mail-sync.ts",
+     "line": 156,
+     "call": "gmail.users.history.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailMailChangesPage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates labels, also nested ones, with visibility and a colour chosen from presets (setting hex colours is deprecated in the tool).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 261,
+     "call": "gmail.users.labels.create(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "createLabel",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it's applied to.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a label. `create_label` and `update_label` exist, so an agent can make labels it cannot remove.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 1396,
+     "call": "this.client.users.labels.delete(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.deleteLabel",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "`list_labels` returns every label with the same data, including message and unread counts; pick the one you need.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/actions/report.ts",
+     "line": 187,
+     "call": "gmail.users.labels.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "fetchGmailLabels",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 201,
+     "call": "this.client.users.labels.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.countMessages",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 362,
+     "call": "gmail.users.labels.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getLabelById",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists all labels in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns all labels with their IDs, colours, visibility and message counts.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/actions/report.ts",
+     "line": 166,
+     "call": "gmail.users.labels.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "fetchGmailLabels",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 335,
+     "call": "gmail.users.labels.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getLabels",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.patch",
+   "product": "gmail",
+   "http_method": "PATCH",
+   "summary": "Patch the specified label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/patch",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "Changes name, colour (from presets) and visibility of a label.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 1413,
+     "call": "this.client.users.labels.patch(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.updateLabel",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.attachments.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message attachment.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/attachment.ts",
+     "line": 22,
+     "call": "gmail.users.messages.attachments.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailAttachment",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/attachment.ts",
+     "line": 55,
+     "call": "gmail.users.messages.attachments.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailAttachmentStream",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.batchModify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels and the Classification Label values on the specified messages.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchModify",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_message_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "One message per call; there is no batch input. Classification labels are not supported either.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 534,
+     "call": "this.client.users.messages.batchModify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.bulkArchiveThreads",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 618,
+     "call": "this.client.users.messages.batchModify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.unarchiveMessages",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 661,
+     "call": "this.client.users.messages.batchModify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.markMessagesStarredState",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 676,
+     "call": "this.client.users.messages.batchModify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.markMessagesReadState",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 695,
+     "call": "this.client.users.messages.batchModify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.archiveMessagesBulk",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/attachment.ts",
+     "line": 260,
+     "call": "gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "readEmbeddedGmailAttachment",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/local-mail-sync.ts",
+     "line": 225,
+     "call": "input.gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "hydrateGmailMailMessages",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/message.ts",
+     "line": 160,
+     "call": "gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getMessage",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/message.ts",
+     "line": 176,
+     "call": "gmail.users.messages.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getRawMessage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the messages in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "No tool lists single messages. `search_threads` takes the same kind of query but returns threads, each with at most 5 of its messages; read the rest with `get_thread`. Spam is not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/local-mail-sync.ts",
+     "line": 96,
+     "call": "gmail.users.messages.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailMailBackfillPage",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mailbox-sync.ts",
+     "line": 278,
+     "call": "gmail.users.messages.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailSnapshotPage",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/message.ts",
+     "line": 191,
+     "call": "gmail.users.messages.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getMessageByRfc822Id",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/message.ts",
+     "line": 302,
+     "call": "gmail.users.messages.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getMessages",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels and the Classification Label values on the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_message_labels",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_message_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_message_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`update_message_labels` adds and removes labels in one call: archive (remove `INBOX`), mark read (remove `UNREAD`), star. Spam has its own tools (`mark_message_spam`, `unmark_message_spam`). Classification labels are not supported.",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 591,
+     "call": "this.client.users.messages.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.archiveMessage",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 214,
+     "call": "gmail.users.messages.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "labelMessage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "reply",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "forward",
+     "product": "gmail"
+    }
+   ],
+   "note": "Sends new mail (`send_message`), replies or replies to all (`reply`) and forwards (`forward`), with text or HTML and base64 attachments up to 25 MB in total. Not inputs: raw MIME, custom headers, and a send-as address to send from.",
+   "note_v1self": "No tool on v1self sends, replies or forwards. An agent there can prepare a draft (`create_draft`, also as a reply) for a person to send.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/mail.ts",
+     "line": 182,
+     "call": "gmail.users.messages.send(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "sendEmailWithHtml",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mail.ts",
+     "line": 247,
+     "call": "gmail.users.messages.send(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "replyToEmail",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/mail.ts",
+     "line": 324,
+     "call": "gmail.users.messages.send(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "forwardEmail",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified message to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_message",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_message_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_message` moves one message to the trash. `apply_sensitive_message_label` does the same with `TRASH`, but its own description says to prefer `trash_message`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/trash.ts",
+     "line": 96,
+     "call": "gmail.users.messages.trash(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "trashMessage",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.untrash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Removes the specified message from the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/untrash",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "untrash_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Takes the message out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 645,
+     "call": "this.client.users.messages.untrash(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.untrashMessages",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.filters.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a filter.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/create",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_filter",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates filters that add or remove labels (archive, star, mark read, categorise). A filter that forwards mail is not possible: the action has no `forward` field. Chats cannot be excluded.",
+   "note_v1self": "Google says a filter that trashes or archives mail, or keeps it out of spam, needs a confirmation for each call, so an app without the approval form cannot create it.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/filter.ts",
+     "line": 22,
+     "call": "gmail.users.settings.filters.create(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "createFilter",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.filters.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified filter.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a filter, and none edits one. An agent can create a filter it cannot remove.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/filter.ts",
+     "line": 105,
+     "call": "gmail.users.settings.filters.delete(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "deleteFilter",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.filters.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the message filters of a Gmail user.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_filters",
+     "product": "gmail"
+    }
+   ],
+   "note": "Lists filters with their criteria and label actions. Its output has no field for a forwarding address, so it is not enough to check a mailbox for filters that forward mail out.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/filter.ts",
+     "line": 111,
+     "call": "options.gmail.users.settings.filters.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getFiltersList",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.forwardingAddresses.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the forwarding addresses for the specified account.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.forwardingAddresses/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool reads or changes forwarding. The `forward` tool forwards one message.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/settings.ts",
+     "line": 6,
+     "call": "gmail.users.settings.forwardingAddresses.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getForwardingAddresses",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.sendAs.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the send-as aliases for the specified account.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool lists send-as addresses, and the send and draft tools have no input to choose one.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/signature-settings.ts",
+     "line": 26,
+     "call": "gmail.users.settings.sendAs.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getGmailSignatures",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.stop",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Turn off push notification delivery for the given user mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/stop",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool manages push notifications.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/watch.ts",
+     "line": 30,
+     "call": "gmail.users.stop(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "unwatchGmail",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads all messages of a thread with sender, recipients, subject, date, labels, body and attachment names. Drafts in the thread are left out, and other headers (for example `Message-ID`, `Reply-To`) and the MIME structure are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 238,
+     "call": "this.client.users.threads.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.getThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/thread.ts",
+     "line": 26,
+     "call": "gmail.users.threads.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getCompleteGmailThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/thread.ts",
+     "line": 58,
+     "call": "gmail.users.threads.get(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getThread",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the threads in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "Searches with Gmail query syntax. At most 50 per page (REST: 500). Trash can be included, spam cannot. Filter by label name in the query (`label:`), not by label ID.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/email/google.ts",
+     "line": 217,
+     "call": "this.client.users.threads.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "GmailProvider.getThreads",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/thread.ts",
+     "line": 82,
+     "call": "gmail.users.threads.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getThreads",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/thread.ts",
+     "line": 117,
+     "call": "gmail.users.threads.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getThreadsWithNextPageToken",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/thread.ts",
+     "line": 199,
+     "call": "gmail.users.threads.list(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "getThreadsFromSender",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels applied to the thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_thread_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_thread_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`label_thread` adds labels and `unlabel_thread` removes them, so doing both takes two calls. Spam has its own tools (`mark_thread_spam`, `unmark_thread_spam`).",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 75,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "labelThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 144,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "archiveThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 194,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "unarchiveThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/label.ts",
+     "line": 230,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "markReadThread",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/spam.ts",
+     "line": 12,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "markSpam",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/spam.ts",
+     "line": 29,
+     "call": "gmail.users.threads.modify(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "markNotSpam",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified thread to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_thread_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/trash.ts",
+     "line": 21,
+     "call": "gmail.users.threads.trash(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "trashThread",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.untrash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Removes the specified thread from the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/untrash",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "untrash_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Takes the thread out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/trash.ts",
+     "line": 82,
+     "call": "gmail.users.threads.untrash(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "untrashThread",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.watch",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Set up or update a push notification watch on the given user mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/watch",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool subscribes to push notifications for new mail.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/watch.ts",
+     "line": 35,
+     "call": "gmail.users.watch(",
+     "confidence": "high",
+     "why": "the client was created for gmail",
+     "function": "startGmailWatch",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "people.otherContacts.list",
+   "product": "people",
+   "http_method": "GET",
+   "summary": "List all \"Other contacts\", that is contacts that are not in a contact group.",
+   "rest_doc": "https://developers.google.com/people/api/rest/v1/otherContacts/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": null,
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 100,
+     "call": "client.otherContacts.list(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "listContactPhotos",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "people.otherContacts.search",
+   "product": "people",
+   "http_method": "GET",
+   "summary": "Provides a list of contacts in the authenticated user's other contacts that matches the search query.",
+   "rest_doc": "https://developers.google.com/people/api/rest/v1/otherContacts/search",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "The description of `search_contacts` does not say whether it includes \"Other contacts\" (people saved automatically after an email), so do not count on it.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 208,
+     "call": "client.otherContacts.search(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "searchOtherContacts",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 216,
+     "call": "client.otherContacts.search(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "searchOtherContacts",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "people.people.connections.list",
+   "product": "people",
+   "http_method": "GET",
+   "summary": "Provides a list of the authenticated user's contacts.",
+   "rest_doc": "https://developers.google.com/people/api/rest/v1/people.connections/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool lists all contacts. `search_contacts` returns at most 30 matches for a query, with name and email only, and has no next page, so an agent cannot export or sync an address book.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 82,
+     "call": "client.people.connections.list(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "listContactPhotos",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "people.people.searchContacts",
+   "product": "people",
+   "http_method": "GET",
+   "summary": "Provides a list of contacts in the authenticated user's grouped contacts that matches the search query.",
+   "rest_doc": "https://developers.google.com/people/api/rest/v1/people/searchContacts",
+   "v1": "partial",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "search_contacts",
+     "product": "people"
+    }
+   ],
+   "note": "Searches the user's contacts, up to 30 matches as in REST, but returns only name and email address. No phone number, organization, address or contact ID.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "high",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 188,
+     "call": "client.people.searchContacts(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "searchSavedContacts",
+     "in_tool": false,
+     "project_tools": []
+    },
+    {
+     "file": "apps/web/utils/gmail/contact.ts",
+     "line": 196,
+     "call": "client.people.searchContacts(",
+     "confidence": "high",
+     "why": "the client was created for people",
+     "function": "searchSavedContacts",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}

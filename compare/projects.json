@@ -6,6 +6,51 @@
       "repo": "taylorwilsdon/google_workspace_mcp",
       "exclude": ["tests"],
       "not_in_map": ["Apps Script API", "Custom Search API"]
+    },
+    {
+      "slug": "inbox-zero",
+      "name": "Inbox Zero",
+      "repo": "elie222/inbox-zero",
+      "kind": "app",
+      "about": "an email app",
+      "only": ["apps/web"],
+      "exclude": ["__tests__", "__mocks__"]
+    },
+    {
+      "slug": "google-calendar-mcp",
+      "name": "nspady/google-calendar-mcp",
+      "repo": "nspady/google-calendar-mcp",
+      "exclude": ["tests", "examples", "scripts"]
+    },
+    {
+      "slug": "google-drive-mcp",
+      "name": "piotr-agier/google-drive-mcp",
+      "repo": "piotr-agier/google-drive-mcp",
+      "exclude": ["test", "scripts", "toolMeta.ts"],
+      "exclude_why": {"toolMeta.ts": "a list of tool names and permissions that looks like API requests"}
+    },
+    {
+      "slug": "mcp-google-sheets",
+      "name": "xing5/mcp-google-sheets",
+      "repo": "xing5/mcp-google-sheets",
+      "exclude": ["tests"]
+    },
+    {
+      "slug": "google-docs-mcp",
+      "name": "a-bonus/google-docs-mcp",
+      "repo": "a-bonus/google-docs-mcp",
+      "exclude": ["tests"],
+      "not_in_map": ["Apps Script API"]
+    },
+    {
+      "slug": "agno",
+      "name": "Agno",
+      "repo": "agno-agi/agno",
+      "kind": "framework",
+      "about": "a framework for building AI agents",
+      "only": ["libs/agno/agno/tools/google"],
+      "exclude": ["tests"],
+      "not_in_map": ["BigQuery API", "Google Maps APIs"]
     }
   ]
 }
