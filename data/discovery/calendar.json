@@ -1,0 +1,480 @@
+{
+  "api": "calendar",
+  "discovery_url": "https://calendar-json.googleapis.com/$discovery/rest?version=v3",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "DELETE",
+      "id": "calendar.acl.delete",
+      "path": "calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls"
+      ],
+      "summary": "Deletes an access control rule."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.acl.get",
+      "path": "calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls",
+        "https://www.googleapis.com/auth/calendar.acls.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns an access control rule."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.acl.insert",
+      "path": "calendar/v3/calendars/{calendarId}/acl",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls"
+      ],
+      "summary": "Creates an access control rule."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.acl.list",
+      "path": "calendar/v3/calendars/{calendarId}/acl",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls",
+        "https://www.googleapis.com/auth/calendar.acls.readonly"
+      ],
+      "summary": "Returns the rules in the access control list for the calendar."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "calendar.acl.patch",
+      "path": "calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls"
+      ],
+      "summary": "Updates an access control rule."
+    },
+    {
+      "http_method": "PUT",
+      "id": "calendar.acl.update",
+      "path": "calendar/v3/calendars/{calendarId}/acl/{ruleId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls"
+      ],
+      "summary": "Updates an access control rule."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.acl.watch",
+      "path": "calendar/v3/calendars/{calendarId}/acl/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls",
+        "https://www.googleapis.com/auth/calendar.acls.readonly"
+      ],
+      "summary": "Watch for changes to ACL resources."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "calendar.calendarList.delete",
+      "path": "calendar/v3/users/me/calendarList/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist"
+      ],
+      "summary": "Removes a calendar from the user's calendar list."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.calendarList.get",
+      "path": "calendar/v3/users/me/calendarList/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns a calendar from the user's calendar list."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.calendarList.insert",
+      "path": "calendar/v3/users/me/calendarList",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.calendarlist"
+      ],
+      "summary": "Inserts an existing calendar into the user's calendar list."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.calendarList.list",
+      "path": "calendar/v3/users/me/calendarList",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.calendarlist",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns the calendars on the user's calendar list."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "calendar.calendarList.patch",
+      "path": "calendar/v3/users/me/calendarList/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist"
+      ],
+      "summary": "Updates an existing calendar on the user's calendar list."
+    },
+    {
+      "http_method": "PUT",
+      "id": "calendar.calendarList.update",
+      "path": "calendar/v3/users/me/calendarList/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist"
+      ],
+      "summary": "Updates an existing calendar on the user's calendar list."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.calendarList.watch",
+      "path": "calendar/v3/users/me/calendarList/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.calendarlist",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Watch for changes to CalendarList resources."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.calendars.clear",
+      "path": "calendar/v3/calendars/{calendarId}/clear",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Clears a primary calendar."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "calendar.calendars.delete",
+      "path": "calendar/v3/calendars/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Deletes a secondary calendar."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.calendars.get",
+      "path": "calendar/v3/calendars/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendars",
+        "https://www.googleapis.com/auth/calendar.calendars.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns metadata for a calendar."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.calendars.insert",
+      "path": "calendar/v3/calendars",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Creates a secondary calendar."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "calendar.calendars.patch",
+      "path": "calendar/v3/calendars/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Updates metadata for a calendar."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.calendars.transferOwnership",
+      "path": "calendar/v3/calendars/{calendarId}/transferOwnership",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Transfers a secondary calendar between users within a Google Workspace organization."
+    },
+    {
+      "http_method": "PUT",
+      "id": "calendar.calendars.update",
+      "path": "calendar/v3/calendars/{calendarId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendars"
+      ],
+      "summary": "Updates metadata for a calendar."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.channels.stop",
+      "path": "calendar/v3/channels/stop",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.acls",
+        "https://www.googleapis.com/auth/calendar.acls.readonly",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.settings",
+        "https://www.googleapis.com/auth/calendar.settings.readonly"
+      ],
+      "summary": "Stop watching resources through this channel"
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.colors.get",
+      "path": "calendar/v3/colors",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.calendarlist",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns the color definitions for calendars and events."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "calendar.events.delete",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Deletes an event."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.events.get",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns an event based on its Google Calendar ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.events.import",
+      "path": "calendar/v3/calendars/{calendarId}/events/import",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Imports an event."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.events.insert",
+      "path": "calendar/v3/calendars/{calendarId}/events",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Creates an event."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.events.instances",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}/instances",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns instances of the specified recurring event."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.events.list",
+      "path": "calendar/v3/calendars/{calendarId}/events",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns events on the specified calendar."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.events.move",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}/move",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Moves an event to another calendar, i.e."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "calendar.events.patch",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Updates an event."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.events.quickAdd",
+      "path": "calendar/v3/calendars/{calendarId}/events/quickAdd",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Creates an event based on a simple text string."
+    },
+    {
+      "http_method": "PUT",
+      "id": "calendar.events.update",
+      "path": "calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.owned"
+      ],
+      "summary": "Updates an event."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.events.watch",
+      "path": "calendar/v3/calendars/{calendarId}/events/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.app.created",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.events.owned",
+        "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        "https://www.googleapis.com/auth/calendar.events.public.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Watch for changes to Events resources."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.freebusy.query",
+      "path": "calendar/v3/freeBusy",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
+        "https://www.googleapis.com/auth/calendar.freebusy",
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "summary": "Returns free/busy information for a set of calendars."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.settings.get",
+      "path": "calendar/v3/users/me/settings/{setting}",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.settings",
+        "https://www.googleapis.com/auth/calendar.settings.readonly"
+      ],
+      "summary": "Returns a single user setting."
+    },
+    {
+      "http_method": "GET",
+      "id": "calendar.settings.list",
+      "path": "calendar/v3/users/me/settings",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.settings",
+        "https://www.googleapis.com/auth/calendar.settings.readonly"
+      ],
+      "summary": "Returns all user settings for the authenticated user."
+    },
+    {
+      "http_method": "POST",
+      "id": "calendar.settings.watch",
+      "path": "calendar/v3/users/me/settings/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar",
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.settings",
+        "https://www.googleapis.com/auth/calendar.settings.readonly"
+      ],
+      "summary": "Watch for changes to Settings resources."
+    }
+  ],
+  "revision": "20261216",
+  "schema": 1,
+  "version": "v3"
+}

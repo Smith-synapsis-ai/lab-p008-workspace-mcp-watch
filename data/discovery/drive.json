@@ -1,0 +1,761 @@
+{
+  "api": "drive",
+  "discovery_url": "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "GET",
+      "id": "drive.about.get",
+      "path": "drive/v3/about",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets information about the user, the user's Drive, and system capabilities."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.accessproposals.get",
+      "path": "drive/v3/files/{fileId}/accessproposals/{proposalId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Retrieves an access proposal by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.accessproposals.list",
+      "path": "drive/v3/files/{fileId}/accessproposals",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "List the access proposals on a file."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.accessproposals.resolve",
+      "path": "drive/v3/files/{fileId}/accessproposals/{proposalId}:resolve",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Approves or denies an access proposal."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.approve",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}:approve",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Approves an approval."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.cancel",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}:cancel",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Cancels an approval."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.comment",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}:comment",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Comments on an approval."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.decline",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}:decline",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Declines an approval."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.approvals.get",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets an approval by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.approvals.list",
+      "path": "drive/v3/files/{fileId}/approvals",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists the approvals on a file."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.reassign",
+      "path": "drive/v3/files/{fileId}/approvals/{approvalId}:reassign",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Reassigns the reviewers on an approval."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.approvals.start",
+      "path": "drive/v3/files/{fileId}/approvals:start",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Starts an approval on a file."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.apps.get",
+      "path": "drive/v3/apps/{appId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.apps.readonly",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a specific app."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.apps.list",
+      "path": "drive/v3/apps",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.apps.readonly"
+      ],
+      "summary": "Lists a user's installed apps."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.changes.getStartPageToken",
+      "path": "drive/v3/changes/startPageToken",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets the starting pageToken for listing future changes."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.changes.list",
+      "path": "drive/v3/changes",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists the changes for a user or shared drive."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.changes.watch",
+      "path": "drive/v3/changes/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Subscribes to changes for a user."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.channels.stop",
+      "path": "drive/v3/channels/stop",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Stops watching resources through this channel."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.comments.create",
+      "path": "drive/v3/files/{fileId}/comments",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a comment on a file."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.comments.delete",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a comment."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.comments.get",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a comment by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.comments.list",
+      "path": "drive/v3/files/{fileId}/comments",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists a file's comments."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.comments.update",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates a comment with patch semantics."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.drives.create",
+      "path": "drive/v3/drives",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Creates a shared drive."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.drives.delete",
+      "path": "drive/v3/drives/{driveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Permanently deletes a shared drive for which the user is an `organizer`."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.drives.get",
+      "path": "drive/v3/drives/{driveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a shared drive's metadata by ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.drives.hide",
+      "path": "drive/v3/drives/{driveId}/hide",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Hides a shared drive from the default view."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.drives.list",
+      "path": "drive/v3/drives",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists the user's shared drives."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.drives.unhide",
+      "path": "drive/v3/drives/{driveId}/unhide",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Restores a shared drive to the default view."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.drives.update",
+      "path": "drive/v3/drives/{driveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Updates the metadata for a shared drive."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.files.copy",
+      "path": "drive/v3/files/{fileId}/copy",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.photos.readonly"
+      ],
+      "summary": "Creates a copy of a file and applies any requested updates with patch semantics."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.files.create",
+      "path": "drive/v3/files",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a file."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.files.delete",
+      "path": "drive/v3/files/{fileId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Permanently deletes a file owned by the user without moving it to the trash."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.files.download",
+      "path": "drive/v3/files/{fileId}/download",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Downloads the content of a file."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.files.emptyTrash",
+      "path": "drive/v3/files/trash",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Permanently deletes all of the user's trashed files."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.export",
+      "path": "drive/v3/files/{fileId}/export",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Exports a Google Workspace document to the requested MIME type and returns exported byte content."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.generateCseToken",
+      "path": "drive/v3/files/generateCseToken",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Generates a CSE token which can be used to create or update CSE files."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.generateIds",
+      "path": "drive/v3/files/generateIds",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Generates a set of file IDs which can be provided in create or copy requests."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.get",
+      "path": "drive/v3/files/{fileId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a file's metadata or content by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.list",
+      "path": "drive/v3/files",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists the user's files."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.files.listLabels",
+      "path": "drive/v3/files/{fileId}/listLabels",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists the labels on a file."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.files.modifyLabels",
+      "path": "drive/v3/files/{fileId}/modifyLabels",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata"
+      ],
+      "summary": "Modifies the set of labels applied to a file."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.files.update",
+      "path": "drive/v3/files/{fileId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.scripts"
+      ],
+      "summary": "Updates a file's metadata, content, or both."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.files.watch",
+      "path": "drive/v3/files/{fileId}/watch",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Subscribes to changes to a file."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.operations.get",
+      "path": "drive/v3/operations/{name}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets the latest state of a long-running operation."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.permissions.create",
+      "path": "drive/v3/files/{fileId}/permissions",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a permission for a file or shared drive."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.permissions.delete",
+      "path": "drive/v3/files/{fileId}/permissions/{permissionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a permission."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.permissions.get",
+      "path": "drive/v3/files/{fileId}/permissions/{permissionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a permission by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.permissions.list",
+      "path": "drive/v3/files/{fileId}/permissions",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists a file's or shared drive's permissions."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.permissions.update",
+      "path": "drive/v3/files/{fileId}/permissions/{permissionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates a permission with patch semantics."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.replies.create",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}/replies",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a reply to a comment."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.replies.delete",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}/replies/{replyId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a reply."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.replies.get",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}/replies/{replyId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a reply by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.replies.list",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}/replies",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists a comment's replies."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.replies.update",
+      "path": "drive/v3/files/{fileId}/comments/{commentId}/replies/{replyId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates a reply with patch semantics."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.revisions.delete",
+      "path": "drive/v3/files/{fileId}/revisions/{revisionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Permanently deletes a file version."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.revisions.get",
+      "path": "drive/v3/files/{fileId}/revisions/{revisionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets a revision's metadata or content by ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.revisions.list",
+      "path": "drive/v3/files/{fileId}/revisions",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
+        "https://www.googleapis.com/auth/drive.metadata",
+        "https://www.googleapis.com/auth/drive.metadata.readonly",
+        "https://www.googleapis.com/auth/drive.photos.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Lists a file's revisions."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.revisions.update",
+      "path": "drive/v3/files/{fileId}/revisions/{revisionId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.appdata",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates a revision with patch semantics."
+    },
+    {
+      "http_method": "POST",
+      "id": "drive.teamdrives.create",
+      "path": "drive/v3/teamdrives",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Deprecated: Use `drives.create` instead."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "drive.teamdrives.delete",
+      "path": "drive/v3/teamdrives/{teamDriveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Deprecated: Use `drives.delete` instead."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.teamdrives.get",
+      "path": "drive/v3/teamdrives/{teamDriveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Deprecated: Use `drives.get` instead."
+    },
+    {
+      "http_method": "GET",
+      "id": "drive.teamdrives.list",
+      "path": "drive/v3/teamdrives",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Deprecated: Use `drives.list` instead."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "drive.teamdrives.update",
+      "path": "drive/v3/teamdrives/{teamDriveId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive"
+      ],
+      "summary": "Deprecated: Use `drives.update` instead."
+    }
+  ],
+  "revision": "20261215",
+  "schema": 1,
+  "version": "v3"
+}

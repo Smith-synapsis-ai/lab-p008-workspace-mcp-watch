@@ -1,0 +1,254 @@
+{
+  "api": "people",
+  "discovery_url": "https://people.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "GET",
+      "id": "people.contactGroups.batchGet",
+      "path": "v1/contactGroups:batchGet",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.readonly"
+      ],
+      "summary": "Get a list of contact groups owned by the authenticated user by specifying a list of contact group resource names."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.contactGroups.create",
+      "path": "v1/contactGroups",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Create a new contact group owned by the authenticated user."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "people.contactGroups.delete",
+      "path": "v1/contactGroups/{contactGroupsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Delete an existing contact group owned by the authenticated user by specifying a contact group resource name."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.contactGroups.get",
+      "path": "v1/contactGroups/{contactGroupsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.readonly"
+      ],
+      "summary": "Get a specific contact group owned by the authenticated user by specifying a contact group resource name."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.contactGroups.list",
+      "path": "v1/contactGroups",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.readonly"
+      ],
+      "summary": "List all contact groups owned by the authenticated user."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.contactGroups.members.modify",
+      "path": "v1/contactGroups/{contactGroupsId}/members:modify",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Modify the members of a contact group owned by the authenticated user."
+    },
+    {
+      "http_method": "PUT",
+      "id": "people.contactGroups.update",
+      "path": "v1/contactGroups/{contactGroupsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Update the name of an existing contact group owned by the authenticated user."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.otherContacts.copyOtherContactToMyContactsGroup",
+      "path": "v1/otherContacts/{otherContactsId}:copyOtherContactToMyContactsGroup",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.other.readonly"
+      ],
+      "summary": "Copies an \"Other contact\" to a new contact in the user's \"myContacts\" group Mutate requests for the same user should be sent sequentially to avoid increased latency and failures."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.otherContacts.list",
+      "path": "v1/otherContacts",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts.other.readonly"
+      ],
+      "summary": "List all \"Other contacts\", that is contacts that are not in a contact group."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.otherContacts.search",
+      "path": "v1/otherContacts:search",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts.other.readonly"
+      ],
+      "summary": "Provides a list of contacts in the authenticated user's other contacts that matches the search query."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.people.batchCreateContacts",
+      "path": "v1/people:batchCreateContacts",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Create a batch of new contacts and return the PersonResponses for the newly Mutate requests for the same user should be sent sequentially to avoid increased latency and failures."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.people.batchDeleteContacts",
+      "path": "v1/people:batchDeleteContacts",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Delete a batch of contacts."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.people.batchUpdateContacts",
+      "path": "v1/people:batchUpdateContacts",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Update a batch of contacts and return a map of resource names to PersonResponses for the updated contacts."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.connections.list",
+      "path": "v1/people/{peopleId}/connections",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.readonly"
+      ],
+      "summary": "Provides a list of the authenticated user's contacts."
+    },
+    {
+      "http_method": "POST",
+      "id": "people.people.createContact",
+      "path": "v1/people:createContact",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Create a new contact and return the person resource for that contact."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "people.people.deleteContact",
+      "path": "v1/people/{peopleId}:deleteContact",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Delete a contact person."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "people.people.deleteContactPhoto",
+      "path": "v1/people/{peopleId}:deleteContactPhoto",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Delete a contact's photo."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.get",
+      "path": "v1/people/{peopleId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.other.readonly",
+        "https://www.googleapis.com/auth/contacts.readonly",
+        "https://www.googleapis.com/auth/directory.readonly",
+        "https://www.googleapis.com/auth/user.addresses.read",
+        "https://www.googleapis.com/auth/user.birthday.read",
+        "https://www.googleapis.com/auth/user.emails.read",
+        "https://www.googleapis.com/auth/user.gender.read",
+        "https://www.googleapis.com/auth/user.organization.read",
+        "https://www.googleapis.com/auth/user.phonenumbers.read",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile"
+      ],
+      "summary": "Provides information about a person by specifying a resource name."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.getBatchGet",
+      "path": "v1/people:batchGet",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.other.readonly",
+        "https://www.googleapis.com/auth/contacts.readonly",
+        "https://www.googleapis.com/auth/directory.readonly",
+        "https://www.googleapis.com/auth/user.addresses.read",
+        "https://www.googleapis.com/auth/user.birthday.read",
+        "https://www.googleapis.com/auth/user.emails.read",
+        "https://www.googleapis.com/auth/user.gender.read",
+        "https://www.googleapis.com/auth/user.organization.read",
+        "https://www.googleapis.com/auth/user.phonenumbers.read",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile"
+      ],
+      "summary": "Provides information about a list of specific people by specifying a list of requested resource names."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.listDirectoryPeople",
+      "path": "v1/people:listDirectoryPeople",
+      "scopes": [
+        "https://www.googleapis.com/auth/directory.readonly"
+      ],
+      "summary": "Provides a list of domain profiles and domain contacts in the authenticated user's domain directory."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.searchContacts",
+      "path": "v1/people:searchContacts",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts",
+        "https://www.googleapis.com/auth/contacts.readonly"
+      ],
+      "summary": "Provides a list of contacts in the authenticated user's grouped contacts that matches the search query."
+    },
+    {
+      "http_method": "GET",
+      "id": "people.people.searchDirectoryPeople",
+      "path": "v1/people:searchDirectoryPeople",
+      "scopes": [
+        "https://www.googleapis.com/auth/directory.readonly"
+      ],
+      "summary": "Provides a list of domain profiles and domain contacts in the authenticated user's domain directory that match the search query."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "people.people.updateContact",
+      "path": "v1/people/{peopleId}:updateContact",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Update contact data for an existing contact person."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "people.people.updateContactPhoto",
+      "path": "v1/people/{peopleId}:updateContactPhoto",
+      "scopes": [
+        "https://www.googleapis.com/auth/contacts"
+      ],
+      "summary": "Update a contact's photo."
+    }
+  ],
+  "revision": "20261216",
+  "schema": 1,
+  "version": "v1"
+}

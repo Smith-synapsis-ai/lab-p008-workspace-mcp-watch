@@ -1,0 +1,76 @@
+{
+  "api": "keep",
+  "discovery_url": "https://keep.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "GET",
+      "id": "keep.media.download",
+      "path": "v1/notes/{notesId}/attachments/{attachmentsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep",
+        "https://www.googleapis.com/auth/keep.readonly"
+      ],
+      "summary": "Gets an attachment."
+    },
+    {
+      "http_method": "POST",
+      "id": "keep.notes.create",
+      "path": "v1/notes",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep"
+      ],
+      "summary": "Creates a new note."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "keep.notes.delete",
+      "path": "v1/notes/{notesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep"
+      ],
+      "summary": "Deletes a note."
+    },
+    {
+      "http_method": "GET",
+      "id": "keep.notes.get",
+      "path": "v1/notes/{notesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep",
+        "https://www.googleapis.com/auth/keep.readonly"
+      ],
+      "summary": "Gets a note."
+    },
+    {
+      "http_method": "GET",
+      "id": "keep.notes.list",
+      "path": "v1/notes",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep",
+        "https://www.googleapis.com/auth/keep.readonly"
+      ],
+      "summary": "Lists notes."
+    },
+    {
+      "http_method": "POST",
+      "id": "keep.notes.permissions.batchCreate",
+      "path": "v1/notes/{notesId}/permissions:batchCreate",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep"
+      ],
+      "summary": "Creates one or more permissions on the note."
+    },
+    {
+      "http_method": "POST",
+      "id": "keep.notes.permissions.batchDelete",
+      "path": "v1/notes/{notesId}/permissions:batchDelete",
+      "scopes": [
+        "https://www.googleapis.com/auth/keep"
+      ],
+      "summary": "Deletes one or more permissions on the note."
+    }
+  ],
+  "revision": "20261216",
+  "schema": 1,
+  "version": "v1"
+}

@@ -1,0 +1,245 @@
+{
+  "api": "meet",
+  "discovery_url": "https://meet.googleapis.com/$discovery/rest?version=v2",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a conference record by conference ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.list",
+      "path": "v2/conferenceRecords",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the conference records."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.participants.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/participants/{participantsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a participant by participant ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.participants.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/participants",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the participants in a conference record."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.participants.participantSessions.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/participants/{participantsId}/participantSessions/{participantSessionsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a participant session by participant session ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.participants.participantSessions.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/participants/{participantsId}/participantSessions",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the participant sessions of a participant in a conference record."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.recordings.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/recordings/{recordingsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a recording by recording ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.recordings.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/recordings",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the recording resources from the conference record."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.smartNotes.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/smartNotes/{smartNotesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets smart notes by smart note ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.smartNotes.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/smartNotes",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the set of smart notes from the conference record."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.transcripts.entries.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/transcripts/{transcriptsId}/entries/{entriesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a `TranscriptEntry` resource by entry ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.transcripts.entries.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/transcripts/{transcriptsId}/entries",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the structured transcript entries per transcript."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.transcripts.get",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/transcripts/{transcriptsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a transcript by transcript ID."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.conferenceRecords.transcripts.list",
+      "path": "v2/conferenceRecords/{conferenceRecordsId}/transcripts",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists the set of transcripts from the conference record."
+    },
+    {
+      "http_method": "POST",
+      "id": "meet.spaces.create",
+      "path": "v2/spaces",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Creates a space."
+    },
+    {
+      "http_method": "POST",
+      "id": "meet.spaces.endActiveConference",
+      "path": "v2/spaces/{spacesId}:endActiveConference",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Ends an active conference (if there's one)."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.spaces.get",
+      "path": "v2/spaces/{spacesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly",
+        "https://www.googleapis.com/auth/meetings.space.settings"
+      ],
+      "summary": "Gets details about a meeting space."
+    },
+    {
+      "http_method": "POST",
+      "id": "meet.spaces.members.batchUpdate",
+      "path": "v2/spaces/{spacesId}/members:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Updates members of one space within a batch."
+    },
+    {
+      "http_method": "POST",
+      "id": "meet.spaces.members.create",
+      "path": "v2/spaces/{spacesId}/members",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Creates a member."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "meet.spaces.members.delete",
+      "path": "v2/spaces/{spacesId}/members/{membersId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Deletes the member who was previously assigned roles in the space."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.spaces.members.get",
+      "path": "v2/spaces/{spacesId}/members/{membersId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Gets a member."
+    },
+    {
+      "http_method": "GET",
+      "id": "meet.spaces.members.list",
+      "path": "v2/spaces/{spacesId}/members",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "summary": "Lists members."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "meet.spaces.members.patch",
+      "path": "v2/spaces/{spacesId}/members/{membersId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "summary": "Updates a member."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "meet.spaces.patch",
+      "path": "v2/spaces/{spacesId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created",
+        "https://www.googleapis.com/auth/meetings.space.settings"
+      ],
+      "summary": "Updates details about a meeting space."
+    }
+  ],
+  "revision": "20261217",
+  "schema": 1,
+  "version": "v2"
+}

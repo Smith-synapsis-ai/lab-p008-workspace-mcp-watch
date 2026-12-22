@@ -1,0 +1,809 @@
+{
+  "api": "slides",
+  "discovery_url": "https://slides.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Applies one or more updates to the presentation."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#addCommentReply",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Adds a reply to a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createImage",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates an image."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createLine",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates a line."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createParagraphBullets",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates bullets for paragraphs."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createShape",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates a new shape."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createSheetsChart",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates an embedded Google Sheets chart."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createSlide",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates a new slide."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createTable",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates a new table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#createVideo",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Creates a video."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteComment",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteCommentReply",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes a reply Post from a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteObject",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes a page or page element from the presentation."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteParagraphBullets",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes bullets from paragraphs."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteTableColumn",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes a column from a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteTableRow",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes a row from a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#deleteText",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Deletes text from a shape or a table cell."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#duplicateObject",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Duplicates a slide or page element."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#groupObjects",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Groups objects, such as page elements."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#insertComment",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Inserts a CommentThread into the presentation."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#insertTableColumns",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Inserts columns into a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#insertTableRows",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Inserts rows into a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#insertText",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Inserts text into a shape or table cell."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#mergeTableCells",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Merges cells in a Table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#refreshSheetsChart",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Refreshes a Google Sheets chart."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#replaceAllShapesWithImage",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Replaces all shapes matching some criteria with an image."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#replaceAllShapesWithSheetsChart",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Replaces all shapes matching some criteria with a Google Sheets chart."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#replaceAllText",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Replaces all instances of specified text."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#replaceImage",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Replaces an existing image with a new image."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#rerouteLine",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Reroutes a line such that it's connected at the two closest connection sites on the connected page elements."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#ungroupObjects",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Ungroups objects, such as groups."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#unmergeTableCells",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Unmerges cells in a Table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateCommentPost",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates an existing post (head post or reply) of a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateImageProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of an Image."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateLineCategory",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the category of a line."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateLineProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Line."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updatePageElementAltText",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the alt text title and/or description of a page element."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updatePageElementTransform",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the transform of a page element."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updatePageElementsZOrder",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the Z-order of page elements."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updatePageProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Page."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateParagraphStyle",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the styling of paragraphs within a Shape or Table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateShapeProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Shape."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateSlideProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Slide"
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateSlidesPosition",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the position of a set of slides in the presentation."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateTableBorderProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of the table borders in a Table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateTableCellProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a TableCell."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateTableColumnProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Table column."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateTableRowProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Table row."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateTextStyle",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the styling of text within a Shape or Table."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.batchUpdate#updateVideoProperties",
+      "path": "v1/presentations/{presentationId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Updates the properties of a Video."
+    },
+    {
+      "http_method": "POST",
+      "id": "slides.presentations.create",
+      "path": "v1/presentations",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/presentations"
+      ],
+      "summary": "Creates a blank presentation using the title given in the request."
+    },
+    {
+      "http_method": "GET",
+      "id": "slides.presentations.get",
+      "path": "v1/presentations/{presentationsId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/presentations.readonly"
+      ],
+      "summary": "Gets the latest version of the specified presentation."
+    },
+    {
+      "http_method": "GET",
+      "id": "slides.presentations.pages.get",
+      "path": "v1/presentations/{presentationId}/pages/{pageObjectId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/presentations.readonly"
+      ],
+      "summary": "Gets the latest version of the specified page in the presentation."
+    },
+    {
+      "http_method": "GET",
+      "id": "slides.presentations.pages.getThumbnail",
+      "path": "v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/presentations",
+        "https://www.googleapis.com/auth/presentations.readonly"
+      ],
+      "summary": "Generates a thumbnail of the latest version of the specified page in the presentation and returns a URL to the thumbnail image."
+    }
+  ],
+  "revision": "20261217",
+  "schema": 1,
+  "version": "v1"
+}

@@ -1,0 +1,930 @@
+{
+  "api": "gmail",
+  "discovery_url": "https://gmail.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "POST",
+      "id": "gmail.users.drafts.create",
+      "path": "gmail/v1/users/{userId}/drafts",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.addons.current.action.compose",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.drafts",
+        "https://www.googleapis.com/auth/gmail.drafts.create",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Creates a draft with the `DRAFT` label."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.drafts.delete",
+      "path": "gmail/v1/users/{userId}/drafts/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.drafts",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Immediately and permanently deletes the specified draft."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.drafts.get",
+      "path": "gmail/v1/users/{userId}/drafts/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.drafts",
+        "https://www.googleapis.com/auth/gmail.drafts.readonly",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the specified draft."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.drafts.list",
+      "path": "gmail/v1/users/{userId}/drafts",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.drafts",
+        "https://www.googleapis.com/auth/gmail.drafts.readonly",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Lists the drafts in the user's mailbox."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.drafts.send",
+      "path": "gmail/v1/users/{userId}/drafts/send",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.drafts.update",
+      "path": "gmail/v1/users/{userId}/drafts/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.drafts",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Replaces a draft's content."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.getProfile",
+      "path": "gmail/v1/users/{userId}/profile",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the current user's Gmail profile."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.history.list",
+      "path": "gmail/v1/users/{userId}/history",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Lists the history of all changes to the given mailbox."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.labels.create",
+      "path": "gmail/v1/users/{userId}/labels",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.labels.create",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Creates a label."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.labels.delete",
+      "path": "gmail/v1/users/{userId}/labels/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it's applied to."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.labels.get",
+      "path": "gmail/v1/users/{userId}/labels/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.labels.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the specified label."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.labels.list",
+      "path": "gmail/v1/users/{userId}/labels",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.labels.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Lists all labels in the user's mailbox."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "gmail.users.labels.patch",
+      "path": "gmail/v1/users/{userId}/labels/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Patch the specified label."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.labels.update",
+      "path": "gmail/v1/users/{userId}/labels/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.labels",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Updates the specified label."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.messages.attachments.get",
+      "path": "gmail/v1/users/{userId}/messages/{messageId}/attachments/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.action",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.readonly",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the specified message attachment."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.batchDelete",
+      "path": "gmail/v1/users/{userId}/messages/batchDelete",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete"
+      ],
+      "summary": "Deletes many messages by message ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.batchModify",
+      "path": "gmail/v1/users/{userId}/messages/batchModify",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.messages.modify",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Modifies the labels and the Classification Label values on the specified messages."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.messages.delete",
+      "path": "gmail/v1/users/{userId}/messages/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete"
+      ],
+      "summary": "Immediately and permanently deletes the specified message."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.messages.get",
+      "path": "gmail/v1/users/{userId}/messages/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.action",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.metadata",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.readonly",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the specified message."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.import",
+      "path": "gmail/v1/users/{userId}/messages/import",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.insert",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Imports a message into only this user's mailbox, with standard email delivery scanning and classification similar to receiving via SMTP."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.insert",
+      "path": "gmail/v1/users/{userId}/messages",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.insert",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Directly inserts a message into only this user's mailbox similar to `IMAP APPEND`, bypassing most scanning and classification."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.messages.list",
+      "path": "gmail/v1/users/{userId}/messages",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Lists the messages in the user's mailbox."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.modify",
+      "path": "gmail/v1/users/{userId}/messages/{id}/modify",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.messages.modify",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Modifies the labels and the Classification Label values on the specified message."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.send",
+      "path": "gmail/v1/users/{userId}/messages/send",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.addons.current.action.compose",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/gmail.send.self"
+      ],
+      "summary": "Sends the specified message to the recipients in the `To`, `Cc`, and `Bcc` headers."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.trash",
+      "path": "gmail/v1/users/{userId}/messages/{id}/trash",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Moves the specified message to the trash."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.messages.untrash",
+      "path": "gmail/v1/users/{userId}/messages/{id}/untrash",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Removes the specified message from the trash."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.cse.identities.create",
+      "path": "gmail/v1/users/{userId}/settings/cse/identities",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Creates and configures a client-side encryption identity that's authorized to send mail from the user account."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.cse.identities.delete",
+      "path": "gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Deletes a client-side encryption identity."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.cse.identities.get",
+      "path": "gmail/v1/users/{userId}/settings/cse/identities/{cseEmailAddress}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Retrieves a client-side encryption identity configuration."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.cse.identities.list",
+      "path": "gmail/v1/users/{userId}/settings/cse/identities",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Lists the client-side encrypted identities for an authenticated user."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "gmail.users.settings.cse.identities.patch",
+      "path": "gmail/v1/users/{userId}/settings/cse/identities/{emailAddress}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Associates a different key pair with an existing client-side encryption identity."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.cse.keypairs.create",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Creates and uploads a client-side encryption S/MIME public key certificate chain and private key metadata for the authenticated user."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.cse.keypairs.disable",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:disable",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Turns off a client-side encryption key pair."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.cse.keypairs.enable",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:enable",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Turns on a client-side encryption key pair that was turned off."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.cse.keypairs.get",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Retrieves an existing client-side encryption key pair."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.cse.keypairs.list",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Lists client-side encryption key pairs for an authenticated user."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.cse.keypairs.obliterate",
+      "path": "gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:obliterate",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Deletes a client-side encryption key pair permanently and immediately."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.delegates.create",
+      "path": "gmail/v1/users/{userId}/settings/delegates",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Adds a delegate with its verification status set directly to `accepted`, without sending any verification email."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.delegates.delete",
+      "path": "gmail/v1/users/{userId}/settings/delegates/{delegateEmail}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Removes the specified delegate (which can be of any verification status), and revokes any verification that may have been required for using it."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.delegates.get",
+      "path": "gmail/v1/users/{userId}/settings/delegates/{delegateEmail}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets the specified delegate."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.delegates.list",
+      "path": "gmail/v1/users/{userId}/settings/delegates",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Lists the delegates for the specified account."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.filters.create",
+      "path": "gmail/v1/users/{userId}/settings/filters",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.filters"
+      ],
+      "summary": "Creates a filter."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.filters.delete",
+      "path": "gmail/v1/users/{userId}/settings/filters/{id}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.filters"
+      ],
+      "summary": "Immediately and permanently deletes the specified filter."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.filters.get",
+      "path": "gmail/v1/users/{userId}/settings/filters/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.filters",
+        "https://www.googleapis.com/auth/gmail.settings.filters.readonly"
+      ],
+      "summary": "Gets a filter."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.filters.list",
+      "path": "gmail/v1/users/{userId}/settings/filters",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.filters",
+        "https://www.googleapis.com/auth/gmail.settings.filters.readonly"
+      ],
+      "summary": "Lists the message filters of a Gmail user."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.forwardingAddresses.create",
+      "path": "gmail/v1/users/{userId}/settings/forwardingAddresses",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Creates a forwarding address."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.forwardingAddresses.delete",
+      "path": "gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Deletes the specified forwarding address and revokes any verification that may have been required."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.forwardingAddresses.get",
+      "path": "gmail/v1/users/{userId}/settings/forwardingAddresses/{forwardingEmail}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets the specified forwarding address."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.forwardingAddresses.list",
+      "path": "gmail/v1/users/{userId}/settings/forwardingAddresses",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Lists the forwarding addresses for the specified account."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.getAutoForwarding",
+      "path": "gmail/v1/users/{userId}/settings/autoForwarding",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets the auto-forwarding setting for the specified account."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.getImap",
+      "path": "gmail/v1/users/{userId}/settings/imap",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets IMAP settings."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.getLanguage",
+      "path": "gmail/v1/users/{userId}/settings/language",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets language settings."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.getPop",
+      "path": "gmail/v1/users/{userId}/settings/pop",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets POP settings."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.getVacation",
+      "path": "gmail/v1/users/{userId}/settings/vacation",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets vacation responder settings."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.sendAs.create",
+      "path": "gmail/v1/users/{userId}/settings/sendAs",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Creates a custom \"from\" send-as alias."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.sendAs.delete",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Deletes the specified send-as alias."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.sendAs.get",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Gets the specified send-as alias."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.sendAs.list",
+      "path": "gmail/v1/users/{userId}/settings/sendAs",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Lists the send-as aliases for the specified account."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "gmail.users.settings.sendAs.patch",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Patch the specified send-as alias."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.settings.sendAs.smimeInfo.delete",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Deletes the specified S/MIME config for the specified send-as alias."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.sendAs.smimeInfo.get",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Gets the specified S/MIME config for the specified send-as alias."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.sendAs.smimeInfo.insert",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Insert (upload) the given S/MIME config for the specified send-as alias."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.settings.sendAs.smimeInfo.list",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Lists S/MIME configs for the specified send-as alias."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.sendAs.smimeInfo.setDefault",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}/setDefault",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Sets the default S/MIME config for the specified send-as alias."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.sendAs.update",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic",
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Updates a send-as alias."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.settings.sendAs.verify",
+      "path": "gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/verify",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Sends a verification email to the specified send-as alias address."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.updateAutoForwarding",
+      "path": "gmail/v1/users/{userId}/settings/autoForwarding",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.sharing"
+      ],
+      "summary": "Updates the auto-forwarding setting for the specified account."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.updateImap",
+      "path": "gmail/v1/users/{userId}/settings/imap",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Updates IMAP settings."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.updateLanguage",
+      "path": "gmail/v1/users/{userId}/settings/language",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Updates language settings."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.updatePop",
+      "path": "gmail/v1/users/{userId}/settings/pop",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Updates POP settings."
+    },
+    {
+      "http_method": "PUT",
+      "id": "gmail.users.settings.updateVacation",
+      "path": "gmail/v1/users/{userId}/settings/vacation",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "summary": "Updates vacation responder settings."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.stop",
+      "path": "gmail/v1/users/{userId}/stop",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Turn off push notification delivery for the given user mailbox."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "gmail.users.threads.delete",
+      "path": "gmail/v1/users/{userId}/threads/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete"
+      ],
+      "summary": "Immediately and permanently deletes the specified thread."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.threads.get",
+      "path": "gmail/v1/users/{userId}/threads/{id}",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.action",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.metadata",
+        "https://www.googleapis.com/auth/gmail.addons.current.message.readonly",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Gets the specified thread."
+    },
+    {
+      "http_method": "GET",
+      "id": "gmail.users.threads.list",
+      "path": "gmail/v1/users/{userId}/threads",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.readonly",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Lists the threads in the user's mailbox."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.threads.modify",
+      "path": "gmail/v1/users/{userId}/threads/{id}/modify",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.messages.modify",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Modifies the labels applied to the thread."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.threads.trash",
+      "path": "gmail/v1/users/{userId}/threads/{id}/trash",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Moves the specified thread to the trash."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.threads.untrash",
+      "path": "gmail/v1/users/{userId}/threads/{id}/untrash",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.messages",
+        "https://www.googleapis.com/auth/gmail.messages.delete",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "summary": "Removes the specified thread from the trash."
+    },
+    {
+      "http_method": "POST",
+      "id": "gmail.users.watch",
+      "path": "gmail/v1/users/{userId}/watch",
+      "scopes": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/gmail.metadata",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "summary": "Set up or update a push notification watch on the given user mailbox."
+    }
+  ],
+  "revision": "20261214",
+  "schema": 1,
+  "version": "v1"
+}

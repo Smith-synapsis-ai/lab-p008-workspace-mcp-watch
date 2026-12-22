@@ -1,0 +1,134 @@
+{
+  "api": "forms",
+  "discovery_url": "https://forms.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "POST",
+      "id": "forms.forms.batchUpdate",
+      "path": "v1/forms/{formId}:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ],
+      "summary": "Change the form with a batch of updates."
+    },
+    {
+      "http_method": "POST",
+      "id": "forms.forms.create",
+      "path": "v1/forms",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ],
+      "summary": "Create a new form using the title given in the provided form message in the request."
+    },
+    {
+      "http_method": "GET",
+      "id": "forms.forms.get",
+      "path": "v1/forms/{formId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly"
+      ],
+      "summary": "Get a form."
+    },
+    {
+      "http_method": "GET",
+      "id": "forms.forms.responses.get",
+      "path": "v1/forms/{formId}/responses/{responseId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "Get one response from the form."
+    },
+    {
+      "http_method": "GET",
+      "id": "forms.forms.responses.list",
+      "path": "v1/forms/{formId}/responses",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "List a form's responses."
+    },
+    {
+      "http_method": "POST",
+      "id": "forms.forms.setPublishSettings",
+      "path": "v1/forms/{formId}:setPublishSettings",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ],
+      "summary": "Updates the publish settings of a form."
+    },
+    {
+      "http_method": "POST",
+      "id": "forms.forms.watches.create",
+      "path": "v1/forms/{formId}/watches",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "Create a new watch."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "forms.forms.watches.delete",
+      "path": "v1/forms/{formId}/watches/{watchId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "Delete a watch."
+    },
+    {
+      "http_method": "GET",
+      "id": "forms.forms.watches.list",
+      "path": "v1/forms/{formId}/watches",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "Return a list of the watches owned by the invoking project."
+    },
+    {
+      "http_method": "POST",
+      "id": "forms.forms.watches.renew",
+      "path": "v1/forms/{formId}/watches/{watchId}:renew",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "summary": "Renew an existing watch for seven days."
+    }
+  ],
+  "revision": "20261216",
+  "schema": 1,
+  "version": "v1"
+}

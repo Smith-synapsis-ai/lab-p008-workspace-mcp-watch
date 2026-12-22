@@ -1,0 +1,140 @@
+{
+  "api": "tasks",
+  "discovery_url": "https://tasks.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "DELETE",
+      "id": "tasks.tasklists.delete",
+      "path": "tasks/v1/users/@me/lists/{tasklist}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Deletes the authenticated user's specified task list."
+    },
+    {
+      "http_method": "GET",
+      "id": "tasks.tasklists.get",
+      "path": "tasks/v1/users/@me/lists/{tasklist}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks",
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "summary": "Returns the authenticated user's specified task list."
+    },
+    {
+      "http_method": "POST",
+      "id": "tasks.tasklists.insert",
+      "path": "tasks/v1/users/@me/lists",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Creates a new task list and adds it to the authenticated user's task lists."
+    },
+    {
+      "http_method": "GET",
+      "id": "tasks.tasklists.list",
+      "path": "tasks/v1/users/@me/lists",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks",
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "summary": "Returns all the authenticated user's task lists."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "tasks.tasklists.patch",
+      "path": "tasks/v1/users/@me/lists/{tasklist}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Updates the authenticated user's specified task list."
+    },
+    {
+      "http_method": "PUT",
+      "id": "tasks.tasklists.update",
+      "path": "tasks/v1/users/@me/lists/{tasklist}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Updates the authenticated user's specified task list."
+    },
+    {
+      "http_method": "POST",
+      "id": "tasks.tasks.clear",
+      "path": "tasks/v1/lists/{tasklist}/clear",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Clears all completed tasks from the specified task list."
+    },
+    {
+      "http_method": "DELETE",
+      "id": "tasks.tasks.delete",
+      "path": "tasks/v1/lists/{tasklist}/tasks/{task}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Deletes the specified task from the task list."
+    },
+    {
+      "http_method": "GET",
+      "id": "tasks.tasks.get",
+      "path": "tasks/v1/lists/{tasklist}/tasks/{task}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks",
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "summary": "Returns the specified task."
+    },
+    {
+      "http_method": "POST",
+      "id": "tasks.tasks.insert",
+      "path": "tasks/v1/lists/{tasklist}/tasks",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Creates a new task on the specified task list."
+    },
+    {
+      "http_method": "GET",
+      "id": "tasks.tasks.list",
+      "path": "tasks/v1/lists/{tasklist}/tasks",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks",
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "summary": "Returns all tasks in the specified task list."
+    },
+    {
+      "http_method": "POST",
+      "id": "tasks.tasks.move",
+      "path": "tasks/v1/lists/{tasklist}/tasks/{task}/move",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Moves the specified task to another position in the destination task list."
+    },
+    {
+      "http_method": "PATCH",
+      "id": "tasks.tasks.patch",
+      "path": "tasks/v1/lists/{tasklist}/tasks/{task}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Updates the specified task."
+    },
+    {
+      "http_method": "PUT",
+      "id": "tasks.tasks.update",
+      "path": "tasks/v1/lists/{tasklist}/tasks/{task}",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "summary": "Updates the specified task."
+    }
+  ],
+  "revision": "20261220",
+  "schema": 1,
+  "version": "v1"
+}

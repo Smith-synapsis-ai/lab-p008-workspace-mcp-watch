@@ -1,0 +1,681 @@
+{
+  "api": "docs",
+  "discovery_url": "https://docs.googleapis.com/$discovery/rest?version=v1",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Applies one or more updates to the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#acceptSuggestion",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Accepts a suggestion."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#addCommentReply",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Adds a reply to a CommentThread or SuggestionThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#addDocumentTab",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Adds a document tab."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createDropdownDefinition",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a DropdownDefinition."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createFooter",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a footer."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createFootnote",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a footnote."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createHeader",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a header."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createNamedRange",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#createParagraphBullets",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates bullets for paragraphs."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteComment",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteCommentReply",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a reply Post from a CommentThread or SuggestionThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteContentRange",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes content from the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteDropdownDefinition",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a DropdownDefinition."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteFooter",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a footer from the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteHeader",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a header from the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteNamedRange",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteParagraphBullets",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes bullets from paragraphs."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deletePositionedObject",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a positioned object from the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteSuggestion",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a suggestion."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteTab",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a document tab."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteTableColumn",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a column from a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#deleteTableRow",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Deletes a row from a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertComment",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a CommentThread into the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertDate",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a date."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertDropdown",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a Dropdown at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertInlineImage",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts an inline image at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertPageBreak",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a page break at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertPerson",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a person mention."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertRichLink",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Insert a rich link."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertSectionBreak",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a section break at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertTable",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts a table at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertTableColumn",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts an empty column into a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertTableRow",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts an empty row into a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#insertText",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Inserts text at the specified location."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#mergeTableCells",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Merges cells in a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#pinTableHeaderRows",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the number of pinned header rows in a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#rejectSuggestion",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Rejects a suggestion."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#replaceAllText",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Replaces all instances of the specified text."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#replaceImage",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Replaces an image in the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#replaceNamedRangeContent",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Replaces the content in a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#unmergeTableCells",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Unmerges cells in a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateCommentPost",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates an existing post (head post or reply) of a CommentThread or SuggestionThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateDocumentStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the style of the document."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateDocumentTabProperties",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the properties of a document tab."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateDropdownDefinitionProperties",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the properties of a DropdownDefinition."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateDropdownProperties",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the properties of a Dropdown."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateNamedStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates a named style."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateParagraphStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the paragraph style at the specified range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateSectionStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the section style of the specified range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateTableCellStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the style of table cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateTableColumnProperties",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the properties of columns in a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateTableRowStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the row style in a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.batchUpdate#updateTextStyle",
+      "path": "v1/documents/{documentId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Updates the text style at the specified range."
+    },
+    {
+      "http_method": "POST",
+      "id": "docs.documents.create",
+      "path": "v1/documents",
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "summary": "Creates a blank document using the title given in the request."
+    },
+    {
+      "http_method": "GET",
+      "id": "docs.documents.get",
+      "path": "v1/documents/{documentId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/documents",
+        "https://www.googleapis.com/auth/documents.readonly",
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "summary": "Gets the latest version of the specified document."
+    }
+  ],
+  "revision": "20261217",
+  "schema": 1,
+  "version": "v1"
+}

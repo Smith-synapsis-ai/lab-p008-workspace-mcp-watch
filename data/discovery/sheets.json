@@ -1,0 +1,1091 @@
+{
+  "api": "sheets",
+  "discovery_url": "https://sheets.googleapis.com/$discovery/rest?version=v4",
+  "fetched_at": "2026-12-22T05:30:25Z",
+  "methods": [
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Applies one or more updates to the spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addBanding",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a new banded range"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addChart",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a chart."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addCommentReply",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a reply to a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addConditionalFormatRule",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a new conditional format rule."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addDataSource",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a data source."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addDimensionGroup",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Creates a group over the specified range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addFilterView",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a filter view."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addNamedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addProtectedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a protected range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addSheet",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addSlicer",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a slicer."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#addTable",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Adds a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#appendCells",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Appends cells after the last row with data in a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#appendDimension",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Appends dimensions to the end of a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#autoFill",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Automatically fills in more data based on existing data."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#autoResizeDimensions",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Automatically resizes one or more dimensions based on the contents of the cells in that dimension."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#cancelDataSourceRefresh",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Cancels refreshes of one or multiple data sources and associated dbobjects."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#clearBasicFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Clears the basic filter on a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#copyPaste",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Copies data from one area and pastes it to another."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#createDeveloperMetadata",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Creates new developer metadata"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#cutPaste",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Cuts data from one area and pastes it to another."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteBanding",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Removes a banded range"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteComment",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteCommentReply",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a reply Post from a CommentThread"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteConditionalFormatRule",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes an existing conditional format rule."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteDataSource",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a data source."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteDeveloperMetadata",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes developer metadata"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteDimension",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes rows or columns in a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteDimensionGroup",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a group over the specified range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteDuplicates",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Removes rows containing duplicate values in specified columns of a cell range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteEmbeddedObject",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes an embedded object (e.g, chart, image) in a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteFilterView",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a filter view from a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteNamedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteProtectedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a protected range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a range of cells from a sheet, shifting the remaining cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteSheet",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Deletes a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#deleteTable",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "A request for deleting a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#duplicateFilterView",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Duplicates a filter view."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#duplicateSheet",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Duplicates a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#findReplace",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Finds and replaces occurrences of some text with other text."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#insertComment",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Inserts a CommentThread into the spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#insertDimension",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Inserts new rows or columns in a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#insertRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Inserts new cells in a sheet, shifting the existing cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#mergeCells",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Merges cells together."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#moveDimension",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Moves rows or columns to another location in a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#pasteData",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Pastes data (HTML or delimited) into a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#randomizeRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Randomizes the order of the rows in a range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#refreshDataSource",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Refreshes one or multiple data sources and associated dbobjects."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#repeatCell",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Repeats a single cell across a range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#setBasicFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sets the basic filter on a sheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#setDataValidation",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sets data validation for one or more cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#sortRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sorts data in a range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#textToColumns",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Converts a column of text into many columns of text."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#trimWhitespace",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Trims cells of whitespace (such as spaces, tabs, or new lines)."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#unmergeCells",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Unmerges merged cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateBanding",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a banded range"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateBorders",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates the borders in a range of cells."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateCells",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates many cells at once."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateChartSpec",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a chart's specifications."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateCommentPost",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates an existing post (head post or reply) of a CommentThread."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateConditionalFormatRule",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates an existing conditional format rule."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateDataSource",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a data source."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateDeveloperMetadata",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates an existing developer metadata entry"
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateDimensionGroup",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates the state of the specified group."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateDimensionProperties",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates dimensions' properties."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateEmbeddedObjectBorder",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates an embedded object's border."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateEmbeddedObjectPosition",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates an embedded object's (e.g."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateFilterView",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates the properties of a filter view."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateNamedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a named range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateProtectedRange",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a protected range."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateSheetProperties",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a sheet's properties."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateSlicerSpec",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a slicer's specifications."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateSpreadsheetProperties",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates the spreadsheet's properties."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.batchUpdate#updateTable",
+      "path": "v4/spreadsheets/{spreadsheetId}:batchUpdate",
+      "pseudo": true,
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Updates a table."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.create",
+      "path": "v4/spreadsheets",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Creates a spreadsheet, returning the newly created spreadsheet."
+    },
+    {
+      "http_method": "GET",
+      "id": "sheets.spreadsheets.developerMetadata.get",
+      "path": "v4/spreadsheets/{spreadsheetId}/developerMetadata/{metadataId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Returns the developer metadata with the specified ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.developerMetadata.search",
+      "path": "v4/spreadsheets/{spreadsheetId}/developerMetadata:search",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Returns all developer metadata matching the specified DataFilter."
+    },
+    {
+      "http_method": "GET",
+      "id": "sheets.spreadsheets.get",
+      "path": "v4/spreadsheets/{spreadsheetId}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Returns the spreadsheet at the given ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.getByDataFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}:getByDataFilter",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Returns the spreadsheet at the given ID."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.sheets.copyTo",
+      "path": "v4/spreadsheets/{spreadsheetId}/sheets/{sheetId}:copyTo",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Copies a single sheet from a spreadsheet to another spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.append",
+      "path": "v4/spreadsheets/{spreadsheetId}/values/{range}:append",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Appends values to a spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.batchClear",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchClear",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Clears one or more ranges of values from a spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.batchClearByDataFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchClearByDataFilter",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Clears one or more ranges of values from a spreadsheet."
+    },
+    {
+      "http_method": "GET",
+      "id": "sheets.spreadsheets.values.batchGet",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchGet",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Returns one or more ranges of values from a spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.batchGetByDataFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Returns one or more ranges of values that match the specified data filters."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.batchUpdate",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchUpdate",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sets values in one or more ranges of a spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.batchUpdateByDataFilter",
+      "path": "v4/spreadsheets/{spreadsheetId}/values:batchUpdateByDataFilter",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sets values in one or more ranges of a spreadsheet."
+    },
+    {
+      "http_method": "POST",
+      "id": "sheets.spreadsheets.values.clear",
+      "path": "v4/spreadsheets/{spreadsheetId}/values/{range}:clear",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Clears values from a spreadsheet."
+    },
+    {
+      "http_method": "GET",
+      "id": "sheets.spreadsheets.values.get",
+      "path": "v4/spreadsheets/{spreadsheetId}/values/{range}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "summary": "Returns a range of values from a spreadsheet."
+    },
+    {
+      "http_method": "PUT",
+      "id": "sheets.spreadsheets.values.update",
+      "path": "v4/spreadsheets/{spreadsheetId}/values/{range}",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "summary": "Sets values in a range of a spreadsheet."
+    }
+  ],
+  "revision": "20261216",
+  "schema": 1,
+  "version": "v4"
+}
