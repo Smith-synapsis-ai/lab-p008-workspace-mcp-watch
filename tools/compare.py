@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCANNER = ROOT / "scanner" / "cli.mjs"
+PAGES = "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/"
 # Test code that is not in a folder named in `exclude`.
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|testdata)/|(^|/)(test_[^/]*|conftest)\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$")
 # Our own notes name Google's policy with these words; such a gap is a rule, not a tool that may come later.
@@ -304,7 +305,7 @@ def compare(project: dict, checkout: Path, coverage_file: Path, now: str) -> dic
         raise RuntimeError("the scan found no Workspace call; did the project move its code?")
     sha, when = run("git", "-C", checkout, "log", "-1", "--format=%H %ct").split()
     return {
-        "schema": 1,
+        "schema": 1, "page": f"{PAGES}compare/{project['slug']}/", "license": "CC0-1.0",
         "project": {k: project[k] for k in ("slug", "name", "repo")} | {"url": f"https://github.com/{project['repo']}", "not_in_map": project.get("not_in_map", [])},
         "commit": sha, "commit_date": stamp(datetime.fromtimestamp(int(when), timezone.utc)), "checked_at": now,
         "coverage_checked": coverage["live_fetched_at"], "excluded": project.get("exclude", []), "files_read": result["files"],
