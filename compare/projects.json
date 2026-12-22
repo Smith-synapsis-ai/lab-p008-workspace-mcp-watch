@@ -59,6 +59,12 @@
       "kind": "app",
       "about": "a personal AI assistant",
       "exclude": ["tests", "examples", "scripts"]
+    },
+    {
+      "slug": "postie-mcp",
+      "name": "Postie",
+      "repo": "darkiceinteractive/postie-mcp",
+      "exclude": ["test"]
     }
   ]
 }

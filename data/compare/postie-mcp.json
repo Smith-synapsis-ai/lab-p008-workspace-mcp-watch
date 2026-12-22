@@ -1,0 +1,826 @@
+{
+ "schema": 1,
+ "page": "https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/postie-mcp/",
+ "license": "CC0-1.0",
+ "project": {
+  "slug": "postie-mcp",
+  "name": "Postie",
+  "repo": "darkiceinteractive/postie-mcp",
+  "url": "https://github.com/darkiceinteractive/postie-mcp",
+  "not_in_map": []
+ },
+ "commit": "ead2124116726104c040a01fe62c768e7ac5f0c8",
+ "commit_date": "2026-12-18T01:20:31Z",
+ "checked_at": "2026-12-22T20:31:44Z",
+ "coverage_checked": "2026-12-22T06:16:40Z",
+ "excluded": [
+  "test"
+ ],
+ "files_read": 58,
+ "project_tools_found": 23,
+ "counts": {
+  "methods": 19,
+  "request_types": 0,
+  "call_sites": 21,
+  "v1": {
+   "covered": 9,
+   "partial": 6,
+   "missing": 4
+  },
+  "v1self": {
+   "covered": 4,
+   "partial": 10,
+   "missing": 5
+  },
+  "policy": 1
+ },
+ "methods": [
+  {
+   "method_id": "gmail.users.drafts.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a draft with the `DRAFT` label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates a draft with recipients, subject, text or HTML body, attachments (base64, 25 MB in total) and the user's signature, also as a reply (`replyToMessageId`). Raw MIME, custom headers and a send-as address are not inputs.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_draft",
+    "forward_draft",
+    "reply_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 188,
+     "call": "POST gmail/v1/users/me/drafts",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.createDraft",
+     "in_tool": false,
+     "project_tools": [
+      "create_draft",
+      "forward_draft",
+      "reply_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.delete",
+   "product": "gmail",
+   "http_method": "DELETE",
+   "summary": "Immediately and permanently deletes the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/delete",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool deletes a draft permanently. `trash_message` (v1 and v1self) can move it to the trash; its description points to `list_drafts` for the draft's message ID. Google says permanent deletion is blocked for third-party agents.",
+   "note_v1self": null,
+   "policy": true,
+   "confidence": "medium",
+   "project_tools": [
+    "delete_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 194,
+     "call": "DELETE gmail/v1/users/me/drafts/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.deleteDraft",
+     "in_tool": false,
+     "project_tools": [
+      "delete_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified draft.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns recipients, subject and body of a draft, but not its attachments. Raw MIME is only available for simple drafts without attachments. This matters because `update_draft` removes attachments you do not send again.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "update_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 185,
+     "call": "GET gmail/v1/users/me/drafts/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.getDraft",
+     "in_tool": false,
+     "project_tools": [
+      "update_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.send",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/send",
+   "v1": "covered",
+   "v1self": "missing",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "send_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Pass the `draftId`: the draft is sent as is and all other inputs are ignored.",
+   "note_v1self": "No tool on v1self sends mail. An agent there can prepare a draft (`create_draft`) for a person to send.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "send_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 198,
+     "call": "POST gmail/v1/users/me/drafts/send",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.sendDraft",
+     "in_tool": false,
+     "project_tools": [
+      "send_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.drafts.update",
+   "product": "gmail",
+   "http_method": "PUT",
+   "summary": "Replaces a draft's content.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "update_draft",
+     "product": "gmail"
+    }
+   ],
+   "note": "Changes the fields you pass and keeps the rest, where REST replaces the whole draft. Take care: attachments are removed unless you send them again, and a field cannot be emptied (an empty value keeps the old one).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "update_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 191,
+     "call": "PUT gmail/v1/users/me/drafts/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.updateDraft",
+     "in_tool": false,
+     "project_tools": [
+      "update_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.getProfile",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the current user's Gmail profile.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool returns the account's address, message totals or current history ID.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "low",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/hub.ts",
+     "line": 655,
+     "call": "GET gmail/v1/users/me/profile",
+     "confidence": "low",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "Hub.runCheck",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a label.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/create",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates labels, also nested ones, with visibility and a colour chosen from presets (setting hex colours is deprecated in the tool).",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_label"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 172,
+     "call": "POST gmail/v1/users/me/labels",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.createLabel",
+     "in_tool": false,
+     "project_tools": [
+      "create_label"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.labels.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists all labels in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_labels",
+     "product": "gmail"
+    }
+   ],
+   "note": "Returns all labels with their IDs, colours, visibility and message counts.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_filter",
+    "list_labels",
+    "modify_labels"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 169,
+     "call": "GET gmail/v1/users/me/labels",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.listLabels",
+     "in_tool": false,
+     "project_tools": [
+      "create_filter",
+      "list_labels",
+      "modify_labels"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.attachments.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message attachment.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool downloads an attachment. `get_message` and `get_thread` give only its ID, file name and type, and raw MIME is refused for messages with attachments.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "get_attachment"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 166,
+     "call": "GET gmail/v1/users/me/messages/{…}/attachments/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.getAttachment",
+     "in_tool": false,
+     "project_tools": [
+      "get_attachment"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified message.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_message",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads sender, recipients, subject, date, labels, text and HTML body, and the names of attachments. Not returned: other headers (for example `Message-ID`, `Reply-To`, `List-Unsubscribe`) and the MIME structure. Raw MIME works only for simple messages without attachments, and drafts are refused.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "forward_draft"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 163,
+     "call": "GET gmail/v1/users/me/messages/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.getMessage",
+     "in_tool": false,
+     "project_tools": [
+      "forward_draft"
+     ]
+    },
+    {
+     "file": "src/hub.ts",
+     "line": 856,
+     "call": "GET gmail/v1/users/me/messages/{…}",
+     "confidence": "low",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "Hub.newMailFor",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.messages.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the messages in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "No tool lists single messages. `search_threads` takes the same kind of query but returns threads, each with at most 5 of its messages; read the rest with `get_thread`. Spam is not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "low",
+   "project_tools": [],
+   "sites": [
+    {
+     "file": "src/hub.ts",
+     "line": 845,
+     "call": "GET gmail/v1/users/me/messages",
+     "confidence": "low",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "Hub.newMailFor",
+     "in_tool": false,
+     "project_tools": []
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.filters.create",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Creates a filter.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/create",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "create_filter",
+     "product": "gmail"
+    }
+   ],
+   "note": "Creates filters that add or remove labels (archive, star, mark read, categorise). A filter that forwards mail is not possible: the action has no `forward` field. Chats cannot be excluded.",
+   "note_v1self": "Google says a filter that trashes or archives mail, or keeps it out of spam, needs a confirmation for each call, so an app without the approval form cannot create it.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "create_filter"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 204,
+     "call": "POST gmail/v1/users/me/settings/filters",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.createFilter",
+     "in_tool": false,
+     "project_tools": [
+      "create_filter"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.filters.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the message filters of a Gmail user.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/list",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "list_filters",
+     "product": "gmail"
+    }
+   ],
+   "note": "Lists filters with their criteria and label actions. Its output has no field for a forwarding address, so it is not enough to check a mailbox for filters that forward mail out.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "list_filters"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 201,
+     "call": "GET gmail/v1/users/me/settings/filters",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.listFilters",
+     "in_tool": false,
+     "project_tools": [
+      "list_filters"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.settings.sendAs.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the send-as aliases for the specified account.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/list",
+   "v1": "missing",
+   "v1self": "missing",
+   "google_tools": [],
+   "note": "No tool lists send-as addresses, and the send and draft tools have no input to choose one.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "list_send_as"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 207,
+     "call": "GET gmail/v1/users/me/settings/sendAs",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.listSendAs",
+     "in_tool": false,
+     "project_tools": [
+      "list_send_as"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.get",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Gets the specified thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+   "v1": "partial",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "get_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Reads all messages of a thread with sender, recipients, subject, date, labels, body and attachment names. Drafts in the thread are left out, and other headers (for example `Message-ID`, `Reply-To`) and the MIME structure are not returned.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "get_thread",
+    "reply_draft",
+    "search"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 151,
+     "call": "GET gmail/v1/users/me/threads/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.getSearchThread",
+     "in_tool": false,
+     "project_tools": [
+      "search"
+     ]
+    },
+    {
+     "file": "src/gmail.ts",
+     "line": 160,
+     "call": "GET gmail/v1/users/me/threads/{…}",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.getThread",
+     "in_tool": false,
+     "project_tools": [
+      "get_thread",
+      "reply_draft"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.list",
+   "product": "gmail",
+   "http_method": "GET",
+   "summary": "Lists the threads in the user's mailbox.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "search_threads",
+     "product": "gmail"
+    }
+   ],
+   "note": "Searches with Gmail query syntax. At most 50 per page (REST: 500). Trash can be included, spam cannot. Filter by label name in the query (`label:`), not by label ID.",
+   "note_v1self": "Google says list and search tools on v1self return only the items accessible without approval, so results can be incomplete. It also says personal Google accounts are not affected.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "search"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 146,
+     "call": "GET gmail/v1/users/me/threads",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.searchThreads",
+     "in_tool": false,
+     "project_tools": [
+      "search"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.modify",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Modifies the labels applied to the thread.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/modify",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "label_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unlabel_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "mark_thread_spam",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "unmark_thread_spam",
+     "product": "gmail"
+    }
+   ],
+   "note": "`label_thread` adds labels and `unlabel_thread` removes them, so doing both takes two calls. Spam has its own tools (`mark_thread_spam`, `unmark_thread_spam`).",
+   "note_v1self": "Adding and removing ordinary labels needs no approval form as far as Google documents. Taking mail out of spam does need one. A public user report (craft-agents-oss#1192, Dec 2026; not tested by us) says archiving was refused on v1self too.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "archive",
+    "mark_read",
+    "modify_labels",
+    "star"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 176,
+     "call": "POST gmail/v1/users/me/threads/{…}/modify",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.modifyThread",
+     "in_tool": false,
+     "project_tools": [
+      "archive",
+      "mark_read",
+      "modify_labels",
+      "star"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.trash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Moves the specified thread to the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/trash",
+   "v1": "covered",
+   "v1self": "partial",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "trash_thread",
+     "product": "gmail"
+    },
+    {
+     "endpoints": [
+      "v1"
+     ],
+     "name": "apply_sensitive_thread_label",
+     "product": "gmail"
+    }
+   ],
+   "note": "`trash_thread` moves the whole thread to the trash. `apply_sensitive_thread_label` does the same with `TRASH`, but its own description says to prefer `trash_thread`. Google asks the user to confirm every time.",
+   "note_v1self": "Listed on v1self, but Google says moving to the trash always needs a confirmation for each call, and it blocks the call when the app has no approval form.",
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "trash"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 179,
+     "call": "POST gmail/v1/users/me/threads/{…}/trash",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.trashThread",
+     "in_tool": false,
+     "project_tools": [
+      "trash"
+     ]
+    }
+   ]
+  },
+  {
+   "method_id": "gmail.users.threads.untrash",
+   "product": "gmail",
+   "http_method": "POST",
+   "summary": "Removes the specified thread from the trash.",
+   "rest_doc": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/untrash",
+   "v1": "covered",
+   "v1self": "covered",
+   "google_tools": [
+    {
+     "endpoints": [
+      "v1",
+      "v1self"
+     ],
+     "name": "untrash_thread",
+     "product": "gmail"
+    }
+   ],
+   "note": "Takes the thread out of the trash. The tool says it does not go back to the inbox: add the `INBOX` label for that.",
+   "note_v1self": null,
+   "policy": false,
+   "confidence": "medium",
+   "project_tools": [
+    "untrash"
+   ],
+   "sites": [
+    {
+     "file": "src/gmail.ts",
+     "line": 182,
+     "call": "POST gmail/v1/users/me/threads/{…}/untrash",
+     "confidence": "medium",
+     "why": "an HTTP verb and the path of an API method, without the host",
+     "function": "GmailClient.untrashThread",
+     "in_tool": false,
+     "project_tools": [
+      "untrash"
+     ]
+    }
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "unmatched_urls": []
+}
