@@ -1,0 +1,101 @@
+# Google Calendar API v3 -> Calendar MCP (calendarmcp.googleapis.com), judged from
+# the live tools/list of 22 Dec 2026 (input schema, output schema, description).
+# covered = the main job of the method works; the note names options that are left out.
+# partial = a documented main use, or data callers commonly depend on, is not there.
+# No tool was called: these judgments come from the schemas, not from test runs.
+
+# --- sharing -----------------------------------------------------------------
+calendar.acl.delete: {status: missing, group: sharing, note: "No tool reads or changes who a calendar is shared with."}
+calendar.acl.get: {status: missing, group: sharing, note: "No tool reads or changes who a calendar is shared with."}
+calendar.acl.insert: {status: missing, group: sharing, note: "No tool can share a calendar. Inviting people to one event is possible (`attendees` in `create_event`, `addedAttendees` in `update_event`)."}
+calendar.acl.list: {status: missing, group: sharing, note: "No tool lists who a calendar is shared with. `list_events` only returns your own `accessRole`."}
+calendar.acl.patch: {status: missing, group: sharing, note: "No tool reads or changes who a calendar is shared with."}
+calendar.acl.update: {status: missing, group: sharing, note: "No tool reads or changes who a calendar is shared with."}
+calendar.acl.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}
+
+# --- the user's calendar list --------------------------------------------------
+calendar.calendarList.delete: {status: missing, group: calendar-list, note: "No tool removes a calendar from the user's list."}
+calendar.calendarList.get:
+  status: partial
+  group: calendar-list
+  tools: [{tool: list_calendars, endpoints: [v1, v1self]}]
+  note: "No lookup by ID: page through `list_calendars` and pick the calendar. It returns only ID, title, description and time zone, not the access role, colours, default reminders or the primary and hidden flags."
+  source: "live tools/list 2026-12-22: list_calendars inputs are pageSize, pageToken; output CalendarListItem has id, summary, description, timeZone"
+calendar.calendarList.insert: {status: missing, group: calendar-list, note: "No tool adds a calendar to the user's list. The `list_calendars` description says calendars shared with the user can be used directly by `calendarId` without subscribing."}
+calendar.calendarList.list:
+  status: partial
+  group: calendar-list
+  tools: [{tool: list_calendars, endpoints: [v1, v1self]}]
+  note: "Lists the user's calendars with ID, title, description and time zone. Not returned: access role (can I write to it?), the primary flag, colours, default reminders. No filter by access role, no hidden or deleted entries, no sync token."
+  source: "live tools/list 2026-12-22: list_calendars inputs are pageSize, pageToken; output CalendarListItem has id, summary, description, timeZone"
+calendar.calendarList.patch: {status: missing, group: calendar-list, note: "No tool changes list settings such as colour, default reminders or visibility."}
+calendar.calendarList.update: {status: missing, group: calendar-list, note: "No tool changes list settings such as colour, default reminders or visibility."}
+calendar.calendarList.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}
+
+# --- calendars -------------------------------------------------------------------
+calendar.calendars.clear: {status: missing, group: calendars, note: "No tool clears a calendar. Events can only be deleted one by one (`delete_event`, v1 only)."}
+calendar.calendars.delete: {status: missing, group: calendars, note: "No tool deletes a calendar."}
+calendar.calendars.get:
+  status: partial
+  group: calendars
+  tools: [{tool: list_events, endpoints: [v1, v1self]}, {tool: list_calendars, endpoints: [v1, v1self]}]
+  note: "No dedicated tool. `list_events` with a `calendarId` also returns that calendar's title, description and time zone; `list_calendars` returns the same for calendars on the user's list. Location, data owner and conference settings are not returned."
+  source: "live tools/list 2026-12-22: list_events output has summary, description, timeZone, accessRole, updated; list_calendars output has id, summary, description, timeZone"
+calendar.calendars.insert: {status: missing, group: calendars, note: "No tool creates a calendar."}
+calendar.calendars.patch: {status: missing, group: calendars, note: "No tool renames a calendar or changes its description or time zone."}
+calendar.calendars.transferOwnership: {status: missing, group: calendars, note: "No tool transfers a calendar to another user."}
+calendar.calendars.update: {status: missing, group: calendars, note: "No tool renames a calendar or changes its description or time zone."}
+calendar.channels.stop: {status: missing, group: push-notifications, note: "No tool manages push notification channels."}
+calendar.colors.get: {status: missing, note: "No tool returns the colour definitions. The output schema of `get_event` does describe the 11 event colour IDs by name (for example `1` Lavender), so an agent can still set `colorId`."}
+
+# --- events ------------------------------------------------------------------------
+calendar.events.delete:
+  status: covered
+  tools: [{tool: delete_event, endpoints: [v1]}]
+  note: "Deletes one event by ID on any calendar the user can edit; `notificationLevel` controls the emails to guests."
+  note_v1self: "`delete_event` is not listed on v1self, and no other tool there deletes or cancels an event."
+  source: "live tools/list 2026-12-22: delete_event inputs are eventId (required), calendarId, notificationLevel; listed on v1 only"
+calendar.events.get:
+  status: covered
+  tools: [{tool: get_event, endpoints: [v1, v1self]}]
+  note: "Reads one event by ID, including attendees, recurrence rules and conference links. Extended properties and the iCalendar UID are not in the output."
+  source: "live tools/list 2026-12-22: get_event inputs are eventId (required), calendarId; output fields include attendees, recurrence, conferenceData; no extendedProperties or iCalUID"
+calendar.events.import: {status: missing, note: "No tool imports an event from another system: `create_event` has no iCalendar UID or organizer input."}
+calendar.events.insert:
+  status: covered
+  tools: [{tool: create_event, endpoints: [v1, v1self]}]
+  note: "Creates events with guests, rooms, recurrence rules, reminders, attachments and a Meet link. Not inputs: extended properties, your own event ID, source link, or the auto-decline settings of focus time and out-of-office events. By default everyone is emailed (`notificationLevel` defaults to `ALL`)."
+  source: "live tools/list 2026-12-22: create_event inputs include summary, startTime, endTime, attendees, recurrenceData, overrideReminders, attachments, addGoogleMeetUrl, notificationLevel, eventType"
+calendar.events.instances: {status: missing, note: "No tool takes a recurring event and returns its occurrences. `list_events` returns events in a time range and its output has `recurringEventId`, but its description does not say whether recurring events are expanded."}
+calendar.events.list:
+  status: partial
+  tools: [{tool: list_events, endpoints: [v1, v1self]}, {tool: search_events, endpoints: [v1, v1self]}]
+  note: "Listing and text search in a time range work on any calendar (`list_events`; without times it covers now to 7 days ahead). `search_events` is a semantic search on the primary calendar only. Missing: sync tokens and `updatedMin` for incremental sync, deleted events, the choice to expand recurring events, and lookup by iCalendar UID or extended property."
+  source: "live tools/list 2026-12-22: list_events inputs are calendarId, startTime, endTime, eventType, eventTypeFilter, fullText, orderBy, pageSize, pageToken, timeZone; search_events inputs are query, pageSize, pageToken"
+calendar.events.move: {status: missing, note: "No tool moves an event to another calendar. `update_event` has a `calendarId`, but it says which calendar holds the event, not where to move it."}
+calendar.events.patch:
+  status: partial
+  tools: [{tool: update_event, endpoints: [v1, v1self]}, {tool: respond_to_event, endpoints: [v1, v1self]}]
+  note: "`update_event` changes title, time, place, description, guests, reminders, attachments, colour, visibility and the Meet link; `respond_to_event` sets your own answer to an invitation. Missing: changing the recurrence rule of a series, the event status, extended properties and event type."
+  source: "live tools/list 2026-12-22: update_event has no recurrence, status or eventType input (create_event has recurrenceData); respond_to_event inputs are eventId, responseStatus, responseComment, calendarId, notificationLevel"
+calendar.events.quickAdd:
+  status: partial
+  tools: [{tool: create_event, endpoints: [v1, v1self]}]
+  note: "No tool parses a sentence into an event. `create_event` makes the event, but the agent must work out the title, start and end itself."
+  source: "live tools/list 2026-12-22: create_event requires summary, startTime and endTime; no free-text input"
+calendar.events.update:
+  status: partial
+  tools: [{tool: update_event, endpoints: [v1, v1self]}]
+  note: "`update_event` changes only the fields you pass; it cannot replace the whole event. It also has no input for the recurrence rule, the event status, extended properties or event type."
+  source: "live tools/list 2026-12-22: update_event has no recurrence, status or eventType input; only eventId is required"
+calendar.events.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications, and `list_events` has no sync token, so an agent must list again to see changes."}
+
+# --- free/busy and settings ---------------------------------------------------------
+calendar.freebusy.query:
+  status: partial
+  tools: [{tool: suggest_time, endpoints: [v1, v1self]}]
+  note: "`suggest_time` returns free slots shared by a list of people (5 by default, more with `preferences.pageSize`), not each calendar's busy blocks. It takes attendee emails only."
+  source: "live tools/list 2026-12-22: suggest_time inputs are attendeeEmails, startTime, endTime, durationMinutes, preferences, timeZone; output has timeSlots and omittedAttendees"
+calendar.settings.get: {status: missing, group: settings, note: "No tool reads Calendar settings. The tools resolve the user's time zone by themselves."}
+calendar.settings.list: {status: missing, group: settings, note: "No tool reads Calendar settings. The tools resolve the user's time zone by themselves."}
+calendar.settings.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}

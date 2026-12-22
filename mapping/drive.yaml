@@ -1,0 +1,251 @@
+# Google Drive API v3 -> Drive MCP (drivemcp.googleapis.com), judged from the live
+# tools/list of 22 Dec 2026 (input schema, output schema, description).
+# covered = the main job of the method works; the note names options that are left out.
+# partial = a documented main use, or data callers commonly depend on, is not there.
+# Comments: the Docs, Sheets and Slides servers also write comments, so some rows map
+# to tools with `product: docs|sheets|slides`.
+# No tool was called: these judgments come from the schemas, not from test runs. A tool
+# can exist and a call still fail, because of OAuth scopes or the user's rights on the file.
+
+_unmapped_tools:
+  request_access: "Asks a file's owner for access (`role`, optional `emailMessage`). The REST API can only list and answer such requests (`accessproposals`); it has no method to make one."
+
+drive.about.get: {status: missing, note: "No tool returns who the signed-in user is, their storage quota, or the import and export formats."}
+
+# --- access requests and approvals ---------------------------------------------
+drive.accessproposals.get: {status: missing, group: sharing, note: "No tool reads access requests other people have sent. `request_access` only makes one."}
+drive.accessproposals.list: {status: missing, group: sharing, note: "No tool reads access requests other people have sent. `request_access` only makes one."}
+drive.accessproposals.resolve: {status: missing, group: sharing, note: "No tool accepts or denies an access request."}
+drive.approvals.approve: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.cancel: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.comment: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.decline: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.get: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.list: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.reassign: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.approvals.start: {status: missing, group: approvals, note: "No tool works with Drive approvals."}
+drive.apps.get: {status: missing, group: apps, note: "No tool lists installed Drive apps."}
+drive.apps.list: {status: missing, group: apps, note: "No tool lists installed Drive apps."}
+
+# --- change log and push notifications -------------------------------------------
+drive.changes.getStartPageToken: {status: missing, group: history, note: "No tool reads the change log. `search_files` with `modifiedTime > '...'` finds edited files, but does not report deletions or lost access."}
+drive.changes.list: {status: missing, group: history, note: "No tool reads the change log. `search_files` with `modifiedTime > '...'` finds edited files, but does not report deletions or lost access."}
+drive.changes.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}
+drive.channels.stop: {status: missing, group: push-notifications, note: "No tool manages push notification channels."}
+
+# --- comments and replies ----------------------------------------------------------
+drive.comments.create:
+  status: partial
+  group: comments
+  tools:
+    - {tool: update_doc, product: docs, endpoints: [v1, v1self]}
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self]}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self]}
+  note: "The Drive server has no tool for a new comment. The Docs, Sheets and Slides servers do (request `insertComment`, anchored to a text range, cell or slide object). Not possible for PDFs, images, Office files or other file types."
+  source: "live tools/list 2026-12-22: `insertComment` is described in update_doc, update_spreadsheet and update_presentation; Drive has only add_comment_reply and resolve_comment_thread"
+drive.comments.delete:
+  status: partial
+  group: comments
+  tools:
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self]}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self]}
+  note: "Only in Google Sheets and Slides, through their own servers (request `deleteComment`). The Docs server does not describe that request, and the Drive server has no such tool."
+  source: "live tools/list 2026-12-22: `deleteComment` is described in update_spreadsheet and update_presentation, not in update_doc"
+drive.comments.get:
+  status: partial
+  group: comments
+  tools: [{tool: read_file_content, endpoints: [v1, v1self]}]
+  note: "No lookup by ID: `read_file_content` with `includeComments` returns the file's text and all its comment threads. Google Docs, Sheets and Slides only."
+  source: "live tools/list 2026-12-22: read_file_content inputs are fileId, includeComments; output commentThreads has commentId, headPost, replies, status; description: comments only for Docs, Slides and Sheets"
+drive.comments.list:
+  status: partial
+  group: comments
+  tools: [{tool: read_file_content, endpoints: [v1, v1self]}]
+  note: "`read_file_content` with `includeComments` returns the comment threads with replies and status, together with the file's text. Google Docs, Sheets and Slides only; no paging, no filter by date, no deleted comments."
+  source: "live tools/list 2026-12-22: read_file_content inputs are fileId, includeComments; output commentThreads has commentId, headPost, replies, status; description: comments only for Docs, Slides and Sheets"
+drive.comments.update:
+  status: partial
+  group: comments
+  tools:
+    - {tool: update_doc, product: docs, endpoints: [v1, v1self]}
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self]}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self]}
+  note: "Only in Google Docs, Sheets and Slides, through their own servers (request `updateCommentPost`). The Drive server has no such tool."
+  source: "live tools/list 2026-12-22: `updateCommentPost` (commentId, postId, content) is described in update_doc, update_spreadsheet and update_presentation"
+drive.replies.create:
+  status: covered
+  group: comments
+  tools:
+    - {tool: add_comment_reply, endpoints: [v1]}
+    - {tool: resolve_comment_thread, endpoints: [v1]}
+    - {tool: update_doc, product: docs, endpoints: [v1, v1self], status: partial}
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self], status: partial}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self], status: partial}
+  note: "`add_comment_reply` replies to a thread in a Drive file; `resolve_comment_thread` resolves or reopens it. Assigning the thread to someone is only possible through the Docs and Sheets servers."
+  note_v1self: "The two Drive tools are not listed on v1self. Replying still works there for Google Docs, Sheets and Slides through their own servers (request `addCommentReply`), not for other file types."
+  source: "live tools/list 2026-12-22: add_comment_reply inputs are fileId, commentId, replyContent; resolve_comment_thread operation is RESOLVE or REOPEN; both v1 only; `addCommentReply` is described in update_doc, update_spreadsheet and update_presentation"
+drive.replies.delete:
+  status: partial
+  group: comments
+  tools:
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self]}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self]}
+  note: "Only in Google Sheets and Slides, through their own servers (request `deleteCommentReply`). The Docs server does not describe that request, and the Drive server has no such tool."
+  source: "live tools/list 2026-12-22: `deleteCommentReply` is described in update_spreadsheet and update_presentation, not in update_doc"
+drive.replies.get:
+  status: partial
+  group: comments
+  tools: [{tool: read_file_content, endpoints: [v1, v1self]}]
+  note: "No lookup by ID: `read_file_content` with `includeComments` returns all threads with their replies. Google Docs, Sheets and Slides only."
+  source: "live tools/list 2026-12-22: read_file_content output commentThreads[].replies has authorName, content, modifiedTime, postId"
+drive.replies.list:
+  status: partial
+  group: comments
+  tools: [{tool: read_file_content, endpoints: [v1, v1self]}]
+  note: "No list for one thread: `read_file_content` with `includeComments` returns all threads with their replies. Google Docs, Sheets and Slides only; no paging, no deleted replies."
+  source: "live tools/list 2026-12-22: read_file_content output commentThreads[].replies has authorName, content, modifiedTime, postId"
+drive.replies.update:
+  status: partial
+  group: comments
+  tools:
+    - {tool: update_doc, product: docs, endpoints: [v1, v1self]}
+    - {tool: update_spreadsheet, product: sheets, endpoints: [v1, v1self]}
+    - {tool: update_presentation, product: slides, endpoints: [v1, v1self]}
+  note: "Only in Google Docs, Sheets and Slides, through their own servers (request `updateCommentPost`, which takes the ID of the post). The Drive server has no such tool."
+  source: "live tools/list 2026-12-22: `updateCommentPost` (commentId, postId, content) is described in update_doc, update_spreadsheet and update_presentation"
+
+# --- shared drives --------------------------------------------------------------------
+drive.drives.create: {status: missing, group: shared-drives, note: "No tool creates a shared drive."}
+drive.drives.delete: {status: missing, group: shared-drives, note: "No tool deletes a shared drive."}
+drive.drives.get:
+  status: covered
+  group: shared-drives
+  tools: [{tool: get_shared_drive_metadata, endpoints: [v1, v1self]}]
+  note: "Returns name, creator, creation time, hidden state and restrictions, but only two of the capability flags and no theme or organisational unit. No administrator access option."
+  source: "live tools/list 2026-12-22: get_shared_drive_metadata input is sharedDriveId; output has id, name, creator, createTime, hidden, restrictions, capabilities (canAddChildren, canDownloadFiles)"
+drive.drives.hide: {status: missing, group: shared-drives, note: "No tool hides a shared drive."}
+drive.drives.list:
+  status: covered
+  group: shared-drives
+  tools: [{tool: list_shared_drives, endpoints: [v1]}]
+  note: "Lists shared drives, with a filter on the name only. No administrator access option."
+  note_v1self: "`list_shared_drives` is not listed on v1self. `get_shared_drive_metadata` works there if you already have the drive's ID."
+  source: "live tools/list 2026-12-22: list_shared_drives inputs are query (term: name), pageSize, pageToken; listed on v1 only"
+drive.drives.unhide: {status: missing, group: shared-drives, note: "No tool unhides a shared drive."}
+drive.drives.update: {status: missing, group: shared-drives, note: "No tool renames a shared drive or changes its restrictions."}
+
+# --- files ----------------------------------------------------------------------------
+drive.files.copy:
+  status: covered
+  tools: [{tool: copy_file, endpoints: [v1, v1self]}]
+  note: "Copies a file, with a new title and folder if you want. It cannot convert the copy to another type (for example Word to Google Docs), copy comments, or set other metadata in the same call."
+  source: "live tools/list 2026-12-22: copy_file inputs are fileId, title, parentId, pregeneratedId"
+drive.files.create:
+  status: covered
+  tools: [{tool: create_file, endpoints: [v1, v1self]}]
+  note: "Creates folders, empty Google Docs, Sheets, Slides and Forms, and uploads text or base64 content (converted to a Google type unless `disableConversionToGoogleType` is set). The content travels inside the tool call: there is no resumable upload for large files. Shortcuts, description and star are not inputs."
+  source: "live tools/list 2026-12-22: create_file inputs are title, parentId, contentMimeType, textContent, base64Content, disableConversionToGoogleType, inheritedPermissionsDisabled, addAppProperties, pregeneratedId"
+drive.files.delete: {status: missing, group: permanent-delete, note: "No tool deletes a file permanently. `trash_file` (v1 and v1self) moves it to the trash and says it does not permanently delete."}
+drive.files.download:
+  status: covered
+  tools: [{tool: download_file_content, endpoints: [v1, v1self]}]
+  note: "Returns the content as base64 in the answer, instead of a long-running operation with a download link. Takes an export type for Google files and a `revisionId`."
+  source: "live tools/list 2026-12-22: download_file_content inputs are fileId, exportMimeType, revisionId"
+drive.files.emptyTrash: {status: missing, group: permanent-delete, note: "No tool empties the trash."}
+drive.files.export:
+  status: covered
+  tools: [{tool: download_file_content, endpoints: [v1, v1self]}]
+  note: "Set `exportMimeType`; without it you get plain text or CSV. The schema does not list the allowed types and names no PDF example. Returned as base64."
+  source: "live tools/list 2026-12-22: download_file_content exportMimeType: 'For Google native files, the MIME type to export the file to'"
+drive.files.generateCseToken: {status: missing, group: client-side-encryption, note: "No tool supports client-side encrypted files."}
+drive.files.generateIds: {status: missing, note: "No tool returns file IDs in advance. The descriptions of `create_file` and `copy_file` mention a `generate_ids` tool, but neither endpoint lists it."}
+drive.files.get:
+  status: partial
+  tools: [{tool: get_file_metadata, endpoints: [v1, v1self]}, {tool: download_file_content, endpoints: [v1, v1self]}, {tool: read_file_content, endpoints: [v1, v1self]}]
+  note: "Metadata (`get_file_metadata`) and content (`download_file_content`, or as text with `read_file_content`) both work. Not returned: checksums (`md5Checksum`, `sha256Checksum`), the head revision ID, thumbnail and download links, image and video details, and all but four of the capability flags."
+  source: "live tools/list 2026-12-22: no Drive tool schema contains 'checksum' or 'md5'; get_file_metadata output has title, mimeType, fileSize, parentId, owner, modifiedTime, trashed, labels, etag, capabilities (canAddChildren, canEdit, canMoveItemWithinDrive, canTrash)"
+drive.files.list:
+  status: covered
+  tools: [{tool: search_files, endpoints: [v1, v1self]}, {tool: list_recent_files, endpoints: [v1, v1self], status: partial}]
+  note: "`search_files` takes a query much like REST `q`, with some terms renamed (`title` for `name`, `parentId` for `parents`). Trashed files are left out unless you ask for them. Sorting is by relevance, modified time or last view only; you cannot limit a search to one shared drive or to the app data folder with a parameter."
+  source: "live tools/list 2026-12-22: search_files inputs are query, orderBy (modifiedTime, viewedByMeTime), pageSize, pageToken, includeRichMetadata, includeExternalityState, snippetVerbosity, excludeContentSnippets; no driveId, corpora or spaces"
+drive.files.listLabels:
+  status: covered
+  group: labels
+  tools: [{tool: get_file_metadata, endpoints: [v1, v1self]}]
+  note: "The labels and their field values come with the file's metadata. The label revision is not returned."
+  source: "live tools/list 2026-12-22: get_file_metadata output labels[] has id, title, description, fields (dateValue, integerValue, selectionValues, textValue, userEmails)"
+drive.files.modifyLabels: {status: missing, group: labels, note: "No tool adds, changes or removes labels. `get_file_metadata` and `search_files` only read them."}
+drive.files.update:
+  status: partial
+  tools:
+    - {tool: update_file, endpoints: [v1, v1self]}
+    - {tool: trash_file, endpoints: [v1, v1self]}
+    - {tool: upload_file_revision, endpoints: [v1]}
+  note: "Rename (`title`), move (`parentId`), star, description, lock and app properties work through `update_file`; trash works through `trash_file`. New content works for uploaded files only (`upload_file_revision`). Missing: taking a file back out of the trash (no tool has an untrash input), changing the file type or dates, and replacing the content of a Google Doc, Sheet or Slides file by upload."
+  note_v1self: "Rename, move and trash tools are listed on v1self too. `upload_file_revision` is not, so an uploaded file's content cannot be replaced there."
+  source: "live tools/list 2026-12-22: update_file inputs include title, parentId ('resulting in a folder move'), starred, description, readOnly; no trashed field; trash_file input is fileId; upload_file_revision is for 'an existing blob file' and v1 only"
+drive.files.watch: {status: missing, group: push-notifications, note: "No tool subscribes to push notifications."}
+drive.operations.get: {status: missing, note: "No tool checks a long-running operation. The download tool returns the content directly, so this is not needed after a download."}
+
+# --- sharing -----------------------------------------------------------------------------
+drive.permissions.create:
+  status: partial
+  group: sharing
+  tools: [{tool: share_file, endpoints: [v1]}]
+  note: "Shares a file, folder or shared drive with a person, a group, a Chat space or anyone with the link, with an optional end date. Missing: sharing with a whole domain, making a file discoverable in search, transferring ownership, and choosing whether a notification email goes out or what it says."
+  note_v1self: "`share_file` is not listed on v1self, so an agent there cannot share anything."
+  source: "live tools/list 2026-12-22: share_file inputs are fileId, role (organizer to reader, no owner), and one of emailAddress, chatSpaceId, permissionId ('anyoneWithLink'), plus expirationTime; listed on v1 only"
+drive.permissions.delete: {status: missing, group: sharing, note: "No tool removes someone's access or turns off link sharing. `share_file` can only add access, raise a role or change the end date."}
+drive.permissions.get:
+  status: covered
+  group: sharing
+  tools: [{tool: get_file_permissions, endpoints: [v1, v1self]}]
+  note: "Returns all permissions of the file, each with its ID; pick the one you need. Does not say whether a permission is inherited."
+  source: "live tools/list 2026-12-22: get_file_permissions input is fileId; output permissions[] has id, type, role, emailAddress, displayName, expirationTime, pendingOwner, view, chatSpaceId"
+drive.permissions.list:
+  status: covered
+  group: sharing
+  tools: [{tool: get_file_permissions, endpoints: [v1, v1self]}]
+  note: "Lists who has access to a file and with which role. Does not say whether a permission is inherited. The description speaks of files only, not of the members of a shared drive."
+  source: "live tools/list 2026-12-22: get_file_permissions input is fileId; output permissions[] has id, type, role, emailAddress, displayName, expirationTime, pendingOwner, view, chatSpaceId"
+drive.permissions.update:
+  status: partial
+  group: sharing
+  tools: [{tool: share_file, endpoints: [v1]}]
+  note: "Sharing again with the same person raises their role or changes the end date. A role can never be lowered (for example editor to viewer), an end date cannot be removed for certain, and ownership cannot be transferred."
+  note_v1self: "`share_file` is not listed on v1self, so an agent there cannot change access."
+  source: "live tools/list 2026-12-22: share_file description: 'will update their permission level ... only if the new role is higher than their current role, or update the expiration time if expirationTime is provided'; v1 only"
+
+# --- revisions ----------------------------------------------------------------------------
+drive.revisions.delete: {status: missing, group: revisions, note: "No tool deletes a revision."}
+drive.revisions.get:
+  status: partial
+  group: revisions
+  tools: [{tool: list_file_revisions, endpoints: [v1, v1self]}, {tool: download_file_content, endpoints: [v1, v1self]}]
+  note: "Content: `download_file_content` with `revisionId`. Metadata: only as part of the full list. Size, checksum, original file name and export links are not returned."
+  source: "live tools/list 2026-12-22: download_file_content has revisionId; list_file_revisions output has id, mimeType, modifiedTime, lastModifyingUserName, pinned, canDownload, publishMetadata"
+drive.revisions.list:
+  status: covered
+  group: revisions
+  tools: [{tool: list_file_revisions, endpoints: [v1, v1self]}]
+  note: "Lists revisions with ID, date, type, last editor and whether it is pinned. Size, checksum and export links are not returned, and there is no paging input."
+  source: "live tools/list 2026-12-22: list_file_revisions input is fileId; output has id, mimeType, modifiedTime, lastModifyingUserName, pinned, canDownload, publishMetadata"
+drive.revisions.update: {status: missing, group: revisions, note: "No tool pins a revision or publishes it to the web."}
+
+# --- deprecated names of the shared drive methods -------------------------------------------
+drive.teamdrives.create: {status: missing, group: deprecated, note: "Deprecated in REST: see `drive.drives.create`. No tool does this."}
+drive.teamdrives.delete: {status: missing, group: deprecated, note: "Deprecated in REST: see `drive.drives.delete`. No tool does this."}
+drive.teamdrives.get:
+  status: covered
+  group: deprecated
+  tools: [{tool: get_shared_drive_metadata, endpoints: [v1, v1self]}]
+  note: "Deprecated in REST: see `drive.drives.get`."
+  source: "live tools/list 2026-12-22: get_shared_drive_metadata input is sharedDriveId"
+drive.teamdrives.list:
+  status: covered
+  group: deprecated
+  tools: [{tool: list_shared_drives, endpoints: [v1]}]
+  note: "Deprecated in REST: see `drive.drives.list`."
+  source: "live tools/list 2026-12-22: list_shared_drives inputs are query (term: name), pageSize, pageToken; listed on v1 only"
+drive.teamdrives.update: {status: missing, group: deprecated, note: "Deprecated in REST: see `drive.drives.update`. No tool does this."}
