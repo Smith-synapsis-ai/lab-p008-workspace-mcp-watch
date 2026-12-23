@@ -17,10 +17,10 @@
    "libs/agno/agno/tools/google"
   ]
  },
- "commit": "42783f1acc5da6ff149bce823a14676a073cb96c",
- "commit_date": "2026-12-22T18:36:16Z",
- "checked_at": "2026-12-22T19:00:41Z",
- "coverage_checked": "2026-12-22T06:16:40Z",
+ "commit": "3c71d133bb46643803bf32e2cbe62a2f904f2394",
+ "commit_date": "2026-12-23T08:06:45Z",
+ "checked_at": "2026-12-23T09:19:57Z",
+ "coverage_checked": "2026-12-23T09:18:54Z",
  "excluded": [
   "tests"
  ],
