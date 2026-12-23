@@ -164,11 +164,11 @@
     }
   ],
   "differences": 0,
-  "docs_fetched_at": "2026-12-22T06:16:44Z",
+  "docs_fetched_at": "2026-12-23T09:18:58Z",
   "docs_page_last_updated": "2026-12-17",
   "docs_products_not_probed": [],
   "docs_url": "https://developers.google.com/workspace/guides/mcp-server-tools",
-  "live_fetched_at": "2026-12-22T06:16:40Z",
+  "live_fetched_at": "2026-12-23T09:18:54Z",
   "not_on_page": [
     {
       "endpoint": "v1",

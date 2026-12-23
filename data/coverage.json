@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-22T16:03:47Z",
+  "built_at": "2026-12-23T09:19:00Z",
   "endpoint_meaning": {
     "source": "https://developers.google.com/workspace/guides/mcp-server-tools",
     "v1": "Primary toolset endpoint. Exposes all tools for the server, including actions that require user confirmation through MCP form elicitation.",
@@ -7,7 +7,7 @@
     "v1self_caveat": "Specific calls might still require form elicitation depending on policy and target resources.",
     "v1self_caveat_source": "https://developers.google.com/workspace/guides/mcp-elicitation"
   },
-  "live_fetched_at": "2026-12-22T06:16:40Z",
+  "live_fetched_at": "2026-12-23T09:18:54Z",
   "methods": [
     {
       "group": "drafts",

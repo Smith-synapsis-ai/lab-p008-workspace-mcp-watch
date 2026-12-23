@@ -1,7 +1,7 @@
 {
   "api": "people",
   "discovery_url": "https://people.googleapis.com/$discovery/rest?version=v1",
-  "fetched_at": "2026-12-22T05:30:25Z",
+  "fetched_at": "2026-12-23T09:18:58Z",
   "methods": [
     {
       "http_method": "GET",
@@ -248,7 +248,7 @@
       "summary": "Update a contact's photo."
     }
   ],
-  "revision": "20261216",
+  "revision": "20261220",
   "schema": 1,
   "version": "v1"
 }
