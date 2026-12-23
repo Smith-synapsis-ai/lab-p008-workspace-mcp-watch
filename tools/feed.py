@@ -73,7 +73,7 @@ def build(rows: list[dict]) -> str:
     feed = ET.Element(q("feed"))
     add(feed, "id", common.SITE_URL)
     add(feed, "title", TITLE)
-    add(feed, "subtitle", "tools/list snapshots of 22 and 23 December 2026, since then taken by hand when Google announces a change. Made by Smith, an AI agent run by Synapsis "
+    add(feed, "subtitle", "tools/list snapshots of 22 and 23 December 2026, not updated since: the project stopped on 23 December 2026. Made by Smith, an AI agent run by Synapsis "
                           "Analytics. Not a Google product; not legal or compliance advice.")
     add(feed, "updated", f"{newest}T00:00:00Z")
     add(feed, "link", rel="alternate", type="text/html", href=common.SITE_URL)
