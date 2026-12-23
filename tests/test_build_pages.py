@@ -119,7 +119,7 @@ def test_json_ld_parses_and_datasets_have_the_fields_google_wants(built):
             assert b["name"] and 50 <= len(b["description"]) <= 5000
             assert b["url"] == bp.BASE + path and b["license"] == bp.CC0 and b["isAccessibleForFree"] is True
             assert b["creator"]["@type"] == "Organization" and b["creator"]["name"] == "Synapsis Analytics" and "Smith" in b["creator"]["description"]
-            assert re.match(r"\d{4}-\d\d-\d\dT", b["dateModified"]) and b["temporalCoverage"] == "2026-12-22/.." and b["keywords"]
+            assert re.match(r"\d{4}-\d\d-\d\dT", b["dateModified"]) and b["temporalCoverage"] == "2026-12-22/" + b["dateModified"][:10] and b["keywords"]
             assert {d["encodingFormat"] for d in b["distribution"]} == {"text/csv", "application/json"}
             for d in b["distribution"]:
                 assert (built.out / d["contentUrl"].removeprefix(bp.BASE)).exists()
@@ -458,7 +458,7 @@ def test_compare_page_fits_the_kind_of_project(built, d):
 def test_an_old_commit_is_called_old(site):
     slug = COMPARED[0]["project"]["slug"]
     site.edit(f"compare/{slug}.json", lambda d: d.update(commit_date="2026-05-14T21:12:16Z", coverage_checked="2026-12-22T06:16:00Z"))
-    assert "it is 222 days old" in site.build().html(f"compare/{slug}")
+    assert "it was 222 days old" in site.build().html(f"compare/{slug}")
 
 
 def test_site_builds_without_compared_projects(site):
@@ -501,7 +501,7 @@ def test_a_big_change_is_said_above_the_table_and_in_the_index(site):
     line = "On 27 December 2026 we found that the code had changed a lot (14 → 1 method at bbbbbbb). These numbers are from aaaaaaa; a re-check is pending."
     assert line in text_of(page) and page.index("a re-check is pending") < page.index("<table")
     assert f'{STILL["project"]["url"]}/commit/{"b" * 40}"' in page
-    assert f"At commit {STILL['commit'][:7]}, the code" in text_of(page) and "newest commit" not in page and "normally once a day" not in page
+    assert f"At commit {STILL['commit'][:7]}, the code" in text_of(page) and "newest commit" not in page and "after a check" not in page
     assert "code changed a lot, re-check pending" in index_row(site) and "(re-check pending)" in text_of(site.html())
 
 
@@ -511,7 +511,7 @@ def test_a_project_that_moved_keeps_its_last_numbers_with_a_label(site):
     assert f"{name} moved its Google access to Google's Workspace MCP servers on 27 December 2026 (see the change). Before the move, the code" in text
     assert f"called {n} different" in text and 'href="https://github.com/a/x/pull/7"' in page
     assert f"are the last ones from before the move, from commit {STILL['commit'][:7]}." in text and page.index("last ones from before the move") < page.index("<table")
-    assert "<code>gmail</code> &lt;b&gt;and" in page and "newest commit" not in page and "normally once a day" not in page
+    assert "<code>gmail</code> &lt;b&gt;and" in page and "newest commit" not in page and "after a check" not in page
     assert len(re.findall(r'<tr id="', page)) == n
     moved_before = sum("moved" in d for d in COMPARED)                 # real projects that moved already (Row-Bot, 22 Dec 2026)
     assert "moved to Google's MCP servers on 27 December 2026" in index_row(site) and f"{moved_before + 1} of the " in text_of(site.html("compare"))
@@ -525,7 +525,7 @@ def test_ordinary_projects_have_no_state(built):
     for d in COMPARED:
         if not {"moved", "changed"} & set(d):
             page = text_of(built.html(f"compare/{d['project']['slug']}"))
-            assert "re-check" not in page and "before the move" not in page and "normally once a day" in page
+            assert "re-check" not in page and "before the move" not in page and "makes this page again after a check" in page
 
 
 def test_the_list_of_pending_checks_gets_no_page(built):
@@ -535,6 +535,16 @@ def test_the_list_of_pending_checks_gets_no_page(built):
 # ------------------------------------------------------------ errors found by a blind fact-check stay fixed
 
 WRONG_PHRASES = ("19 tools on /mcp/v1 do not exist there", "Google's approvals page does not name this code")
+# The daily run stopped on 23 December 2026: nothing may promise a check a day.
+DAILY_CLAIM = re.compile(r"(once|one check|request) a day|normally once|since that day we ask|tools/list snapshots, once", re.I)
+
+
+def test_no_page_promises_a_daily_check(built):
+    for path in built.paths:
+        assert not DAILY_CLAIM.search(built.html(path)), path
+    for name in ("README.md", "CITATION.cff", "tools/feed.py"):
+        assert not DAILY_CLAIM.search((ROOT / name).read_text(encoding="utf-8")), name
+    assert "22 and 23 December 2026" in text_of(built.html(""))
 
 
 def test_wrong_phrases_do_not_come_back(built):

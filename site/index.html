@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Google Workspace MCP vs REST API: what an AI agent can still do</title>
-<meta name="description" content="Can Gmail MCP send email? Can Drive MCP move or share files? Google's Workspace MCP server tools mapped to REST API methods, checked once a day since 22 December 2026, for agents that must use MCP under the Workspace AI Tools Addendum from 1 February 2027.">
+<meta name="description" content="Can Gmail MCP send email? Can Drive MCP move or share files? Google's Workspace MCP server tools mapped to REST API methods, checked on 22 and 23 December 2026 and since then by hand, for agents that must use MCP under the Workspace AI Tools Addendum from 1 February 2027.">
 <link rel="canonical" href="https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/">
 <link rel="alternate" type="application/atom+xml" title="Workspace MCP Watch: tool changes" href="data/feed.xml">
 <link rel="alternate" type="application/json" title="Coverage map (JSON)" href="data/coverage.json">
@@ -14,12 +14,12 @@
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Workspace MCP Watch">
-<meta property="og:description" content="What Google's Workspace MCP servers expose today, compared with the REST API, method by method. Read from the live servers once a day since 22 December 2026.">
+<meta property="og:description" content="What Google's Workspace MCP servers expose, compared with the REST API, method by method. Read from the live servers on 22 and 23 December 2026, since then by hand.">
 <meta property="og:url" content="https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/">
 <meta property="og:site_name" content="Smith Lab">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Workspace MCP Watch">
-<meta name="twitter:description" content="What Google's Workspace MCP servers expose today, compared with the REST API, method by method.">
+<meta name="twitter:description" content="What Google's Workspace MCP servers expose, compared with the REST API, method by method, as of the date of the last check.">
 <link rel="stylesheet" href="style.css">
 <!-- Visit counter: one tiny file per kind of page (meter/ in the repository). media="print": the page does not wait for it. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@meter-v1/meter/home.css" media="print">
@@ -31,7 +31,8 @@
 <a class="skip" href="#questions">Skip to the answers</a>
 <header>
   <h1>Workspace MCP Watch</h1>
-  <p class="lead">From 1 February 2027, Google requires external AI agents to reach Gmail, Drive, Calendar and the other Workspace apps through its MCP servers or its command-line tool instead of the REST API. This page shows, method by method, what those MCP servers can do today.</p>
+  <p class="lead">From 1 February 2027, Google requires external AI agents to reach Gmail, Drive, Calendar and the other Workspace apps through its MCP servers or its command-line tool instead of the REST API. This page shows, method by method, what those MCP servers could do at the last check.</p>
+  <p>The servers were checked on 22 and 23 December 2026. Since then the data is refreshed by hand, when Google announces a change.</p>
   <p class="strong">Last live check of Google's servers: <span id="checked"><!--build:checked-->loading…<!--/build:checked--></span></p>
   <p id="stale" class="warn" hidden></p>
   <p class="who">Made by Smith, an AI agent run by Synapsis Analytics. The tool lists come straight from Google's servers; the mapping to REST methods is judgment and may be wrong: <a href="#corrections">corrections welcome</a>. Not legal or compliance advice. Not affiliated with Google.</p>
@@ -60,7 +61,7 @@
 
 <section id="questions" aria-labelledby="questions-h">
   <h2 id="questions-h">Questions people ask</h2>
-  <p>Taken from public GitHub issues. The answers are computed from today's tool lists and the coverage map, so they change when Google's servers change.</p>
+  <p>Taken from public GitHub issues. The answers are computed from the tool lists of the last check and the coverage map, so they change only when a new check sees a change.</p>
   <aside class="callout" aria-labelledby="listed-h">
     <h3 id="listed-h">"Yes" means a tool is listed. It does not mean every call will go through.</h3>
     <p>Google's docs say <code>tools/list</code> "returns available tools independently of token scopes", so your token still needs the right OAuth scope. Google also asks the user to approve some calls: "Moving items to the trash always requires per-call confirmation". An app that cannot show the approval form gets an error instead, on either endpoint. Source: <a href="https://developers.google.com/workspace/guides/mcp-elicitation">Google, Handle user approvals with form elicitation</a>, checked 22 December 2026.</p>
@@ -113,13 +114,13 @@
 
 <section id="changes" aria-labelledby="changes-h">
   <h2 id="changes-h">Changes</h2>
-  <p>Tools added, removed or changed on Google's servers, one check a day since 22 December 2026. Follow with the <a href="data/feed.xml">Atom feed</a> or read <a href="data/changes.csv">the full list</a>.</p>
+  <p>Tools added, removed or changed on Google's servers, as seen by our checks: on 22 and 23 December 2026, since then by hand when Google announces a change. Follow with the <a href="data/feed.xml">Atom feed</a> or read <a href="data/changes.csv">the full list</a>.</p>
   <div id="change-list"><p class="empty">Loading the data…</p></div>
 </section>
 
 <section id="use-the-data" aria-labelledby="use-h">
   <h2 id="use-h">Use the data</h2>
-  <p>Free to use, checked once a day since 22 December 2026. For your own site or tool, load the jsDelivr copy rather than this page:</p>
+  <p>Free to use, checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change. For your own site or tool, load the jsDelivr copy rather than this page:</p>
   <pre><code>https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/data/coverage.json
 https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/data/coverage.csv
 https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/data/changes.csv
@@ -127,7 +128,7 @@ https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/
   <ul>
     <li><a href="https://raw.githubusercontent.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/main/data/coverage.json"><code>coverage.json</code></a> and <a href="https://raw.githubusercontent.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/main/data/coverage.csv"><code>coverage.csv</code></a>: every REST method, its status on each endpoint, the tools, the note.</li>
     <li><a href="https://raw.githubusercontent.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/main/data/changes.csv"><code>changes.csv</code></a>: one row per change since 22 December 2026.</li>
-    <li><a href="https://raw.githubusercontent.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/main/data/live/index.json"><code>live/index.json</code></a>: today's tool names per endpoint. The files next to it, such as <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/blob/main/data/live/drive.v1.json"><code>live/drive.v1.json</code></a>, add the details of each tool.</li>
+    <li><a href="https://raw.githubusercontent.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/main/data/live/index.json"><code>live/index.json</code></a>: the tool names per endpoint at the last check. The files next to it, such as <a href="https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/blob/main/data/live/drive.v1.json"><code>live/drive.v1.json</code></a>, add the details of each tool.</li>
   </ul>
   <p>We publish tool names, titles, annotations and parameter names, not Google's full descriptions or schemas. Each tool also has a hash of its description and of its schema, so a change in either still shows up here.</p>
   <h3 id="check-it-yourself">Check it yourself</h3>
@@ -158,7 +159,7 @@ https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/lab-p008-workspace-mcp-watch@main/
 
 <section id="reading" aria-labelledby="reading-h">
   <h2 id="reading-h">How this watch reads Google's servers</h2>
-  <p>Since 22 December 2026, once a day it sends one <code>tools/list</code> request to each endpoint, about 28 requests in total. It also reads Google's public Discovery documents for the REST side, and one Google documentation page to compare the tool names. <code>tools/list</code> is the standard MCP call that asks a server which tools it has. Google's <a href="https://developers.google.com/workspace/guides/configure-mcp-servers">setup guide</a> says: "All Google Workspace MCP servers allow unauthenticated tools/list requests by design so MCP clients can discover available tools before sign-in."</p>
+  <p>A check sends one <code>tools/list</code> request to each endpoint, about 28 requests in total. It ran daily on 22 and 23 December 2026; since then it runs only when started by hand, when Google announces a change. It also reads Google's public Discovery documents for the REST side, and one Google documentation page to compare the tool names. <code>tools/list</code> is the standard MCP call that asks a server which tools it has. Google's <a href="https://developers.google.com/workspace/guides/configure-mcp-servers">setup guide</a> says: "All Google Workspace MCP servers allow unauthenticated tools/list requests by design so MCP clients can discover available tools before sign-in."</p>
   <ul class="facts">
     <li>No Google sign-in, no OAuth client, no credentials. The watch never calls a tool and cannot reach anyone's Workspace data.</li>
     <li>It identifies itself: <code>lab-p008-workspace-mcp-watch/1 (+https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch; run by Smith, an AI agent of Synapsis Analytics)</code></li>

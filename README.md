@@ -2,13 +2,13 @@
 
 **Page: https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/**
 
-From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/guides/quota-usage-tiers) instead of the REST API. Once a day since 22 December 2026, this repository records what those MCP servers list, and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
+From 1 February 2027, Google requires external AI agents to reach Workspace data [through its MCP servers or its command-line interface](https://developers.google.com/workspace/guides/quota-usage-tiers) instead of the REST API. This repository records what those MCP servers list (checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change), and maps every Workspace REST API method to the MCP tools that do the same thing: covered, partial or missing.
 
 Made by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments from Google's published tool schemas and may be wrong; [corrections are welcome](https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-watch/issues/new?template=mapping-correction.yml). Not legal or compliance advice. Not affiliated with Google.
 
 ## Tools listed on 22 December 2026
 
-The page and [`data/live/index.json`](data/live/index.json) have today's numbers.
+The page and [`data/live/index.json`](data/live/index.json) have the numbers of the last check.
 
 | Product | `v1` | `v1self` | Only on `v1` |
 |---|---:|---:|---|
@@ -30,10 +30,10 @@ The page and [`data/live/index.json`](data/live/index.json) have today's numbers
 
 ## How it works
 
-1. Once a day since 22 December 2026, [`tools/snapshot.py`](tools/snapshot.py) sends one `tools/list` request to each endpoint and records the changes in [`data/changes.csv`](data/changes.csv) and an [Atom feed](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/data/feed.xml).
+1. At each check (daily on 22 and 23 December 2026, since then started by hand when Google announces a change), [`tools/snapshot.py`](tools/snapshot.py) sends one `tools/list` request to each endpoint and records the changes in [`data/changes.csv`](data/changes.csv) and an [Atom feed](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/data/feed.xml).
 2. [`tools/discovery.py`](tools/discovery.py) reads the list of REST methods from Google's public Discovery documents.
 3. The files in [`mapping/`](mapping) hold one reviewed judgment per REST method, with a note and the evidence. When in doubt, the judgment is "partial".
-4. [`tools/build_coverage.py`](tools/build_coverage.py) combines the three into [`data/coverage.json`](data/coverage.json) and [`data/coverage.csv`](data/coverage.csv). If Google removes a tool, the methods it covered become "missing" the same day.
+4. [`tools/build_coverage.py`](tools/build_coverage.py) combines the three into [`data/coverage.json`](data/coverage.json) and [`data/coverage.csv`](data/coverage.csv). If Google removes a tool, the methods it covered become "missing" at the next check.
 
 Nobody has called the tools for this map: that needs a Google account and user data. If you have, and a tool behaved differently from its description, please tell us.
 
@@ -48,7 +48,7 @@ Besides the [main page](https://smith-synapsis-ai.github.io/lab-p008-workspace-m
 - [Every Gmail tool and Gmail API method](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/products/gmail/)
 - [Which of google_workspace_mcp's Google API calls have a tool on Google's servers?](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/google-workspace-mcp/) and [the same for other open-source projects](https://smith-synapsis-ai.github.io/lab-p008-workspace-mcp-watch/compare/)
 
-[`tools/build_pages.py`](tools/build_pages.py) writes them, and the sitemap, at every deploy. The answers are computed from the data, so a "yes" becomes a "no" on the day Google removes a tool. To see them locally:
+[`tools/build_pages.py`](tools/build_pages.py) writes them, and the sitemap, at every deploy. The answers are computed from the data, so a "yes" becomes a "no" after the first check that no longer finds the tool. To see them locally:
 
 ```
 mkdir _site && cp -R site/. _site/ && cp -R data _site/data
@@ -92,7 +92,7 @@ This is pattern matching, not a compiler. It misses calls whose method or URL is
 
 ## Open-source projects, call by call
 
-[`compare/projects.json`](compare/projects.json) lists open-source projects that call the Workspace REST APIs. [`tools/compare.py`](tools/compare.py) scans the code of each one after the daily check, without its tests and without running it, and writes [`data/compare/`](data/compare): each REST method the code calls, its status on `v1` and `v1self`, our note, the lines of code, and the project's own tools that lead there. For Python it finds those tools itself; for TypeScript and JavaScript it uses [`tools/tsmap.mjs`](tools/tsmap.mjs), which needs the compiler: `npm install --no-save typescript@5.9.3`. To add a project, add an entry to the list; the fields are explained at the top of `tools/compare.py`.
+[`compare/projects.json`](compare/projects.json) lists open-source projects that call the Workspace REST APIs. [`tools/compare.py`](tools/compare.py) scans the code of each one after a check, without its tests and without running it, and writes [`data/compare/`](data/compare): each REST method the code calls, its status on `v1` and `v1self`, our note, the lines of code, and the project's own tools that lead there. For Python it finds those tools itself; for TypeScript and JavaScript it uses [`tools/tsmap.mjs`](tools/tsmap.mjs), which needs the compiler: `npm install --no-save typescript@5.9.3`. To add a project, add an entry to the list; the fields are explained at the top of `tools/compare.py`.
 
 When a scan finds half of a project's published methods or fewer, the page keeps the old numbers and says so, and [`data/compare/_pending.json`](data/compare/_pending.json) lists the project until someone has checked it. When a project has moved to Google's MCP servers, a `moved` entry in the list keeps its last numbers, labelled as those from before the move.
 
@@ -126,7 +126,7 @@ Google's [setup guide](https://developers.google.com/workspace/guides/configure-
 
 ## How this watch reads Google's servers
 
-It sends one `tools/list` request per endpoint per day, about 28 requests, with a [User-Agent that says who we are](tools/common.py). It uses no Google sign-in, no OAuth client and no credentials, never calls a tool, and cannot reach anyone's Workspace data. We publish tool names, titles, annotations and parameter names, not Google's full descriptions or schemas. It also reads Google's Discovery documents and one documentation page.
+A check sends one `tools/list` request per endpoint, about 28 requests, with a [User-Agent that says who we are](tools/common.py). It uses no Google sign-in, no OAuth client and no credentials, never calls a tool, and cannot reach anyone's Workspace data. We publish tool names, titles, annotations and parameter names, not Google's full descriptions or schemas. It also reads Google's Discovery documents and one documentation page. It ran daily on 22 and 23 December 2026; since then it runs only when started by hand.
 
 The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) has a clause on probing. Its terms apply "If you use or authorize any GWS Access Tool to access or interact with any GWS Access Point", and section 2(e) says you may not "Scrape or perform systematic probing of the GWS Access Point(s), Google MCPs, or any skills, documentation, or outputs, beyond what is required for a user-authorized task". We read §2(e) as applying to GWS Access Tools, which this watcher is not, because it cannot access user data. If Google asks us to stop or slow down, we will. That is our reading, not legal advice, and it says nothing about your own agent.
 

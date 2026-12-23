@@ -161,7 +161,7 @@
     if (e.status === "ok") return null;
     if (e.status === "empty") return "answers, but lists no tools";
     if (e.status === "absent") return "no endpoint";
-    return "could not be read today";
+    return "could not be read at the last check";
   }
 
   // ---------- top ----------
@@ -212,7 +212,7 @@
   // ---------- questions ----------
   function toolVerdict(product, part, endpoint) {
     var e = ep(product, endpoint);
-    if (e && e.status === "error") return { v: "unknown", why: "could not be read today" };
+    if (e && e.status === "error") return { v: "unknown", why: "could not be read at the last check" };
     if (!e) {
       if (!cov) return { v: "unknown" };
       var hit = (cov.tools || []).filter(function (t) { return t.product === product && t.name === part.tool; })[0];
@@ -229,7 +229,7 @@
     if (!m) return { v: "unknown", why: "not mapped yet" };
     if (/^Not reviewed yet/.test(m.note || "")) return { v: "unknown", why: "not reviewed yet" };
     var e = ep(m.product, endpoint);
-    if (e && e.status === "error") return { v: "unknown", why: "could not be read today" };
+    if (e && e.status === "error") return { v: "unknown", why: "could not be read at the last check" };
     var s = m["status_" + endpoint];
     return { v: s === "covered" ? "yes" : s === "partial" ? "partly" : s === "missing" ? "no" : "unknown" };
   }
@@ -376,7 +376,7 @@
     put("diff", [el("h3", { text: "Tools listed on one endpoint only, at the last check" }),
       items.length ? el("div", { "class": "scroll" }, [el("table", { "class": "diff" }, [
         el("thead", null, [el("tr", null, ["Product", "Only on v1", "Only on v1self"].map(function (h) { return el("th", { scope: "col", text: h }); }))]),
-        el("tbody", null, items)])]) : empty("No differences today."),
+        el("tbody", null, items)])]) : empty("No differences at the last check."),
       same.length ? el("p", { "class": "small", text: "Same tools on both endpoints: " + same.join(", ") + "." }) : document.createTextNode("")]);
   }
 

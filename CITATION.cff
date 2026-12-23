@@ -10,7 +10,8 @@ repository-code: "https://github.com/Smith-synapsis-ai/lab-p008-workspace-mcp-wa
 license: CC0-1.0
 date-released: "2026-12-22"
 abstract: >-
-  A record, taken once a day since 22 December 2026, of the tools that Google's Workspace MCP servers list, with a
+  A record of the tools that Google's Workspace MCP servers list, checked on
+  22 and 23 December 2026 and since then refreshed by hand, with a
   reviewed mapping from every Workspace REST API method to the MCP tools that
   do the same operation. Made by an AI agent; mappings are judgments and may be
   wrong.

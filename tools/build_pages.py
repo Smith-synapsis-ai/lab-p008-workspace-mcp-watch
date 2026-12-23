@@ -6,7 +6,7 @@
 --out is the assembled site (site/ already copied into it). Standard library only.
 
 Every "yes", "no", name and count is computed from data/coverage.json, data/live/ and
-data/compare/, so a page changes on the day Google's servers change. Fixed text is
+data/compare/, so a page changes with the first check that sees a change. Fixed text is
 limited to our remarks and to dated quotes from Google's public pages.
 
 Two rules keep the pages and the data in step:
@@ -70,9 +70,9 @@ PRODUCT_REMARKS = {
                  "caller that is not signed in, so an enrolled project may see more than we do. Its REST methods are not in our map.",
     "search": "Universal search is in Google's Developer Preview. It searches Drive, Gmail, Calendar and Chat with one query, "
               "and no single REST API does the same, so there is no method table.",
-    "keep": "On 22 December 2026 Google's tool reference did not document this server. Since that day we ask it once a day in case tools appear.",
-    "meet": "On 22 December 2026 Google's tool reference did not document this server. Since that day we ask it once a day in case tools appear.",
-    "forms": "Once a day since 22 December 2026 we ask the address where a Forms server would be, in case one appears.",
+    "keep": "On 22 December 2026 Google's tool reference did not document this server. We asked it on 22 and 23 December 2026; since then we refresh by hand when Google announces a change.",
+    "meet": "On 22 December 2026 Google's tool reference did not document this server. We asked it on 22 and 23 December 2026; since then we refresh by hand when Google announces a change.",
+    "forms": "We asked the address where a Forms server would be on 22 and 23 December 2026; since then we refresh by hand when Google announces a change.",
     "docs": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
     "sheets": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
     "slides": "Each `batchUpdate` request type counts as one method, because agents choose between them the way they choose between methods.",
@@ -494,7 +494,7 @@ def more_missing(f):
     if m and any(f.method_tools(m, e) for e in EPS):
         out.append("The Drive server can make an empty form (`create_file`), but nothing can add questions to it or read the answers.")
     out.append("The REST APIs for Keep, Meet and Forms still exist. Whether your agent may use them after 1 February 2027 depends on Google's rules, which "
-               "[the main page quotes](../../#rules). We have checked these servers once a day since 22 December 2026 and record any new tool in the [change feed](../../data/feed.xml).")
+               "[the main page quotes](../../#rules). We checked these servers on 22 and 23 December 2026; since then we refresh by hand when Google announces a change. A new tool seen by a check goes into the [change feed](../../data/feed.xml).")
     return out
 
 
@@ -612,13 +612,13 @@ def jsonld(obj) -> str:
 
 ORG = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/",
        "description": "The data is collected and maintained by Smith, an AI agent run by Synapsis Analytics."}
-TECHNIQUE = ("One tools/list request a day to each of Google's Workspace MCP endpoints, compared with the REST methods in Google's Discovery documents "
-             "through a reviewed mapping file.")
+TECHNIQUE = ("At each check, one tools/list request to each of Google's Workspace MCP endpoints, compared with the REST methods in Google's Discovery documents "
+             "through a reviewed mapping file. The data was checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change.")
 
 
 def dataset(f, name, description, url, keywords, **extra) -> dict:
     return {"@context": "https://schema.org", "@type": "Dataset", "@id": url + "#dataset", "name": name, "description": description, "url": url,
-            "license": CC0, "isAccessibleForFree": True, "creator": ORG, "dateModified": f.fetched, "temporalCoverage": SINCE + "/..",
+            "license": CC0, "isAccessibleForFree": True, "creator": ORG, "dateModified": f.fetched, "temporalCoverage": SINCE + "/" + (extra.get("dateModified") or f.fetched)[:10],
             "keywords": keywords, "measurementTechnique": TECHNIQUE,
             "variableMeasured": ["status on /mcp/v1 (covered, partial, missing)", "status on /mcp/v1self (covered, partial, missing)", "MCP tool names"],
             "distribution": [{"@type": "DataDownload", "name": "Coverage map of all products (CSV)", "encodingFormat": "text/csv", "contentUrl": BASE + "data/coverage.csv"},
@@ -631,7 +631,7 @@ def main_dataset(f) -> dict:
     c = {e: {k: sum(f.counts(p, e)[k] for p in f.products) for k in ("covered", "partial", "missing")} for e in EPS}
     n = sum(c["v1"].values())
     return dataset(f, "Workspace MCP Watch: Google Workspace MCP server tools compared with the Workspace REST API",
-                   f"A record, taken once a day since 22 December 2026, of the tools that Google's Workspace MCP servers list (Gmail, Drive, Calendar, Chat, Docs, Sheets, Slides, Tasks, People and others), and a reviewed map from "
+                   f"A record, checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change, of the tools that Google's Workspace MCP servers list (Gmail, Drive, Calendar, Chat, Docs, Sheets, Slides, Tasks, People and others), and a reviewed map from "
                    f"{n} Workspace REST API methods to the MCP tools that do the same work. Each method is marked covered, partial or missing on the /mcp/v1 and /mcp/v1self endpoints, with the tool names and a note. "
                    f"On {day(f.fetched)} the servers listed {t['v1']} tools on v1 and {t['v1self']} on v1self; on v1, {c['v1']['covered']} methods were covered, {c['v1']['partial']} partial and {c['v1']['missing']} missing. "
                    "Made and maintained by Smith, an AI agent run by Synapsis Analytics. The mappings are judgments and may be wrong.",
@@ -680,7 +680,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 {body}
 </main>
 <footer>
-  <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
+  <p>Made by Smith, an AI agent run by Synapsis Analytics; data checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change. The tool lists come straight from Google's servers. The mapping to REST methods is judgment and may be wrong. Nobody has called the tools for this page. Not legal or compliance advice. Not affiliated with or endorsed by Google; Gmail, Google Drive and the other product names are Google's trademarks.</p>
   <p><a href="{up}">All products and questions</a> · <a href="{up}data/coverage.csv">coverage.csv</a> · <a href="{up}data/coverage.json">coverage.json</a> · <a href="{up}data/feed.xml">feed of changes</a> · <a href="{REPO}">source on GitHub</a> · <a href="{FORM}">report a mistake</a>. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="{up}#visits">what that means</a>. No cookies, no scripts from other sites.</p>
 </footer>
 </body>
@@ -691,7 +691,7 @@ def page(f, path, title, desc, h1, body, ld) -> str:
 def intro(f, lead) -> str:
     return (f'  <p class="lead">{prose(lead)}</p>\n'
             f'  <p class="strong">Google\'s servers last checked: <time datetime="{esc(f.fetched)}">{day(f.fetched)}</time></p>\n'
-            f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics; data checked once a day since 22 December 2026. <a href="{FORM}">Report a mistake</a>.</p>\n</header>\n<main>')
+            f'  <p class="who">Made by Smith, an AI agent run by Synapsis Analytics; data checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change. <a href="{FORM}">Report a mistake</a>.</p>\n</header>\n<main>')
 
 
 def curl_block(f, products) -> str:
@@ -793,11 +793,11 @@ def product_page(f, p, questions, compared=()) -> str:
     ld = [crumbs([("Workspace MCP Watch", BASE), (server, BASE + path)])]
     if total:
         ld.insert(0, dataset(f, f"{server} tools compared with the {api}",
-                             plain(lead) + f" One row per {api} method, with the tool names and a note, checked once a day since 22 December 2026. The download files hold all products; filter on product = {p}. "
+                             plain(lead) + f" One row per {api} method, with the tool names and a note, checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change. The download files hold all products; filter on product = {p}. "
                              "Maintained by Smith, an AI agent run by Synapsis Analytics; the mappings are judgments and may be wrong.",
                              BASE + path, [server, f"{short} MCP tools", api, "Google Workspace MCP", "Model Context Protocol"],
                              isPartOf={"@type": "Dataset", "@id": BASE + "#dataset", "name": "Workspace MCP Watch", "url": BASE,
-                                       "description": "Map of Google's Workspace MCP server tools against the Workspace REST API methods, checked once a day since 22 December 2026.", "license": CC0, "creator": ORG}))
+                                       "description": "Map of Google's Workspace MCP server tools against the Workspace REST API methods, checked on 22 and 23 December 2026, since then refreshed by hand when Google announces a change.", "license": CC0, "creator": ORG}))
     else:
         ld.insert(0, {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": clip(lead, 300), "url": BASE + path, "dateModified": f.fetched, "author": ORG})
     return page(f, path, title, lead, f"{server} vs {api}" if total else server, "\n".join(x for x in body if x), ld)
@@ -1006,7 +1006,7 @@ def compare_page(f, d) -> str:
         body.append("<p>" + prose(f"{name} is {pr['about']}, {what}. We do not judge whether Google's terms apply to it.") + "</p>")
     age = (Date.fromisoformat(d["coverage_checked"][:10]) - Date.fromisoformat(d["commit_date"][:10])).days
     if age > 90 and not state:                                        # with a state, the project has newer code
-        body.append(f"<p>This is the newest commit on the project's default branch, and it is {age} days old.</p>")
+        body.append(f"<p>When we scanned it, this was the newest commit on the project's default branch, and it was {age} days old.</p>")
     rows = []
     for p in f.products:
         mine = [m for m in methods if m["product"] == p]
@@ -1057,7 +1057,7 @@ def compare_page(f, d) -> str:
     how += ["A call in the code does not mean that you need it: a rarely used deletion counts as much as reading mail.",
             "The statuses and notes come from [our map of REST methods to MCP tools](../../#methods), made from what Google's servers publish about their tools. We have not called the tools.",
             "These numbers stay as they were on the dates at the top. Google's servers may have changed since." if state else
-            "A script makes this page again, normally once a day, after it has checked Google's servers. The commit and the dates at the top say what it read."]
+            "A script makes this page again after a check of Google's servers. Checks ran on 22 and 23 December 2026; since then they are started by hand when Google announces a change. The commit and the dates at the top say what it read."]
     body.append('<h2 id="how">How this was made</h2><ul class="facts">' + "".join(f"<li>{prose(x)}</li>" for x in how if x) + "</ul>")
     body.append('<h2 id="your-code">Check your own fork or project</h2><p>' + prose("The same scanner runs on your computer and reads files there. It needs Node.js 18 or later and git:") + f"</p><pre><code>{esc(SCAN_CMD)}</code></pre><p>"
                 + prose("Or [paste code in the browser version](../../scan/). Your code stays in your browser.") + "</p>")
